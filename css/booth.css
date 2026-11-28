@@ -157,7 +157,8 @@
 
 
 /* ---------- phones: the booth in three steps — Снимки › Оформление › Готово ---------- */
-.steps, .mgo, .screen__flip, .booth-note, .edtabs, .panel__more { display: none; }
+.steps, .mgo, .screen__flip, .booth-note, .edtabs, .panel__more, .ctext-open { display: none; }
+.edcard { display: contents; }
 .eddone:not([hidden]) { display: none; }
 @media (max-width: 899px) {
   .booth-page .page-sub, .booth-page .booth-privacy { display: none; }
@@ -173,7 +174,7 @@
   .steps li + li::before { content: ""; width: 7px; height: 7px; border-top: 2px solid #6B7080; border-right: 2px solid #6B7080; transform: rotate(45deg); }
   .steps [aria-current] { color: var(--cobalt); font-weight: 700; }
 
-  .booth__body { display: flex; flex-direction: column; gap: 12px; }
+  .booth__body { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
   .panel { display: contents; }
   .panel__group { background: var(--paper); border-radius: 20px; padding: 12px 14px 14px; gap: 10px; }
   .panel__group--mode { order: 1; }
@@ -229,8 +230,27 @@
 
   /* step 2: tabs over the card, the strip on the left, the tools on the right */
   .editor__grid { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 12px; padding: 12px; border-radius: 20px; background: var(--paper); }
-  .editor__grid.is-wide { grid-template-columns: minmax(0, 1fr); }
-  .edtabs { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; padding: 3px; border: 1.5px solid var(--line); border-radius: 999px; }
+  .editor__grid > .editor__preview { grid-column: 1; grid-row: 2; }
+  .editor__tools { grid-column: 2; grid-row: 2; }
+  /* one photo: the picture lies on the booth, the tabs and tools sit in a card under it */
+  .editor__grid.is-wide { grid-template-columns: minmax(0, 1fr); padding: 0; background: none; border-radius: 0; }
+  .editor__grid.is-wide > .editor__preview, .editor__grid.is-wide .editor__tools, .editor__grid.is-wide .edtabs { grid-column: auto; grid-row: auto; }
+  .editor__grid.is-wide .edcard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; border-radius: 20px; background: var(--paper); }
+  .editor__grid.is-wide .strip-stage { width: 86%; margin: 4px auto 2px; border-radius: 6px; box-shadow: 0 14px 24px -12px rgba(0, 0, 0, .55); }
+  .editor__grid.is-wide .strip-stage canvas { border-radius: 6px; }
+  .editor__grid.is-wide .panel__title--st { display: none; }
+  .editor__grid.is-wide .tray { display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; margin: -4px; padding: 4px; }
+  .editor__grid.is-wide .tray::-webkit-scrollbar { display: none; }
+  .editor__grid.is-wide .tray__s { flex: 0 0 calc((100% - 20px) / 3); scroll-snap-align: start; aspect-ratio: 1; padding: 6px; border: 2px solid transparent; border-radius: 16px; }
+  .editor__grid.is-wide .ctext-open { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: 17px; }
+  .editor__grid.is-wide .ctext-open svg { width: 20px; height: 20px; }
+  .editor__grid.is-wide .ctext-open:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+  .editor__grid.is-wide .ctext { display: none; }
+  .editor__grid.is-wide .is-ctext .ctext { display: grid; }
+  .editor__grid.is-wide .is-ctext .ctext-open { display: none; }
+  .tray__s.is-new { border: 2px solid var(--cobalt); border-radius: 16px; }
+  .mgo__links--center { justify-content: center; }
+  .edtabs { display: grid; grid-column: 1 / -1; grid-row: 1; grid-template-columns: 1fr 1fr; padding: 3px; border: 1.5px solid var(--line); border-radius: 999px; }
   .edtabs button { min-height: 42px; border: 0; border-radius: 999px; background: none; color: var(--ink); font-weight: 700; font-size: 17px; }
   .edtabs [aria-selected="true"] { background: var(--cobalt); color: #fff; }
   .edtabs button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 1px; }

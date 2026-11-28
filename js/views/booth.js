@@ -127,7 +127,7 @@ export async function mount(root, params, { go }) {
   const framesFor = mode => FRAMES.filter(f => !B.framesOff.includes(f.id) && (f.shots === 1) === (mode === 'single'));
   const frames = () => framesFor(B.mode);
   if (!frames().some(f => f.id === B.frame)) B.frame = (frames()[0] || FRAMES[0]).id;
-  const captionLabel = () => ({ choco: 'Название шоколадки', film: 'Надпись на краю плёнки', polaroid: 'Надпись маркером' })[B.frame] || 'Подпись';
+  const captionLabel = () => ({ choco: 'Название шоколадки', film: 'Надпись на краю плёнки', polaroid: 'Надпись маркером', card: 'Подпись на карточке' })[B.frame] || 'Подпись';
   const captionHint = () => ({ choco: 'Например, Настёнка', polaroid: 'фото дня' })[B.frame] || 'пара слов';
   const word = () => isSingle() ? { it: 'фото', acc: 'фото', gen: 'фото', made: 'Фото сохранено', hangs: 'Твоё фото висит' } : { it: 'лента', acc: 'ленту', gen: 'ленты', made: 'Лента сохранена', hangs: 'Твоя лента висит' };
 
@@ -164,7 +164,7 @@ export async function mount(root, params, { go }) {
     $('#mirror', root).addEventListener('change', e => { B.mirror = e.target.checked; sound.play('click'); });
     // phones: one big button that turns the camera on, then shoots; upload right under it
     $('#mgo', root).innerHTML = `${B.stream
-      ? `<button class="bigbtn bigbtn--yellow" type="button" data-act="shoot" ${shooting ? 'disabled' : ''}>${shooting ? 'Улыбку!' : isSingle() ? 'Снять фото' : 'Снять 4 кадра'}</button>`
+      ? `<button class="bigbtn bigbtn--yellow" type="button" data-act="shoot" ${shooting ? 'disabled' : ''}>${shooting ? 'Улыбку!' : isSingle() ? 'Сделать фото' : 'Снять 4 кадра'}</button>`
       : `<button class="bigbtn bigbtn--yellow" type="button" data-act="camera">Включить камеру</button>`}
       <label class="bigbtn bigbtn--line${shooting ? ' is-off' : ''}">${ICON.upload}Загрузить фото<input type="file" class="m-upload" accept="image/*" ${isSingle() ? '' : 'multiple'} hidden ${shooting ? 'disabled' : ''}></label>`;
     $('.m-upload', root).addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; if (files.length && B.stage !== 'shooting') fromFiles(files); });
@@ -340,10 +340,18 @@ export async function mount(root, params, { go }) {
   }
   const goEdit = () => `<button class="bigbtn bigbtn--yellow" type="button" data-act="done">Готово</button>
     <button class="bigbtn bigbtn--line" type="button" data-act="retake">Переснять</button>`;
-  const goDone = () => `<button class="bigbtn bigbtn--yellow" type="button" data-act="download">${ICON.download}Скачать PNG</button>
+  const goDone = () => isSingle() ? `<button class="bigbtn bigbtn--yellow" type="button" data-act="download">${ICON.download}Скачать фото</button>
+    <button class="bigbtn bigbtn--line" type="button" data-act="publish">Повесить на стену</button>
+    <div class="mgo__links mgo__links--center"><button class="linkbtn" type="button" data-act="edit">${ICON.back}Изменить оформление</button>${navigator.canShare ? `<button class="linkbtn" type="button" data-act="share">${ICON.share}Поделиться</button>` : ''}</div>` : `<button class="bigbtn bigbtn--yellow" type="button" data-act="download">${ICON.download}Скачать PNG</button>
     ${navigator.canShare ? `<button class="bigbtn bigbtn--line" type="button" data-act="share">${ICON.share}Поделиться</button>` : ''}
     <button class="bigbtn bigbtn--line" type="button" data-act="publish">${ICON.plus}Повесить на стену дня</button>
     <div class="mgo__links"><button class="linkbtn" type="button" data-act="edit">${ICON.back}К оформлению</button><button class="linkbtn" type="button" data-act="retake">${ICON.redo}Снять заново</button></div>`;
+  function setCtext(open) {
+    const pane = $('#pane-stickers', root), btn = $('[data-act="ctext"]', root);
+    if (!pane || !btn) return;
+    pane.classList.toggle('is-ctext', open); btn.setAttribute('aria-expanded', String(open));
+    if (open) $('#t-text', root).focus();
+  }
   function setTab(id, focus) {
     B.etab = id;
     $$('[data-etab]', root).forEach(b => { const on = b.dataset.etab === id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
@@ -359,10 +367,11 @@ export async function mount(root, params, { go }) {
     const tab = (id, label) => `<button type="button" role="tab" id="tab-${id}" aria-controls="pane-${id}" aria-selected="${B.etab === id}" tabindex="${B.etab === id ? 0 : -1}" data-etab="${id}">${label}</button>`;
     ed.innerHTML = `<ol class="steps" id="ed-steps" aria-label="Шаги">${steps(1)}</ol>
       <div class="editor__grid" id="ed-grid">
-      <div class="edtabs" role="tablist" aria-label="Оформление">${tab('frame', 'Рамка')}${tab('stickers', 'Стикеры')}</div>
       <div class="editor__preview">
         <div class="strip-stage" id="strip-stage"><canvas id="strip-canvas" aria-label="${isSingle() ? 'Твоё фото' : 'Твоя фотолента'}"></canvas><div class="overlay" id="overlay" aria-label="Стикеры на ${isSingle() ? 'фото' : 'ленте'}"></div></div>
       </div>
+      <div class="edcard">
+      <div class="edtabs" role="tablist" aria-label="Оформление">${tab('frame', 'Рамка')}${tab('stickers', 'Стикеры')}</div>
       <div class="editor__tools">
         <h2 class="editor__title">Укрась ${word().acc}</h2>
         <p class="editor__hint">Двигай стикеры и надписи. Круглые ручки поворачивают и меняют размер. Фильтр и рамку можно сменить в любой момент.</p>
@@ -375,9 +384,10 @@ export async function mount(root, params, { go }) {
             <div class="filters filters--small" role="radiogroup" aria-label="Фильтр">${filterChips(B.filter, 'data-efilter')}</div></div>
         </section>
         <section class="edpane${B.etab === 'stickers' ? '' : ' is-off'}" data-pane="stickers" id="pane-stickers" role="tabpanel" aria-labelledby="tab-stickers">
-          <div class="panel__group"><h3 class="panel__title">Стикеры</h3>
-            <div class="tray" role="list">${TEXT_STICKERS.map(s => `<button class="tray__s tray__s--text" type="button" role="listitem" data-tsticker="${s.id}" aria-label="Добавить стикер: ${esc(s.name)}" title="${esc(s.name)}"><img data-tsimg="${s.id}" alt=""></button>`).join('')}${stickerBtns.map(s => `<button class="tray__s" type="button" role="listitem" data-sticker="${esc(s.id)}" data-src="${esc(s.id ? '' : s.src)}" aria-label="Добавить стикер: ${esc(s.name)}" title="${esc(s.name)}"><img src="${esc(s.src)}" alt="" ${/^https?:/.test(s.src) ? 'crossorigin="anonymous"' : ''}></button>`).join('')}</div></div>
-          <div class="panel__group"><label class="panel__title" for="t-text">Свой текст</label>
+          <div class="panel__group"><h3 class="panel__title panel__title--st">Стикеры</h3>
+            <div class="tray" id="tray" role="list">${TEXT_STICKERS.map(s => `<button class="tray__s tray__s--text" type="button" role="listitem" data-tsticker="${s.id}" aria-label="Добавить стикер: ${esc(s.name)}" title="${esc(s.name)}"><img data-tsimg="${s.id}" alt=""></button>`).join('')}${stickerBtns.map(s => `<button class="tray__s" type="button" role="listitem" data-sticker="${esc(s.id)}" data-src="${esc(s.id ? '' : s.src)}" aria-label="Добавить стикер: ${esc(s.name)}" title="${esc(s.name)}"><img src="${esc(s.src)}" alt="" ${/^https?:/.test(s.src) ? 'crossorigin="anonymous"' : ''}></button>`).join('')}</div></div>
+          <button class="ctext-open" type="button" data-act="ctext" aria-expanded="false" aria-controls="ctext">${ICON.plus}Свой текст</button>
+          <div class="panel__group ctext" id="ctext"><label class="panel__title" for="t-text">Свой текст</label>
             <input class="input" id="t-text" maxlength="30" placeholder="суббота">
             <div class="shapes" role="radiogroup" aria-label="Форма стикера">${SHAPES.map((sh, n) => `<button type="button" role="radio" class="shape" data-shape="${n}" aria-checked="${n === B.shape}" aria-label="${esc(sh.name)}"><img data-shapeimg="${n}" alt=""></button>`).join('')}</div>
             <button class="btn btn--blueline" type="button" data-act="addtext">${ICON.plus}Добавить</button></div>
@@ -389,7 +399,7 @@ export async function mount(root, params, { go }) {
           <button class="btn btn--ghost" type="button" data-act="retake">${ICON.redo}Переснять</button>
         </div>
         <p class="editor__note">Кнопка «Повесить на стену дня» загружает уменьшенную копию ${word().gen}, чтобы её увидели другие гости — сегодня и потом в архиве.</p>
-      </div></div>
+      </div></div></div>
       <div class="eddone" id="ed-done" hidden></div>
       <div class="mgo" id="ed-go">${goEdit()}</div>`;
     $('#caption', ed).addEventListener('input', e => { B.caption = e.target.value; clearTimeout(B.capT); B.capT = setTimeout(recompose, 250); });
@@ -408,8 +418,8 @@ export async function mount(root, params, { go }) {
     $('#ed-steps', root).innerHTML = steps(2);
     $('#ed-grid', root).hidden = true;
     const box = $('#ed-done', root); box.hidden = false;
-    box.innerHTML = `<h2 class="eddone__title">Готово!</h2><div class="eddone__img"><p class="eddone__wait">Собираю ${word().acc}…</p></div>
-      <p class="eddone__hint">Скачай, поделись или повесь на стену дня — её увидят другие гости.</p>`;
+    box.innerHTML = `<h2 class="eddone__title">${isSingle() ? 'Фото готово' : 'Готово!'}</h2><div class="eddone__img"><p class="eddone__wait">Собираю ${word().acc}…</p></div>
+      ${isSingle() ? '' : '<p class="eddone__hint">Скачай, поделись или повесь на стену дня — её увидят другие гости.</p>'}`;
     $('#ed-go', root).innerHTML = goDone();
     $('#editor', root).scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
     sound.play('win');
@@ -458,6 +468,11 @@ export async function mount(root, params, { go }) {
     const url = await stickerData({ ...SHAPES[B.shape], text }, 300);
     inp.value = '';
     addSticker('', url);
+    // keep the new sticker at the front of the tray, so it can be added again
+    $$('.tray__s.is-new', root).forEach(x => x.classList.remove('is-new'));
+    const tb = h(`<button class="tray__s tray__s--text is-new" type="button" role="listitem" data-sticker="" data-src="${esc(url)}" aria-label="Добавить стикер: ${esc(text)}" title="${esc(text)}"><img src="${esc(url)}" alt=""></button>`);
+    const tray = $('#tray', root); tray.prepend(tb); tray.scrollLeft = 0;
+    setCtext(false);
   }
 
   // overlay pointer handling: move / rotate / scale
@@ -572,6 +587,7 @@ export async function mount(root, params, { go }) {
       case 'addtext': addText(); break;
       case 'allfilters': B.allF = !B.allF; renderPanel(); $('[data-act="allfilters"]', root).focus(); break;
       case 'done': showDone(); break;
+      case 'ctext': setCtext(!$('#pane-stickers', root).classList.contains('is-ctext')); break;
       case 'edit': backToEdit(); break;
       case 'download': doDownload(); break;
       case 'share': doShare(); break;
