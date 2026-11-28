@@ -6,7 +6,8 @@ export const FRAMES = [
   { id: 'film', name: 'Плёнка' },
   { id: 'scan', name: 'Скан плёнки' },
   { id: 'choco', name: 'Шоколадка' },
-  { id: 'polaroid', name: 'Полароид', shots: 1 } // single photo
+  { id: 'card', name: 'Карточка', shots: 1 }, // single photo: a plain cream card
+  { id: 'polaroid', name: 'Полароид', shots: 1 } // single photo: tilted polaroid with stickers
 ];
 const frameId = id => (FRAMES.some(f => f.id === id) ? id : FRAMES[0].id); // strips made with retired frames fall back to film
 const CHOCO_P = 540; // height of one wrapper on the chocolate strip
@@ -29,6 +30,7 @@ export function geometry(frame) {
   switch (frameId(frame)) {
     case 'scan': { const w = 456, h = 342, g = 40, top = 34; return { W: 600, H: top * 2 + 4 * h + 3 * g, slots: [0, 1, 2, 3].map(i => ({ x: 72, y: top + i * (h + g), w, h, r: 6, rot: 0 })) }; }
     case 'polaroid': return { W: PL.W, H: PL.H, slots: [polaroidSlot()] };
+    case 'card': return { W: 900, H: 48 + 603 + 140, slots: [{ x: 48, y: 48, w: 804, h: 603, r: 4, rot: 0 }] };
     case 'choco': return { W: 600, H: 4 * CHOCO_P, slots: [0, 1, 2, 3].map(i => ({ x: 54, y: i * CHOCO_P + 54, w: 368, h: 276, r: 0, rot: 0 })) };
     default: { const w = 440, h = 330, g = 16, top = 24; return { W: 600, H: top * 2 + 4 * h + 3 * g, slots: [0, 1, 2, 3].map(i => ({ x: 80, y: top + i * (h + g), w, h, r: 0, rot: 0 })) }; }
   }
@@ -102,6 +104,10 @@ export async function composeStrip(frames, frame, opts = {}, scale = 1) {
       ctx.fillStyle = lit; rr(ctx, x, y, 28, 24, 6); ctx.fill();
     }
   }
+  if (frame === 'card') {
+    ctx.fillStyle = '#F7F1E4'; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5000; i++) { ctx.fillStyle = rnd() > .5 ? `rgba(255,255,255,${rnd() * .35})` : `rgba(120,96,60,${rnd() * .07})`; ctx.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 1.4, 1 + rnd() * 1.4); }
+  }
   if (frame === 'polaroid') {
     ctx.fillStyle = '#1c1c1e'; ctx.fillRect(0, 0, W, H);
     for (let i = 0; i < 9000; i++) { ctx.fillStyle = rnd() > .5 ? `rgba(255,255,255,${rnd() * .07})` : `rgba(0,0,0,${rnd() * .3})`; ctx.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 1.6, 1 + rnd() * 1.6); }
@@ -138,7 +144,7 @@ export async function composeStrip(frames, frame, opts = {}, scale = 1) {
     if (frame === 'scan') { ctx.shadowColor = 'rgba(255,92,30,.5)'; ctx.shadowBlur = 16; ctx.fillStyle = '#2a1209'; rr(ctx, 0, 0, s.w, s.h, s.r); ctx.fill(); ctx.shadowColor = 'transparent'; }
     rr(ctx, 0, 0, s.w, s.h, s.r); ctx.clip();
     ctx.drawImage(f, 0, 0, s.w, s.h);
-    if (frame === 'polaroid') { ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 4; ctx.strokeRect(0, 0, s.w, s.h); }
+    if (frame === 'polaroid' || frame === 'card') { ctx.strokeStyle = 'rgba(0,0,0,.16)'; ctx.lineWidth = frame === 'card' ? 3 : 4; ctx.strokeRect(0, 0, s.w, s.h); }
     if (frame === 'scan') {
       const v = ctx.createRadialGradient(s.w / 2, s.h / 2, s.h * .45, s.w / 2, s.h / 2, s.w * .7); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(40,12,0,.35)');
       ctx.fillStyle = v; ctx.fillRect(0, 0, s.w, s.h);
@@ -200,6 +206,11 @@ export async function composeStrip(frames, frame, opts = {}, scale = 1) {
       const small = `Шоколад «${name}» ${subs[k]}. Состав: улыбка, ещё одна улыбка, щепотка дерзости, блеск, четыре кадра. Пищевая ценность на 100 г: радость — 99%, ретушь — 0%. Изготовлено в фотобудке ${site || 'bogomolka'}${date ? ', ' + date : ''}. Хранить на стене дня при комнатном настроении.`;
       wrapLines(ctx, small, CHOCO_P - 76).slice(0, 7).forEach((line, n) => vtext(ctx, line, 576 - n * 18, y0 + 38, Math.PI / 2));
     }
+  }
+  if (frame === 'card' && caption) {
+    let fs = 78; ctx.font = `700 ${fs}px "Caveat", cursive`;
+    while (ctx.measureText(caption).width > W - 120 && fs > 34) { fs -= 4; ctx.font = `700 ${fs}px "Caveat", cursive`; }
+    ctx.fillStyle = '#26262C'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(caption, W / 2, 48 + 603 + 72);
   }
   if (frame === 'polaroid') {
     const [ky, km, kd] = (opts.dayKey || '').split('-');
