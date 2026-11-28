@@ -162,10 +162,10 @@ export async function mount(root, params, { go }) {
     // with the camera off, «Включить камеру» and «Загрузить фото» live only on the screen
     $('#upload', root)?.addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) fromFiles(files); });
     $('#mirror', root).addEventListener('change', e => { B.mirror = e.target.checked; sound.play('click'); });
-    // phones: one big button that turns the camera on, then shoots; upload right under it
+    // phones: «Включить камеру» sits on the camera screen itself; once the camera is on, the big yellow button shoots
     $('#mgo', root).innerHTML = `${B.stream
       ? `<button class="bigbtn bigbtn--yellow" type="button" data-act="shoot" ${shooting ? 'disabled' : ''}>${shooting ? 'Улыбку!' : isSingle() ? 'Сделать фото' : 'Снять 4 кадра'}</button>`
-      : `<button class="bigbtn bigbtn--yellow" type="button" data-act="camera">Включить камеру</button>`}
+      : ''}
       <label class="bigbtn bigbtn--line${shooting ? ' is-off' : ''}">${ICON.upload}Загрузить фото<input type="file" class="m-upload" accept="image/*" ${isSingle() ? '' : 'multiple'} hidden ${shooting ? 'disabled' : ''}></label>`;
     $('.m-upload', root).addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; if (files.length && B.stage !== 'shooting') fromFiles(files); });
     const fl = $('.screen__flip', root); fl.hidden = !(B.cams > 1 && B.stream); fl.disabled = shooting;
@@ -177,7 +177,7 @@ export async function mount(root, params, { go }) {
     if (B.stream) return;
     idle.innerHTML = `<div><p class="idle__big">Улыбнись, ты в интернете</p>
       ${msg ? `<p class="idle__err" role="alert">${msg}</p>` : `<p class="idle__small">Нажми <b>Включить камеру</b> и разреши доступ. Картинка остаётся на этом устройстве.</p>`}
-      <div class="idle__btns"><button class="btn btn--yellow" type="button" data-act="camera">Включить камеру</button>
+      <div class="idle__btns"><button class="btn btn--yellow idle__cam" type="button" data-act="camera">Включить камеру</button>
       <label class="btn btn--ghost btn--onblue">${ICON.upload}Загрузить фото<input type="file" accept="image/*" multiple hidden class="idle-upload"></label></div></div>`;
     $('.idle-upload', idle).addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) fromFiles(files); });
   }
