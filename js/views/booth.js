@@ -145,6 +145,9 @@ export async function mount(root, params, { go }) {
   // with one big button at the bottom (see css/booth.css).
   function renderPanel() {
     const shooting = B.stage === 'shooting';
+    // keep the preview rows where they were scrolled when the panel is redrawn
+    const keep = { f: $('#filters', root)?.scrollLeft || 0, fr: $('#panel .frames', root)?.scrollLeft || 0 };
+    requestAnimationFrame(() => { const a = $('#filters', root), c = $('#panel .frames', root); if (a) a.scrollLeft = keep.f; if (c) c.scrollLeft = keep.fr; });
     const both = framesFor('strip').length && framesFor('single').length;
     $('#panel', root).innerHTML = `
       ${both ? `<div class="panel__group panel__group--mode">
@@ -572,14 +575,15 @@ export async function mount(root, params, { go }) {
 
   root.addEventListener('click', e => {
     const t = e.target;
-    const f = t.closest('[data-filter]'); if (f) { B.filter = f.dataset.filter; sound.play('click'); renderPanel(); if (B.raw.length) renderSlots(); return; }
+    // picking a filter only moves the selection: the row of previews stays where it was scrolled
+    const f = t.closest('[data-filter]'); if (f) { B.filter = f.dataset.filter; $$('[data-filter]', root).forEach(b => b.setAttribute('aria-checked', String(b === f))); sound.play('click'); if (B.raw.length) renderSlots(); return; }
     const md = t.closest('[data-mode]'); if (md) {
       if (B.stage === 'shooting' || md.dataset.mode === B.mode) return;
       B.lastFrame[B.mode] = B.frame; B.mode = md.dataset.mode;
       const list = frames(); B.frame = list.some(f => f.id === B.lastFrame[B.mode]) ? B.lastFrame[B.mode] : (list[0] || FRAMES[0]).id;
       B.raw = []; B.times = []; setDims(); sound.play('click'); renderPanel(); renderSlots(); return;
     }
-    const fr = t.closest('[data-frame]'); if (fr) { B.frame = fr.dataset.frame; sound.play('click'); renderPanel(); return; }
+    const fr = t.closest('[data-frame]'); if (fr) { B.frame = fr.dataset.frame; $$('[data-frame]', root).forEach(b => b.setAttribute('aria-checked', String(b === fr))); sound.play('click'); return; }
     const ef = t.closest('[data-efilter]'); if (ef) { B.filter = ef.dataset.efilter; $$('[data-efilter]', root).forEach(b => b.setAttribute('aria-checked', String(b === ef))); sound.play('click'); recompose(); renderSlots(); return; }
     const efr = t.closest('[data-eframe]'); if (efr) {
       B.frame = efr.dataset.eframe; $$('[data-eframe]', root).forEach(b => b.setAttribute('aria-checked', String(b === efr)));
