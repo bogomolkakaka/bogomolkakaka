@@ -12,7 +12,9 @@ export const FRAMES = [
 const frameId = id => (FRAMES.some(f => f.id === id) ? id : FRAMES[0].id); // strips made with retired frames fall back to film
 const CHOCO_P = 540; // height of one wrapper on the chocolate strip
 // single photo: a tilted polaroid on dark felt
-const PL = { W: 1080, H: 1080, cx: 540, cy: 552, cw: 840, ch: 960, pad: 52, pw: 736, ph: 552, rot: -2.5 };
+// single photos are portrait (3:4)
+const PL = { W: 1080, H: 1350, cx: 540, cy: 680, cw: 820, ch: 1230, pad: 50, pw: 720, ph: 960, rot: -2.5 };
+const CARD = { W: 700, m: 44, pw: 612, ph: 816, foot: 150 };
 function polaroidSlot() {
   const t = PL.rot * Math.PI / 180, d = -PL.ch / 2 + PL.pad + PL.ph / 2; // photo centre relative to card centre
   const x = PL.cx - d * Math.sin(t), y = PL.cy + d * Math.cos(t);
@@ -30,7 +32,7 @@ export function geometry(frame) {
   switch (frameId(frame)) {
     case 'scan': { const w = 456, h = 342, g = 40, top = 34; return { W: 600, H: top * 2 + 4 * h + 3 * g, slots: [0, 1, 2, 3].map(i => ({ x: 72, y: top + i * (h + g), w, h, r: 6, rot: 0 })) }; }
     case 'polaroid': return { W: PL.W, H: PL.H, slots: [polaroidSlot()] };
-    case 'card': return { W: 900, H: 48 + 603 + 140, slots: [{ x: 48, y: 48, w: 804, h: 603, r: 4, rot: 0 }] };
+    case 'card': return { W: CARD.W, H: CARD.m + CARD.ph + CARD.foot, slots: [{ x: CARD.m, y: CARD.m, w: CARD.pw, h: CARD.ph, r: 4, rot: 0 }] };
     case 'choco': return { W: 600, H: 4 * CHOCO_P, slots: [0, 1, 2, 3].map(i => ({ x: 54, y: i * CHOCO_P + 54, w: 368, h: 276, r: 0, rot: 0 })) };
     default: { const w = 440, h = 330, g = 16, top = 24; return { W: 600, H: top * 2 + 4 * h + 3 * g, slots: [0, 1, 2, 3].map(i => ({ x: 80, y: top + i * (h + g), w, h, r: 0, rot: 0 })) }; }
   }
@@ -210,7 +212,7 @@ export async function composeStrip(frames, frame, opts = {}, scale = 1) {
   if (frame === 'card' && caption) {
     let fs = 78; ctx.font = `700 ${fs}px "Caveat", cursive`;
     while (ctx.measureText(caption).width > W - 120 && fs > 34) { fs -= 4; ctx.font = `700 ${fs}px "Caveat", cursive`; }
-    ctx.fillStyle = '#26262C'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(caption, W / 2, 48 + 603 + 72);
+    ctx.fillStyle = '#26262C'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(caption, W / 2, CARD.m + CARD.ph + CARD.foot / 2 + 4);
   }
   if (frame === 'polaroid') {
     const [ky, km, kd] = (opts.dayKey || '').split('-');
@@ -234,9 +236,9 @@ export async function composeStrip(frames, frame, opts = {}, scale = 1) {
       lines = [words.slice(0, best).join(' '), words.slice(best).join(' ')];
     }
     lines.forEach((ln, n) => {
-      let fs = lines.length > 1 ? 130 : 150; ctx.font = fontAt(fs);
+      let fs = lines.length > 1 ? 116 : 150; ctx.font = fontAt(fs);
       while (ctx.measureText(ln).width > maxW - n * 60 && fs > 54) { fs -= 6; ctx.font = fontAt(fs); }
-      ctx.save(); ctx.translate(left + 64 + n * 110, photoB + (lines.length > 1 ? 104 + n * 128 : 170)); ctx.rotate(-.03 + n * .02); ctx.fillText(ln, 0, 0); ctx.restore();
+      ctx.save(); ctx.translate(left + 64 + n * 110, photoB + (lines.length > 1 ? 92 + n * 104 : 170)); ctx.rotate(-.03 + n * .02); ctx.fillText(ln, 0, 0); ctx.restore();
     });
     // green tape-like label at the top-left corner
     ctx.save(); ctx.translate(left + 150, top + 128); ctx.rotate(-.14);

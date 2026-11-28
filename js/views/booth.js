@@ -8,7 +8,8 @@ import { wall, upload, config, stickers as stickerStore, state as storeState } f
 import { WORLD } from '../wallmini.js';
 import { TEXT_STICKERS, SHAPES, stickerData } from '../booth-stickers.js';
 
-const FW = 800, FH = 600;
+// shot size: a strip has landscape 4:3 shots, one photo is portrait 3:4
+const DIM = { strip: [800, 600], single: [600, 800] };
 // filter previews: the studio owner's photo run through each real filter, made once per visit
 const SAMPLE = 'assets/booth/sample.jpg';
 const THUMBS = {}, FRAME_THUMBS = {};
@@ -34,11 +35,14 @@ function makeFrameThumbs(opts) {
     const shot = document.createElement('canvas'); shot.width = 400; shot.height = 300;
     const side = Math.min(img.naturalWidth, img.naturalHeight), ch = side * .75;
     shot.getContext('2d').drawImage(img, 0, (img.naturalHeight - ch) * .45, side, ch, 0, 0, 400, 300);
+    const tall = document.createElement('canvas'); tall.width = 300; tall.height = 400;
+    tall.getContext('2d').drawImage(img, (img.naturalWidth - side * .75) / 2, 0, side * .75, side, 0, 0, 300, 400);
     await ensureFonts();
     const T = 264;
     for (const f of FRAMES) {
       try {
-        const strip = await composeStrip([shot, shot, shot, shot], f.id, { ...opts, overlay: [] }, .35);
+        const s0 = f.shots === 1 ? tall : shot;
+        const strip = await composeStrip([s0, s0, s0, s0], f.id, { ...opts, overlay: [] }, .35);
         const cv = document.createElement('canvas'); cv.width = cv.height = T;
         const c = cv.getContext('2d');
         c.fillStyle = '#E9EBF2'; c.fillRect(0, 0, T, T);
@@ -80,7 +84,7 @@ export async function mount(root, params, { go }) {
       <div class="booth__body">
         <div class="booth__screen-col">
           <div class="screen" id="screen">
-            <canvas id="live" width="${FW}" height="${FH}" aria-label="Изображение с камеры"></canvas>
+            <canvas id="live" width="${DIM.strip[0]}" height="${DIM.strip[1]}" aria-label="Изображение с камеры"></canvas>
             <video id="video" playsinline muted autoplay></video>
             <div class="datestamp" id="datestamp" hidden></div>
             <div class="screen__idle" id="idle"></div>
@@ -104,7 +108,7 @@ export async function mount(root, params, { go }) {
 
   const live = $('#live', root), video = $('#video', root);
   const engine = new FilterEngine(live);
-  const workCanvas = document.createElement('canvas'); workCanvas.width = FW; workCanvas.height = FH;
+  const workCanvas = document.createElement('canvas'); workCanvas.width = DIM.strip[0]; workCanvas.height = DIM.strip[1];
   const worker = new FilterEngine(workCanvas);
   const today = (() => { const [y, m, d] = todayKey().split('-').map(Number); return new Date(y, m - 1, d); })();
   let stampShown = '';
@@ -125,6 +129,10 @@ export async function mount(root, params, { go }) {
   } catch (e) { /* defaults */ }
   // two formats: a strip of four shots, or one photo; each has its own frames
   const isSingle = () => B.mode === 'single';
+  const fw = () => DIM[B.mode][0], fh = () => DIM[B.mode][1];
+  function setDims() {
+    for (const c of [live, workCanvas]) if (c.width !== fw() || c.height !== fh()) { c.width = fw(); c.height = fh(); }
+  }
   const framesFor = mode => FRAMES.filter(f => !B.framesOff.includes(f.id) && (f.shots === 1) === (mode === 'single'));
   const frames = () => framesFor(B.mode);
   if (!frames().some(f => f.id === B.frame)) B.frame = (frames()[0] || FRAMES[0]).id;
@@ -243,6 +251,7 @@ export async function mount(root, params, { go }) {
 
   /* ---------- capture ---------- */
   function grabRaw(source, mirror) {
+    const FW = fw(), FH = fh();
     const c = document.createElement('canvas'); c.width = FW; c.height = FH;
     const g = c.getContext('2d');
     const sw = source.videoWidth || source.naturalWidth || source.width, sh = source.videoHeight || source.naturalHeight || source.height;
@@ -303,6 +312,8 @@ export async function mount(root, params, { go }) {
   /* ---------- editor ---------- */
   function filtered() {
     return B.raw.map((r, i) => {
+      const FW = r.width, FH = r.height;
+      if (workCanvas.width !== FW || workCanvas.height !== FH) { workCanvas.width = FW; workCanvas.height = FH; }
       worker.render(r, B.filter, { time: B.times[i] || 1 });
       const c = document.createElement('canvas'); c.width = FW; c.height = FH;
       const g = c.getContext('2d'); g.drawImage(workCanvas, 0, 0);
@@ -331,7 +342,7 @@ export async function mount(root, params, { go }) {
     const stage = $('#strip-stage', root);
     stage.style.aspectRatio = `${cv.width} / ${cv.height}`;
     stage.classList.toggle('is-wide', cv.width >= cv.height * .9);
-    $('#ed-grid', root)?.classList.toggle('is-wide', cv.width >= cv.height * .9);
+    $('#ed-grid', root)?.classList.toggle('is-one', isSingle());
     sizeOverlay();
   }
   function flipCanvas(c) {
@@ -566,7 +577,7 @@ export async function mount(root, params, { go }) {
       if (B.stage === 'shooting' || md.dataset.mode === B.mode) return;
       B.lastFrame[B.mode] = B.frame; B.mode = md.dataset.mode;
       const list = frames(); B.frame = list.some(f => f.id === B.lastFrame[B.mode]) ? B.lastFrame[B.mode] : (list[0] || FRAMES[0]).id;
-      B.raw = []; B.times = []; sound.play('click'); renderPanel(); renderSlots(); return;
+      B.raw = []; B.times = []; setDims(); sound.play('click'); renderPanel(); renderSlots(); return;
     }
     const fr = t.closest('[data-frame]'); if (fr) { B.frame = fr.dataset.frame; sound.play('click'); renderPanel(); return; }
     const ef = t.closest('[data-efilter]'); if (ef) { B.filter = ef.dataset.efilter; $$('[data-efilter]', root).forEach(b => b.setAttribute('aria-checked', String(b === ef))); sound.play('click'); recompose(); renderSlots(); return; }
