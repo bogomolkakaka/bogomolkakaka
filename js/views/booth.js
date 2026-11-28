@@ -2,7 +2,7 @@ import { CONFIG } from '../config.js';
 import { $, $$, esc, h, ICON, sound, toast, sleep, clamp, todayKey, fmtDay, download, resizeToBlob, fileToImage, rand, reducedMotion, plural } from '../util.js';
 import { FilterEngine, FILTERS, STAMPS, stampText } from '../booth-gl.js';
 import { FRAMES, geometry, composeStrip, ensureFonts } from '../booth-strip.js';
-import { BUILTIN, stickerURL } from '../stickers.js';
+import { stickerURL } from '../stickers.js';
 import { earned } from '../progress.js';
 import { wall, upload, config, stickers as stickerStore, state as storeState } from '../store.js';
 import { WORLD } from '../wallmini.js';
@@ -354,7 +354,8 @@ export async function mount(root, params, { go }) {
     $('.booth', root).hidden = true;
     const ed = $('#editor', root);
     ed.hidden = false;
-    const stickerBtns = [...earned().reverse(), ...BUILTIN].map(s => ({ id: s.id, src: stickerURL(s.id), name: s.name })).concat( B.custom.map(s => ({ id: '', src: s.url, name: s.name || 'Стикер' })));
+    // the original vector set is no longer offered here: text stickers, game rewards and the owner's own stickers only
+    const stickerBtns = earned().reverse().map(s => ({ id: s.id, src: stickerURL(s.id), name: s.name })).concat( B.custom.map(s => ({ id: '', src: s.url, name: s.name || 'Стикер' })));
     const tab = (id, label) => `<button type="button" role="tab" id="tab-${id}" aria-controls="pane-${id}" aria-selected="${B.etab === id}" tabindex="${B.etab === id ? 0 : -1}" data-etab="${id}">${label}</button>`;
     ed.innerHTML = `<ol class="steps" id="ed-steps" aria-label="Шаги">${steps(1)}</ol>
       <div class="editor__grid" id="ed-grid">
