@@ -157,7 +157,7 @@
 
 
 /* ---------- phones: the booth in three steps — Снимки › Оформление › Готово ---------- */
-.steps, .mgo, .screen__flip, .booth-note, .edtabs, .panel__more, .ctext-open { display: none; }
+.steps, .mgo, .screen__flip, .screen__shutter, .booth-note, .edtabs, .panel__more, .ctext-open { display: none; }
 .edcard { display: contents; }
 .eddone:not([hidden]) { display: none; }
 @media (max-width: 899px) {
@@ -203,6 +203,14 @@
   .idle__cam svg { width: 22px; height: 22px; }
   .screen__flip:not([hidden]) { display: grid; place-items: center; position: absolute; top: 8px; right: 8px; z-index: 2; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .5); color: #fff; }
   .screen__flip svg { width: 22px; height: 22px; }
+  /* round shutter on the screen, like a phone camera */
+  .screen__shutter:not([hidden]) { display: grid; place-items: center; position: absolute; left: 50%; bottom: clamp(8px, 3vw, 14px); z-index: 2; transform: translateX(-50%);
+    width: clamp(56px, 17vw, 68px); aspect-ratio: 1; padding: 0; border: 4px solid #fff; border-radius: 50%; background: rgba(0, 0, 0, .25); box-shadow: 0 2px 10px rgba(0, 0, 0, .35); cursor: pointer; }
+  .screen__shutter span { width: 78%; aspect-ratio: 1; border-radius: 50%; background: var(--yellow); transition: transform .1s; }
+  .screen__shutter:active span { transform: scale(.88); }
+  .screen__shutter:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+  .screen__shutter.is-shooting span { background: var(--red); animation: shut 1s ease-in-out infinite; }
+  @keyframes shut { 50% { transform: scale(.8); } }
 
   /* filter card: three previews at a time, «Все 7» opens the whole set */
   .panel__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
