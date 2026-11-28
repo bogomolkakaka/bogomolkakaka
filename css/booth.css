@@ -196,7 +196,11 @@
   .idle__big { font-size: clamp(19px, 5.6vw, 26px); margin-bottom: 8px; }
   .idle__small, .idle__err { margin: 0 auto; font-size: 13px; }
   .idle__err { padding: 8px 10px; }
-  .idle__btns { display: none; }
+  /* the screen keeps only «Включить камеру»; «Загрузить фото» is the button under the booth */
+  .idle__btns { margin-top: 12px; }
+  .idle__btns label { display: none; }
+  .idle__cam { min-height: 48px; padding: 10px 22px; border-radius: 999px; font-family: var(--font-display); font-size: clamp(16px, 4.8vw, 20px); box-shadow: 0 3px 0 rgba(0, 0, 0, .35); }
+  .idle__cam svg { width: 22px; height: 22px; }
   .screen__flip:not([hidden]) { display: grid; place-items: center; position: absolute; top: 8px; right: 8px; z-index: 2; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .5); color: #fff; }
   .screen__flip svg { width: 22px; height: 22px; }
 
