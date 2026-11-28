@@ -87,6 +87,7 @@ export async function mount(root, params, { go }) {
             <div class="countdown" id="countdown" aria-live="assertive"></div>
             <div class="flash" id="flash"></div>
             <button class="screen__flip" type="button" data-act="flip" aria-label="Другая камера" hidden>${ICON.redo}</button>
+            <button class="screen__shutter" type="button" data-act="shoot" aria-label="Сделать фото" hidden><span aria-hidden="true"></span></button>
           </div>
           <ol class="slots" id="slots" aria-label="Твои четыре кадра">${[0, 1, 2, 3].map(i => `<li class="slot"><span>${i + 1}</span></li>`).join('')}</ol>
         </div>
@@ -162,11 +163,11 @@ export async function mount(root, params, { go }) {
     // with the camera off, «Включить камеру» and «Загрузить фото» live only on the screen
     $('#upload', root)?.addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) fromFiles(files); });
     $('#mirror', root).addEventListener('change', e => { B.mirror = e.target.checked; sound.play('click'); });
-    // phones: «Включить камеру» sits on the camera screen itself; once the camera is on, the big yellow button shoots
-    $('#mgo', root).innerHTML = `${B.stream
-      ? `<button class="bigbtn bigbtn--yellow" type="button" data-act="shoot" ${shooting ? 'disabled' : ''}>${shooting ? 'Улыбку!' : isSingle() ? 'Сделать фото' : 'Снять 4 кадра'}</button>`
-      : ''}
-      <label class="bigbtn bigbtn--line${shooting ? ' is-off' : ''}">${ICON.upload}Загрузить фото<input type="file" class="m-upload" accept="image/*" ${isSingle() ? '' : 'multiple'} hidden ${shooting ? 'disabled' : ''}></label>`;
+    // phones: both «Включить камеру» and the round shutter live on the camera screen; under the booth only the upload
+    const sh = $('.screen__shutter', root);
+    sh.hidden = !B.stream; sh.disabled = shooting; sh.classList.toggle('is-shooting', shooting);
+    sh.setAttribute('aria-label', isSingle() ? 'Сделать фото' : 'Снять 4 кадра');
+    $('#mgo', root).innerHTML = `<label class="bigbtn bigbtn--line${shooting ? ' is-off' : ''}">${ICON.upload}Загрузить фото<input type="file" class="m-upload" accept="image/*" ${isSingle() ? '' : 'multiple'} hidden ${shooting ? 'disabled' : ''}></label>`;
     $('.m-upload', root).addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; if (files.length && B.stage !== 'shooting') fromFiles(files); });
     const fl = $('.screen__flip', root); fl.hidden = !(B.cams > 1 && B.stream); fl.disabled = shooting;
   }
