@@ -12,9 +12,9 @@ export const FRAMES = [
 const frameId = id => (FRAMES.some(f => f.id === id) ? id : FRAMES[0].id); // strips made with retired frames fall back to film
 const CHOCO_P = 540; // height of one wrapper on the chocolate strip
 // single photo: a tilted polaroid on dark felt
-// single photos are portrait (3:4)
-const PL = { W: 1080, H: 1350, cx: 540, cy: 680, cw: 820, ch: 1230, pad: 50, pw: 720, ph: 960, rot: -2.5 };
-const CARD = { W: 700, m: 44, pw: 612, ph: 816, foot: 150 };
+// single photos are square
+const PL = { W: 1080, H: 1110, cx: 540, cy: 560, cw: 820, ch: 990, pad: 50, pw: 720, ph: 720, rot: -2.5 };
+const CARD = { W: 700, m: 44, pw: 612, ph: 612, foot: 150 };
 function polaroidSlot() {
   const t = PL.rot * Math.PI / 180, d = -PL.ch / 2 + PL.pad + PL.ph / 2; // photo centre relative to card centre
   const x = PL.cx - d * Math.sin(t), y = PL.cy + d * Math.cos(t);
