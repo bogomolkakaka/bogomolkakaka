@@ -8,8 +8,8 @@ import { wall, upload, config, stickers as stickerStore, state as storeState } f
 import { WORLD } from '../wallmini.js';
 import { TEXT_STICKERS, SHAPES, stickerData } from '../booth-stickers.js';
 
-// shot size: a strip has landscape 4:3 shots, one photo is portrait 3:4
-const DIM = { strip: [800, 600], single: [600, 800] };
+// shot size: a strip has landscape 4:3 shots, one photo is square
+const DIM = { strip: [800, 600], single: [720, 720] };
 // filter previews: the studio owner's photo run through each real filter, made once per visit
 const SAMPLE = 'assets/booth/sample.jpg';
 const THUMBS = {}, FRAME_THUMBS = {};
@@ -35,8 +35,8 @@ function makeFrameThumbs(opts) {
     const shot = document.createElement('canvas'); shot.width = 400; shot.height = 300;
     const side = Math.min(img.naturalWidth, img.naturalHeight), ch = side * .75;
     shot.getContext('2d').drawImage(img, 0, (img.naturalHeight - ch) * .45, side, ch, 0, 0, 400, 300);
-    const tall = document.createElement('canvas'); tall.width = 300; tall.height = 400;
-    tall.getContext('2d').drawImage(img, (img.naturalWidth - side * .75) / 2, 0, side * .75, side, 0, 0, 300, 400);
+    const tall = document.createElement('canvas'); tall.width = tall.height = 320; // square shot for the single frames
+    tall.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 320, 320);
     await ensureFonts();
     const T = 264;
     for (const f of FRAMES) {
