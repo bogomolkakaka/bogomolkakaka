@@ -32,10 +32,10 @@
 .slot { aspect-ratio: 4 / 3; border-radius: 10px; border: 2px dashed rgba(255, 255, 255, .45); display: grid; place-items: center; color: rgba(255, 255, 255, .7); font-family: var(--font-display); overflow: hidden; }
 .slot.is-full { border: 3px solid #fff; animation: pop .35s cubic-bezier(.3, 1.6, .5, 1); }
 .slot canvas { width: 100%; height: 100%; display: block; }
-/* one photo is portrait (3:4): a taller screen, not wider than fits the window */
-.booth.is-single .screen { aspect-ratio: 3 / 4; width: min(100%, calc(66vh * .75)); margin-inline: auto; }
+/* one photo is square: the screen too, not taller than fits the window */
+.booth.is-single .screen { aspect-ratio: 1; width: min(100%, 66vh); margin-inline: auto; }
 .booth.is-single .screen.is-idle { aspect-ratio: auto; }
-.booth.is-single .screen.is-idle .screen__idle { aspect-ratio: 3 / 4; }
+.booth.is-single .screen.is-idle .screen__idle { aspect-ratio: 1; }
 @keyframes pop { from { transform: scale(.7); } }
 .panel { background: var(--paper); border-radius: 20px; padding: 18px; display: grid; gap: 18px; }
 .panel__group { display: grid; gap: 8px; }
