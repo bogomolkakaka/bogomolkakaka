@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Новогодние открытки для себя и своих</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Вспомни одну классную штуку за этот год, поймай настроение и выбери, чего хочется в новом. Шесть быстрых вопросов — и у тебя открытка.">
+<meta name="theme-color" content="#2A1C4A">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Новогодние открытки для себя и своих">
+<meta property="og:description" content="Шесть быстрых вопросов — и у тебя открытка, которая звучит по-твоему.">
+<meta property="og:image" content="https://bogomolka.art/otkrytki/og/main.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://bogomolka.art/otkrytki/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='5' width='24' height='22' rx='5' fill='%23C77BFF'/%3E%3Cpath d='M4 13h24' stroke='%232A1C4A' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='20' r='3' fill='%23F7DEFB'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/unbounded-700.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/onest.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/shantell-700.woff" as="font" type="font/woff" crossorigin>
+<style>
+/* VOICE канал «Самозванец»: тепло, коротко, с самоиронией
+   IDEA новогодняя открытка, которая собирается из твоих ответов
+   COLOUR слива #2A1C4A, лаванда #C77BFF, розовая пудра #F7DEFB, белый
+   TYPE Unbounded (заголовки), Onest (текст), Shantell Sans informal (от руки)
+   LAYOUT компьютер — как в макете 1440: текст слева, открытка справа; телефон — одна колонка */
+@font-face{font-family:"Unbounded OTK";src:url(fonts/unbounded-700.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Onest OTK";src:url(fonts/onest.woff) format("woff");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Shantell OTK";src:url(fonts/shantell-700.woff) format("woff");font-weight:700;font-display:swap}
+:root{
+  --bg:#2A1C4A;--lav:#C77BFF;--pink:#F7DEFB;--ink:#2A1C4A;--line:#89829E;--muted:#8C85A3;--track:#422C74;
+  --u:min(1px, calc(100vw / 1440));
+  --display:"Unbounded OTK","Arial Black",sans-serif;
+  --text:"Onest OTK","Helvetica Neue",Arial,sans-serif;
+  --hand:"Shantell OTK","Comic Sans MS",cursive;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:#fff;font-family:var(--text);font-size:calc(var(--u)*30);line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.6;cursor:progress}
+:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+[hidden]{display:none!important}
+.scr{position:relative;min-height:100vh;min-height:100svh;padding:calc(var(--u)*100);padding-top:calc(var(--u)*96)}
+.scr.enter{animation:enter .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:max(52px, calc(var(--u)*92));padding:0 calc(var(--u)*38);border:0;border-radius:max(12px, calc(var(--u)*18));font-size:max(17px, calc(var(--u)*30));font-weight:400;line-height:1.1;transition:transform .15s, filter .15s}
+@media (hover:hover){.btn:hover{filter:brightness(1.05)}}
+.btn:active{transform:scale(.97)}
+.btn-pink{background:var(--pink);color:var(--ink)}
+.btn-lav{background:var(--lav);color:var(--ink)}
+.btn-line{background:transparent;color:#fff;border:1.5px solid var(--line)}
+@media (hover:hover){.btn-line:hover{border-color:var(--lav);filter:none}}
+.btn svg{width:1.05em;height:1.05em;flex:none}
+
+/* ---------- старт ---------- */
+#s-intro{display:flex;flex-direction:column;overflow:hidden;padding-top:calc(var(--u)*98)}
+.intro-copy{position:relative;z-index:1;display:flex;flex-direction:column;flex:1}
+.h1{position:relative;display:inline-block;align-self:flex-start;margin:0;font-family:var(--display);font-weight:700;font-size:calc(var(--u)*106);line-height:1;letter-spacing:-.005em;text-transform:lowercase}
+.pill{position:absolute;left:7.15em;top:3.92em;font-family:var(--hand);font-weight:700;font-size:.44em;letter-spacing:0;line-height:1;text-transform:none;white-space:nowrap;color:var(--ink);background:var(--lav);padding:.17em .42em .27em;border-radius:999px;transform:rotate(-2.5deg)}
+.lead{margin:calc(var(--u)*92) 0 0;max-width:calc(var(--u)*640);font-size:calc(var(--u)*31.5);line-height:1.36}
+.who{margin-top:auto;padding-top:calc(var(--u)*48)}
+.who p{margin:0 0 calc(var(--u)*26);font-weight:700}
+.who-btns{display:flex;gap:calc(var(--u)*36);flex-wrap:wrap}
+.hero{position:absolute;right:0;bottom:0;height:min(calc(var(--u)*970), 89vh);width:auto;pointer-events:none;user-select:none}
+
+/* ---------- тест ---------- */
+.q-head{display:flex;justify-content:space-between;gap:1em;font-weight:700;line-height:1.2}
+.q-prog{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(var(--u)*9);margin-top:calc(var(--u)*24)}
+.q-prog i{display:block;height:max(6px, calc(var(--u)*13));border-radius:99px;background:var(--track);transition:background .3s}
+.q-prog i.on{background:var(--lav)}
+.q-title{margin:calc(var(--u)*50) 0 calc(var(--u)*32);max-width:calc(var(--u)*1200);font-family:var(--display);font-weight:700;font-size:calc(var(--u)*54);line-height:1.08;outline:none}
+.q-title::first-letter{text-transform:lowercase}
+.q-opts{display:grid;gap:calc(var(--u)*31)}
+.opt{min-height:calc(var(--u)*94);padding:calc(var(--u)*16) calc(var(--u)*48);border:1.5px solid rgba(255,255,255,.8);border-radius:999px;background:transparent;font-size:calc(var(--u)*30);line-height:1.25;text-align:center;transition:background .18s, color .18s, border-color .18s;animation:pop .4s var(--d,0ms) both}
+@media (hover:hover){.opt:hover{background:rgba(199,123,255,.14);border-color:var(--lav)}.tile:hover{border-color:var(--lav)}.tile:hover .tile-pic img{transform:scale(1.04)}}
+.opt.sel{background:var(--lav);border-color:var(--lav);color:var(--ink)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.q-opts.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*26)}
+.tile{display:flex;flex-direction:column;padding:0;overflow:hidden;border:1.5px solid rgba(255,255,255,.8);border-radius:calc(var(--u)*30);background:transparent;text-align:left;transition:border-color .18s, background .18s, box-shadow .18s;animation:pop .4s var(--d,0ms) both}
+.tile-pic{display:block;aspect-ratio:16/8.4;overflow:hidden}
+.tile-pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 52%;transition:transform .35s}
+.tile-t{display:block;padding:calc(var(--u)*16) calc(var(--u)*24) calc(var(--u)*20)}
+.tile-t b{display:block;font-size:calc(var(--u)*30);font-weight:700;line-height:1.15}
+.tile-t small{display:block;margin-top:.2em;font-size:calc(var(--u)*22);line-height:1.25;color:rgba(255,255,255,.72)}
+.tile.sel{border-color:var(--lav);background:var(--lav);color:var(--ink);box-shadow:0 0 0 2px var(--lav)}
+.tile.sel small{color:rgba(42,28,74,.75)}
+.q-back{margin-top:calc(var(--u)*30);padding:.3em 0;border:0;background:none;font-size:calc(var(--u)*24);color:rgba(255,255,255,.6)}
+.q-back:hover{color:#fff}
+
+/* ---------- готовая открытка ---------- */
+#s-result{padding-top:calc(var(--u)*72);display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*600);column-gap:calc(var(--u)*58);grid-template-areas:"head card" "fields card" "photo card" "again card";grid-template-rows:auto auto auto 1fr;align-items:start}
+.r-head{grid-area:head}
+.h2{margin:0;font-family:var(--display);font-weight:700;font-size:calc(var(--u)*54);line-height:1.05;text-transform:lowercase;white-space:nowrap}
+.r-sub{margin:calc(var(--u)*30) 0 calc(var(--u)*56);max-width:calc(var(--u)*560)}
+.r-fields{grid-area:fields;display:grid;gap:calc(var(--u)*30);max-width:calc(var(--u)*575)}
+#s-result.self .r-fields{display:none}
+.field{display:block;width:100%;min-height:max(52px, calc(var(--u)*84));padding:0 calc(var(--u)*22);border:1.5px solid var(--line);border-radius:max(12px, calc(var(--u)*16));background:transparent;color:#fff;font:inherit;font-size:max(16px, calc(var(--u)*30));transition:border-color .15s}
+textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*18) calc(var(--u)*22);resize:none;line-height:1.3}
+.field::placeholder{color:var(--muted);opacity:1}
+.field:focus{outline:none;border-color:var(--lav)}
+.r-photo{grid-area:photo;max-width:calc(var(--u)*575);margin-top:calc(var(--u)*30)}
+#s-result.self .r-photo{margin-top:0}
+.ph-btns{display:flex;gap:calc(var(--u)*20);flex-wrap:wrap}
+.ph-btns .btn{min-height:max(48px, calc(var(--u)*76));font-size:max(15px, calc(var(--u)*26));padding:0 calc(var(--u)*28)}
+.ph-del{border:0;background:none;padding:.4em .2em;align-self:center;color:rgba(255,255,255,.6);font-size:max(15px, calc(var(--u)*24))}
+.ph-del:hover{color:#fff}
+.ph-hint{margin:calc(var(--u)*12) 0 0;font-size:max(14px, calc(var(--u)*22));color:rgba(255,255,255,.65)}
+.r-again{grid-area:again;justify-self:start;align-self:start;margin-top:calc(var(--u)*40);border:0;background:none;padding:.4em 0;font-size:max(15px, calc(var(--u)*24));color:rgba(255,255,255,.6);text-decoration:underline;text-underline-offset:.2em}
+.r-again:hover{color:#fff}
+.r-card{grid-area:card;width:100%}
+.card-wrap{position:relative;width:var(--cw,100%);max-width:100%;margin-left:auto;touch-action:pan-y;border-radius:calc(var(--cw-r,36px));box-shadow:0 0 0 1.5px rgba(199,123,255,.28)}
+.card-wrap canvas{display:block;width:100%;height:auto}
+.r-actions{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*24);margin-top:calc(var(--u)*34);margin-left:auto;width:var(--cw,100%);max-width:100%}
+.r-actions.mob{display:none}
+.r-actions .btn{min-height:max(52px, calc(var(--u)*82));padding:0 .5em;font-size:max(15px, calc(var(--u)*24));white-space:nowrap}
+.r-note{grid-column:1/-1;margin:0;font-size:max(13px, calc(var(--u)*20));line-height:1.35;color:rgba(255,255,255,.6)}
+
+/* фото на скрепке */
+.ph{position:absolute;z-index:2;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:filter .15s}
+.ph.drag{cursor:grabbing;filter:drop-shadow(0 10px 16px rgba(20,10,40,.35))}
+.ph-frame{display:block;padding:6.5%;background:#FFFDFB;box-shadow:0 8px 22px rgba(25,12,45,.32)}
+.ph-img{display:block;width:100%;aspect-ratio:1;object-fit:cover;pointer-events:none}
+.ph-clip{position:absolute;left:15%;top:-20%;height:46%;width:auto;overflow:visible;pointer-events:none}
+
+/* ---------- получатель ---------- */
+#s-view{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*600);column-gap:calc(var(--u)*58);align-items:start}
+#s-view .r-card{grid-area:auto}
+.v-copy{padding-top:calc(var(--u)*16)}
+.v-copy .h1{font-size:calc(var(--u)*96)}
+.v-copy .pill{position:relative;left:auto;top:auto;display:inline-block;margin:calc(var(--u)*22) 0 0 .2em;font-size:calc(var(--u)*42)}
+.v-copy .lead{margin-top:calc(var(--u)*56);max-width:calc(var(--u)*560)}
+.v-btns{display:flex;gap:calc(var(--u)*24);flex-wrap:wrap;margin-top:calc(var(--u)*56)}
+
+/* ---------- камера ---------- */
+.cam{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:rgba(24,15,44,.94)}
+.cam-box{position:relative;width:min(86vw, 62vh, 540px);aspect-ratio:1;border-radius:24px;overflow:hidden;background:#140c26}
+.cam-box video{width:100%;height:100%;object-fit:cover;display:block}
+.cam-box video.mirror{transform:scaleX(-1)}
+.cam-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.cam .btn{min-height:52px;font-size:17px;padding:0 26px}
+
+.toast{position:fixed;left:50%;bottom:max(24px, env(safe-area-inset-bottom));z-index:30;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 22px;border-radius:999px;background:var(--pink);color:var(--ink);font-size:16px;line-height:1.3;text-align:center;box-shadow:0 10px 30px rgba(10,5,25,.35)}
+.toast.show{animation:toast .3s cubic-bezier(.2,.7,.2,1)}
+@keyframes toast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- планшет ---------- */
+@media (max-width:1100px) and (min-width:761px){
+  #s-result,#s-view{grid-template-columns:minmax(0,1fr) minmax(0,46%)}
+  .q-opts.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* ---------- телефон ---------- */
+@media (max-width:760px){
+  body{font-size:17px}
+  .scr{padding:28px 20px calc(28px + env(safe-area-inset-bottom))}
+  #s-intro{padding-top:40px;padding-bottom:0}
+  .h1{font-size:clamp(34px, 11.2vw, 60px)}
+  .pill{left:5.4em;top:4.3em}
+  .lead{margin-top:54px;font-size:17px;max-width:none}
+  .who{padding-top:30px}
+  .who p{margin-bottom:14px;font-size:17px}
+  .who-btns{gap:12px}
+  .who-btns .btn{flex:1 1 auto;padding:0 20px}
+  .hero{position:relative;right:auto;bottom:auto;align-self:flex-end;width:min(82vw, 420px);height:auto;margin:22px -20px 0 0}
+  .q-head{font-size:15px}
+  .q-prog{gap:5px;margin-top:14px}
+  .q-title{margin:30px 0 20px;font-size:clamp(21px, 6.4vw, 30px);line-height:1.12}
+  .q-opts{gap:11px}
+  .opt{min-height:56px;padding:12px 22px;font-size:16px;line-height:1.25}
+  .q-opts.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .tile{border-radius:18px}
+  .tile-t{padding:9px 12px 12px}
+  .tile-t b{font-size:16px}
+  .tile-t small{font-size:12.5px}
+  .q-back{margin-top:18px;font-size:15px}
+  #s-result{display:flex;flex-direction:column;align-items:stretch}
+  .r-head{order:1}
+  .r-card{order:2;max-width:480px;margin:0 auto}
+  .r-fields{order:3;max-width:none;margin-top:24px;gap:12px}
+  .field{padding:0 16px}
+  textarea.field{padding:12px 16px}
+  .r-photo{order:4;max-width:none;margin-top:16px}
+  .r-actions.desk{display:none}
+  .r-actions.mob{display:grid;order:5;margin-top:22px;gap:10px}
+  .r-again{order:6;margin-top:18px;align-self:flex-start}
+  .h2{font-size:clamp(24px, 7.4vw, 40px)}
+  .r-sub{margin:14px 0 22px;font-size:17px;max-width:none}
+  #s-result.self .r-photo{margin-top:20px}
+  .ph-btns{gap:10px}
+  .ph-btns .btn{flex:1 1 0;padding:0 12px;white-space:nowrap}
+  .ph-del{flex-basis:100%;text-align:left;padding:4px 0}
+  .ph-hint{font-size:14px;margin-top:10px}
+  .r-actions{max-width:480px;width:100%;margin-left:auto;margin-right:auto}
+  .r-note{font-size:13px}
+  #s-view{display:flex;flex-direction:column}
+  .v-copy{padding-top:0}
+  .v-copy .h1{font-size:clamp(32px, 10vw, 52px)}
+  .v-copy .pill{font-size:clamp(17px, 5vw, 24px);margin-top:12px}
+  .v-copy .lead{margin-top:20px;font-size:16px}
+  .v-copy .v-btns{display:none}
+  .v-copy .lead{max-width:none}
+  #s-view .v-btns.mob{order:3}
+  #s-view .r-card{margin-top:24px}
+  .v-btns.mob{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;max-width:480px;width:100%;align-self:center}
+}
+@media (min-width:761px){.v-btns.mob{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+
+  <!-- 1. старт -->
+  <section class="scr" id="s-intro" hidden>
+    <div class="intro-copy">
+      <h1 class="h1">новогодние<br>открытки <span class="pill">для себя и своих</span></h1>
+      <p class="lead">Вспомни одну классную штуку за этот год, поймай настроение и выбери, чего хочется в новом. Шесть быстрых вопросов —&nbsp;и&nbsp;у&nbsp;тебя открытка, которая звучит по-твоему</p>
+      <div class="who">
+        <p>кому делаем открытку</p>
+        <div class="who-btns">
+          <button class="btn btn-pink" type="button" data-mode="s">себе</button>
+          <button class="btn btn-lav" type="button" data-mode="f">другу / коллеге</button>
+        </div>
+      </div>
+    </div>
+    <img class="hero" src="img/hero.webp" alt="" width="775" height="970">
+  </section>
+
+  <!-- 2. тест -->
+  <section class="scr" id="s-quiz" hidden>
+    <div class="q-head"><span id="q-mode">себе</span><span id="q-count">вопрос 1 из 6</span></div>
+    <div class="q-prog" id="q-prog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h2 class="q-title" id="q-title" tabindex="-1"></h2>
+    <div class="q-opts" id="q-opts"></div>
+    <button class="q-back" id="q-back" type="button">← назад</button>
+  </section>
+
+  <!-- 3. открытка готова -->
+  <section class="scr" id="s-result" hidden>
+    <div class="r-head">
+      <h2 class="h2">открытка готова</h2>
+      <p class="r-sub" id="r-sub"></p>
+    </div>
+    <div class="r-fields">
+      <label class="sr" for="f-to">Имя получателя</label>
+      <input class="field" id="f-to" type="text" maxlength="40" placeholder="имя получателя" autocomplete="off" enterkeyhint="next">
+      <label class="sr" for="f-from">Подпись</label>
+      <input class="field" id="f-from" type="text" maxlength="48" placeholder="от кого, например: от Жени" autocomplete="off" enterkeyhint="next">
+      <label class="sr" for="f-wish">Личное пожелание</label>
+      <textarea class="field" id="f-wish" maxlength="160" placeholder="личное пожелание"></textarea>
+    </div>
+    <div class="r-photo">
+      <div class="ph-btns">
+        <button class="btn btn-line" id="ph-add" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="t">добавить фото</span></button>
+        <button class="btn btn-line" id="ph-shot" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>сделать фото</span></button>
+        <button class="ph-del" id="ph-del" type="button" hidden>убрать фото</button>
+      </div>
+      <p class="ph-hint" id="ph-hint" hidden>Фото держится на скрепке — его можно передвинуть пальцем или мышкой.</p>
+    </div>
+    <button class="r-again" id="r-again" type="button">собрать другую открытку</button>
+    <div class="r-card">
+      <div class="card-wrap">
+        <canvas role="img" aria-label="Открытка"></canvas>
+        <div class="ph" hidden>
+          <span class="ph-frame"><img class="ph-img" alt="Фото на открытке"></span>
+          <svg class="ph-clip" viewBox="0 0 40 112" aria-hidden="true"><path d="M14 40V86A6 6 0 0 0 26 86V20A9 9 0 0 0 8 20V92A12 12 0 0 0 32 92V30" fill="none" stroke="#1D1726" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 40V86A6 6 0 0 0 26 86V20A9 9 0 0 0 8 20V92A12 12 0 0 0 32 92V30" transform="translate(-.8 -.8)" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="r-actions desk">
+        <button class="btn btn-lav" type="button" data-act="share">поделиться ссылкой</button>
+        <button class="btn btn-pink" type="button" data-act="save">сохранить</button>
+        <p class="r-note" hidden>По ссылке открытка уйдёт без фото — фото есть на сохранённой картинке.</p>
+      </div>
+    </div>
+    <div class="r-actions mob">
+      <button class="btn btn-lav" type="button" data-act="share">поделиться ссылкой</button>
+      <button class="btn btn-pink" type="button" data-act="save">сохранить</button>
+      <p class="r-note" hidden>По ссылке открытка уйдёт без фото — фото есть на сохранённой картинке.</p>
+    </div>
+  </section>
+
+  <!-- открыли по ссылке -->
+  <section class="scr" id="s-view" hidden>
+    <div class="v-copy">
+      <h1 class="h1" id="v-title">тебе открытка</h1><br>
+      <span class="pill" id="v-pill">от своих</span>
+      <p class="lead" id="v-sub"></p>
+      <div class="v-btns">
+        <button class="btn btn-pink" type="button" data-act="save">сохранить</button>
+        <button class="btn btn-lav" type="button" data-act="own">сделать свою</button>
+      </div>
+    </div>
+    <div class="r-card">
+      <div class="card-wrap">
+        <canvas role="img" aria-label="Открытка"></canvas>
+        <div class="ph" hidden><span class="ph-frame"><img class="ph-img" alt=""></span></div>
+      </div>
+    </div>
+    <div class="v-btns mob">
+      <button class="btn btn-pink" type="button" data-act="save">сохранить</button>
+      <button class="btn btn-lav" type="button" data-act="own">сделать свою</button>
+    </div>
+  </section>
+</main>
+
+<div class="cam" id="cam" hidden role="dialog" aria-modal="true" aria-label="Камера">
+  <div class="cam-box"><video id="cam-video" playsinline muted autoplay></video></div>
+  <div class="cam-btns">
+    <button class="btn btn-lav" id="cam-shoot" type="button">щёлк</button>
+    <button class="btn btn-line" id="cam-flip" type="button" hidden>другая камера</button>
+    <button class="btn btn-line" id="cam-cancel" type="button">отмена</button>
+  </div>
+</div>
+<input type="file" id="file-gallery" accept="image/*" hidden>
+<input type="file" id="file-camera" accept="image/*" capture="user" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
