@@ -326,12 +326,14 @@ function polyPath(ctx, pts, close) {
   if (close) ctx.closePath();
 }
 // скрепка надета на край открытки: изгиб снаружи, ножки на фото
-const CLIP_TILT = 0.5;  // наклон скрепки, радианы (≈ 29°): изгиб смотрит вверх и наружу
+const CLIP_SCALE = 0.62; // скрепка меньше фото
+// скрепка надета наискосок на верхний внешний угол фото (он у самого края открытки):
+// изгиб торчит наружу по диагонали, ножки лежат на углу фото
 function clipTransform(ctx, side) {
-  const edge = PH_F / 2 - PH_OVER, yc = -PH_F / 2 + PH_F * 0.27;
-  ctx.translate(side * edge, yc);                 // точка, где скрепка пересекает край открытки
-  ctx.rotate(side * (Math.PI / 2 - CLIP_TILT));
-  ctx.translate(-32, -52);                        // в рисунке скрепки это место на её оси
+  ctx.translate(side * (PH_F / 2 - 9), -PH_F / 2 + 9);
+  ctx.rotate(side * Math.PI / 4);
+  ctx.scale(CLIP_SCALE, CLIP_SCALE);
+  ctx.translate(-32, -62);                        // эта точка оси скрепки ложится на угол
 }
 let grainCv = null;
 function grain() {      // карандашное зерно: случайные «проплешины» в линиях
