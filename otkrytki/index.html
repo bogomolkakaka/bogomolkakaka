@@ -38,7 +38,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{margin:0;background:var(--bg);color:#fff;font-family:var(--text);font-size:calc(var(--u)*30);line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:disabled{opacity:.6;cursor:progress}
@@ -131,6 +131,8 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 
 /* фото на скрепке: рисуется на canvas, здесь только положение и область, за которую тянуть */
 .ph{position:absolute;z-index:2;aspect-ratio:1;pointer-events:none}
+/* прозрачные поля вокруг фото не должны раздвигать страницу вбок */
+#s-result,#s-view{overflow-x:clip}
 .ph-cv{display:block;width:100%;height:100%}
 .ph-hit{position:absolute;left:50%;top:50%;width:66%;height:66%;transform:translate(-50%,-50%);pointer-events:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .ph.drag .ph-hit{cursor:grabbing}
