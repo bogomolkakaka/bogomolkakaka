@@ -272,7 +272,8 @@ function paintCard(ctx, L, img) {
 const PH_F = 300;       // сторона рамки, в единицах открытки (ширина открытки 852)
 const PH_OVER = 12;     // насколько рамка выступает за край открытки
 const PH_BOX = 470;     // квадрат, в который помещается фото со скрепкой и тенью
-const PH_ROT = 3;       // наклон, градусы
+const PH_ROT = 3;       // наклон по умолчанию, градусы
+const PH_ROT_MAX = 25;  // насколько можно повернуть фото в каждую сторону
 const CLIP_YELLOW = '#F4C24A';
 const INK = '#17121F';
 
@@ -397,7 +398,7 @@ function paintPhoto(ctx, L, ph, k) {
   if (!ph || !ph.img) return;
   ctx.save();
   ctx.translate(photoX(ph), L.off + ph.y);
-  ctx.rotate(ph.side * PH_ROT * Math.PI / 180);
+  ctx.rotate(ph.rot * Math.PI / 180);
   drawPhotoGroup(ctx, k, ph);
   ctx.restore();
 }
@@ -730,7 +731,13 @@ function placePhoto(h, L) {
   el.style.width = (PH_BOX / W * 100) + '%';
   el.style.left = (x / W * 100) + '%';
   el.style.top = ((L.off + ph.y) / L.H * 100) + '%';
-  el.style.transform = `translate(-50%, -50%) rotate(${ph.side * PH_ROT}deg)`;
+  el.style.transform = `translate(-50%, -50%) rotate(${ph.rot.toFixed(2)}deg)`;
+  // кружок для поворота — в нижнем углу фото со стороны рисунка
+  const rh = $('.ph-rot', el);
+  if (rh) {
+    rh.style.left = (50 - ph.side * (PH_F / 2 - 6) / PH_BOX * 100) + '%';
+    rh.style.top = (50 + (PH_F / 2 - 6) / PH_BOX * 100) + '%';
+  }
   // сам рисунок фото перерисовываем, только когда он меняется
   const cv = $('.ph-cv', el), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   const px = Math.round(el.clientWidth * dpr);
@@ -832,11 +839,12 @@ function resetPhotoPos() {
   const card = CARDS[composeCard(S).card];
   S.photo.side = card.ph[0] > W / 2 ? 1 : -1;
   S.photo.y = card.ph[1];
+  S.photo.rot = S.photo.side * PH_ROT;
 }
 function setPhoto(canvas) {
   const keep = S.photo;
   S.photo = { img: canvas, seed: (Math.random() * 1e9) | 0, side: 1, y: 0 };
-  if (keep) { S.photo.side = keep.side; S.photo.y = keep.y; } else resetPhotoPos();
+  if (keep) { S.photo.side = keep.side; S.photo.y = keep.y; S.photo.rot = keep.rot; } else resetPhotoPos();
   updatePhotoUi();
   redraw();
 }
@@ -865,7 +873,8 @@ $$('.ph-hit').forEach(hit => {
     const ph = S.photo, half = PH_F / 2 + 20;
     const top = 395 + PH_F / 2 - 30;   // выше рисунка не пускаем, чтобы фото не закрывало текст
     ph.dragX = Math.max(PH_F * 0.3, Math.min(W - PH_F * 0.3, start.px + (e.clientX - start.x) * start.k));
-    ph.side = ph.dragX > W / 2 ? 1 : -1;
+    const side = ph.dragX > W / 2 ? 1 : -1;
+    if (side !== ph.side) { ph.side = side; ph.rot = -ph.rot; }   // на другой стороне — зеркальный наклон
     ph.y = Math.max(top, Math.min(lastL.card.h - half, start.py + (e.clientY - start.y) * start.k));
     placePhoto(mountCard('#s-result'), lastL);
   });
@@ -883,6 +892,43 @@ $$('.ph-hit').forEach(hit => {
   };
   hit.addEventListener('pointerup', end);
   hit.addEventListener('pointercancel', end);
+});
+
+// поворот фото: тянуть за кружок в углу (или стрелками, если кружок выбран клавишей Tab)
+const clampRot = r => Math.max(-PH_ROT_MAX, Math.min(PH_ROT_MAX, r));
+$$('.ph-rot').forEach(rh => {
+  const el = rh.parentElement;
+  let st = null;
+  const angleAt = e => {
+    const r = el.getBoundingClientRect();
+    return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+  };
+  rh.addEventListener('pointerdown', e => {
+    if (!S.photo || S.view) return;
+    e.preventDefault(); e.stopPropagation();
+    rh.setPointerCapture(e.pointerId);
+    el.classList.add('turning');
+    st = { a: angleAt(e), rot: S.photo.rot };
+  });
+  rh.addEventListener('pointermove', e => {
+    if (!st || !S.photo || !lastL) return;
+    let d = angleAt(e) - st.a;
+    if (d > 180) d -= 360; else if (d < -180) d += 360;
+    S.photo.rot = clampRot(st.rot + d);
+    placePhoto(mountCard('#s-result'), lastL);
+  });
+  const end = () => { if (!st) return; st = null; el.classList.remove('turning'); schedulePng(); };
+  rh.addEventListener('pointerup', end);
+  rh.addEventListener('pointercancel', end);
+  rh.addEventListener('keydown', e => {
+    if (!S.photo || !lastL) return;
+    const step = e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -3 : e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 3 : 0;
+    if (!step) return;
+    e.preventDefault();
+    S.photo.rot = clampRot(S.photo.rot + step);
+    placePhoto(mountCard('#s-result'), lastL);
+    schedulePng();
+  });
 });
 
 /* ----- камера на компьютере ----- */
@@ -934,7 +980,7 @@ async function copyText(text) {
 $$('[data-act=share]').forEach(b => b.addEventListener('click', shareLink));
 // картинка открытки готовится заранее: телефон разрешает открыть меню «Поделиться» только сразу после нажатия
 let pngCache = { key: '', blob: null }, pngT = 0;
-const stateKey = () => JSON.stringify([S.m, S.a, S.t, S.s, S.w, S.view, S.photo && [S.photo.seed, S.photo.side, Math.round(S.photo.y)]]);
+const stateKey = () => JSON.stringify([S.m, S.a, S.t, S.s, S.w, S.view, S.photo && [S.photo.seed, S.photo.side, Math.round(S.photo.y), Math.round(S.photo.rot)]]);
 function schedulePng() {
   clearTimeout(pngT);
   pngT = setTimeout(async () => {
