@@ -1,0 +1,717 @@
+/* Новогодние открытки · bogomolka.art/otkrytki/
+   Тексты вопросов и фраз — в списке Q ниже. Открытка рисуется на canvas функцией paintCard,
+   поэтому на экране и в сохранённой картинке она одинаковая. */
+(() => {
+'use strict';
+
+/* ---------- открытки ---------- */
+const SKY = {
+  1: '399,400,402,406,413,419,419,419,419,411,405,402,400,399,399,399,400,401,404,409,419,419,419,419,415,407,403,401,399,399,399,399,401,403,407,416,419,419,419,419,409,404,401,400,399,399,399,400,402,406,411,419,419,419,419,412,406,402,400,399,399,399,400,401,404,409,419,419,419,419,419,410,405,402,400,399,399,399,400,402,405,411,419,419,419,419,419,408,404,401,399,399,399,399,400,403,406,413,419,419,419,419,414,407,403,400,399,399,399,399,401,403,407,417,419,419,419,419,412,406,402,400,399,399,399,400,401,404,409,419,419,419,419,419,410,404,401,400,399,399,399,400,402,405,411,419,419,419,419,419,408,404,401,399,399,399,399,400,403,406,414,419,419,419,419,414,407,403,400,399,399,399,399,401,403,408,419,419,419,419,419,411,405,402,400,399,399,399,400,401,404,409,419,419,419,419,419,409,404,401,400,399,399,399,400,402,405,411,419,419,419,419,419',
+  2: '393,394,395,398,404,413,413,413,413,411,401,397,395,393,393,393,394,395,397,402,413,413,413,414,414,404,399,396,394,393,393,394,395,397,400,406,414,414,414,414,408,401,397,395,394,394,394,395,396,399,404,414,414,414,414,414,404,399,396,395,394,394,395,396,398,402,409,415,415,415,415,413,403,399,397,395,395,395,395,397,399,398,395,392,390,389,387,385,384,382,381,381,380,380,379,380,380,381,381,382,384,385,386,388,391,389,389,390,390,393,396,396,397,399,404,416,416,416,416,407,401,399,397,396,396,396,397,399,402,409,416,416,416,416,416,406,401,399,397,396,396,397,398,400,404,412,417,417,417,417,415,405,401,399,397,397,397,397,399,401,405,417,417,417,417,417,411,404,401,399,397,397,397,398,399,402,407,418,418,418,418,418,410,404,401,399,398,398,398,399,400,403,409,418,418,418,418,418,409,404,401,399,398,398,398,399,401,405,411,419,419,419,419',
+  3: '401,402,404,408,414,421,421,421,421,414,407,404,402,401,401,401,401,403,406,411,421,421,421,421,421,410,405,403,401,401,401,401,402,405,409,417,421,421,421,421,412,407,403,402,401,401,401,402,404,407,412,421,421,421,421,417,409,405,402,401,401,401,401,403,405,409,421,421,421,421,421,414,408,404,402,401,401,401,401,403,406,411,421,421,421,421,421,412,407,404,402,401,401,401,402,404,407,412,421,421,421,421,421,411,406,403,402,401,401,401,402,404,407,414,421,421,421,421,421,410,405,403,401,401,401,401,402,405,408,417,421,421,421,421,417,408,405,402,401,401,401,401,403,405,410,421,421,421,421,421,414,408,404,402,401,401,401,401,403,406,411,421,421,421,421,421,412,407,404,402,401,401,401,402,404,407,412,421,421,421,421,421,411,406,403,401,401,401,401,402,404,408,414,421,421,421,421,421,409,405,403,401,401,401,401,402,405,408,417,421,421,421,421',
+  4: '399,400,402,406,413,419,419,419,419,411,405,402,400,399,399,399,400,401,404,409,419,419,419,419,415,407,403,401,399,399,399,399,401,403,407,416,419,419,419,419,409,404,401,400,399,399,399,400,402,406,411,419,419,419,419,412,406,402,400,399,399,399,400,401,404,409,419,419,419,419,419,410,405,402,400,396,391,387,382,378,374,371,369,368,367,367,367,369,370,373,374,377,380,383,386,349,344,340,338,337,336,335,336,336,336,336,333,330,327,323,320,317,314,312,309,307,303,301,299,297,296,295,294,296,297,300,306,347,344,341,339,336,334,332,331,329,329,329,330,330,333,336,399,394,390,385,383,380,377,377,376,377,378,379,381,385,397,400,403,406,414,419,419,419,419,414,407,403,400,399,399,399,399,401,403,408,419,419,419,419,419,411,405,402,400,399,399,399,400,401,404,409,419,419,419,419,419,409,404,401,400,399,399,399,400,402,405,411,419,419,419,419,419',
+  5: '393,394,395,398,404,413,413,413,413,411,401,397,395,393,393,393,394,395,397,402,413,413,413,414,414,404,399,396,394,393,393,394,395,397,400,406,414,414,414,414,408,401,397,395,394,394,394,395,396,399,404,414,414,414,414,414,404,399,396,395,394,394,395,396,398,402,409,415,415,415,415,413,403,399,397,395,395,395,395,397,399,403,415,415,415,415,415,410,402,399,397,395,395,395,396,397,400,405,412,406,400,396,391,386,382,376,373,370,369,369,369,369,369,371,373,376,380,385,390,395,399,399,397,396,396,396,397,399,402,409,416,416,416,416,416,406,401,399,397,396,396,397,398,400,404,412,417,417,417,417,415,405,401,399,397,397,397,397,399,401,405,417,417,417,417,417,411,404,401,399,398,397,397,398,399,402,407,418,418,418,418,418,410,404,401,399,398,398,398,399,400,403,409,418,418,418,418,418,409,404,401,399,398,398,398,399,401,405,411,419,419,419,419',
+  6: '401,402,404,408,414,421,421,421,421,414,407,404,402,401,401,401,401,403,406,411,421,421,421,421,421,410,405,403,401,401,401,401,402,405,409,417,421,421,421,421,412,407,403,402,401,401,401,402,404,407,412,421,421,421,421,417,409,405,402,401,401,401,401,403,405,409,421,421,421,421,421,414,408,404,402,401,401,401,401,403,400,393,385,381,378,373,367,366,362,361,359,358,357,356,355,354,354,353,353,353,353,354,355,356,357,358,360,361,362,365,369,372,376,378,380,384,390,398,400,401,402,403,401,401,401,401,402,405,408,412,413,414,417,419,417,408,405,402,401,401,401,401,403,405,410,421,421,421,421,421,414,408,404,402,401,401,401,401,403,406,411,421,421,421,421,421,412,407,404,402,401,401,401,402,404,407,412,421,421,421,421,421,411,406,403,401,401,401,401,402,404,408,414,421,421,421,421,421,409,405,403,401,401,401,401,402,405,408,417,421,421,421,421',
+};
+// top — цвет верхней плашки, ink — цвет текста, h — высота картинки (ширина всегда 852),
+// ph — где по умолчанию висит фото на скрепке (центр, в координатах картинки)
+const CARDS = {
+  1: { top: '#F7DEFB', ink: '#221C2B', h: 1154, ph: [655, 905] },
+  2: { top: '#C77BFF', ink: '#FFFFFF', h: 1158, ph: [205, 905] },
+  3: { top: '#FFFFFF', ink: '#221C2B', h: 1158, ph: [660, 930] },
+  4: { top: '#F7DEFB', ink: '#221C2B', h: 1154, ph: [655, 905] },
+  5: { top: '#C77BFF', ink: '#FFFFFF', h: 1158, ph: [200, 560] },
+  6: { top: '#FFFFFF', ink: '#221C2B', h: 1158, ph: [680, 610] }
+};
+for (const k in CARDS) CARDS[k].sky = SKY[k].split(',').map(Number);
+
+/* ---------- вопросы ----------
+   s — подпись варианта в режиме «себе», f — «другу / коллеге», t — фраза на открытке.
+   Вопрос «настроение» выбирает картинку открытки (card). */
+const Q = [
+  { key: 'thing',
+    title: { s: 'вспомни одну классную штуку за этот год. Что приходит в голову?',
+             f: 'вспомни одну классную штуку про этого человека. Что приходит в голову?' },
+    opts: [
+      { s: 'Победа на работе, которой я горжусь', f: 'Победа на работе, которой можно гордиться',
+        t: 'Твоя рабочая победа в этом году — честная и заслуженная. Это не удача, это ты.' },
+      { s: 'Личный челлендж: наконец дошли руки до хобби, которое давно ждало', f: 'Личный челлендж: дошли руки до хобби, которое давно ждало',
+        t: 'Как здорово, что у тебя нашлось место для того, что давно хотелось попробовать. Пусть от этого по-прежнему горят глаза.' },
+      { s: 'Удалось провести больше времени с семьёй', f: 'Удалось провести больше времени с семьёй',
+        t: 'Как здорово, что в этом году нашлось больше времени для своих. Такие вечера потом греют весь год.' },
+      { s: 'Получилось кому-то помочь, и мир стал чуточку добрее', f: 'Помощь кому-то — и мир стал чуточку добрее',
+        t: 'Мир правда стал чуточку добрее — и в этом есть твоя заслуга. Такое добро всегда возвращается.' },
+      { s: 'Великих дел не было. Зато получилось поберечь себя', f: 'Великих дел не было. Зато получилось поберечь себя',
+        t: 'Не каждый год должен быть про подвиги. Поберечь себя — тоже большое дело, и у тебя получилось.' }
+    ] },
+  { key: 'thanks',
+    title: { s: 'а за что хочется похвалить себя?', f: 'за что хочется сказать этому человеку спасибо?' },
+    opts: {
+      s: [
+        { l: 'За смелость: было страшно, но получилось', t: 'Было страшно, но получилось — это и есть смелость.' },
+        { l: 'За то, что начатое доведено до конца', t: 'Начатое доведено до конца, а это редкая суперсила.' },
+        { l: 'За отдых без чувства вины', t: 'А отдыхать без чувства вины — отдельное достижение.' },
+        { l: 'За то, что просить о помощи больше не страшно', t: 'И просить о помощи больше не страшно — это рост.' },
+        { l: 'Год был непростой, но я справляюсь', t: 'Год был непростым, а ты справляешься. Это главное.' }
+      ],
+      f: [
+        { l: 'За поддержку, когда было непросто', t: 'Спасибо за поддержку, когда было непросто.' },
+        { l: 'За шутки, которые спасали серые будни', t: 'Спасибо за шутки, которые спасали самые серые будни.' },
+        { l: 'За помощь без лишних вопросов', t: 'Спасибо, что помогаешь без лишних вопросов.' },
+        { l: 'За то, что с этим человеком просто легко', t: 'Спасибо, что с тобой так легко.' },
+        { l: 'За вдохновение: рядом хочется делать больше', t: 'Спасибо, что вдохновляешь: рядом с тобой хочется делать больше.' }
+      ]
+    } },
+  { key: 'mood', tiles: true,
+    title: { s: 'поймай настроение: какой будет открытка?', f: 'поймай настроение: какой будет открытка?' },
+    opts: [
+      { l: 'обнимательная', d: 'хочется просто обнять', card: 1 },
+      { l: 'бодрая', d: 'год на бегу, и это нормально', card: 2 },
+      { l: 'уютная', d: 'спрятаться в шарик и не выходить', card: 3 },
+      { l: 'праздничная', d: 'ёлку тащим сами', card: 4 },
+      { l: 'сияющая', d: 'пусть все видят этот блеск', card: 5 },
+      { l: 'снежная', d: 'как в детстве во дворе', card: 6 }
+    ] },
+  { key: 'wish',
+    title: { s: 'чего пожелаем себе в новом году?', f: 'чего пожелаем в новом году?' },
+    opts: [
+      { l: 'Больше отдыха и меньше дедлайнов', t: 'больше отдыха и меньше дедлайнов' },
+      { l: 'Смелости браться за новое', t: 'смелости браться за новое' },
+      { l: 'Лёгкости во всём и спокойных нервов', t: 'лёгкости во всём и спокойных нервов' },
+      { l: 'Людей рядом, с которыми тепло', t: 'людей рядом, с которыми тепло' },
+      { l: 'Денег. Просто много денег', t: 'много денег и приятных поводов их тратить' }
+    ] },
+  { key: 'bonus',
+    title: { s: 'а что положим в мешок сверху?', f: 'а что положим в мешок сверху?' },
+    opts: [
+      { l: 'Бессрочный отпуск для внутреннего критика', t: 'внутренний критик ушёл в бессрочный отпуск' },
+      { l: '«Я молодец» вместо «просто повезло»', t: '«мне просто повезло» превратилось в «я молодец»' },
+      { l: 'Путешествие, о котором давно мечтается', t: 'путешествие мечты наконец случилось' },
+      { l: 'Сон до обеда хотя бы по выходным', t: 'по выходным получалось спать до обеда' },
+      { l: 'Маленькие чудеса по будням', t: 'маленькие чудеса случались даже по понедельникам' }
+    ] },
+  { key: 'greet',
+    title: { s: 'и последнее: как поздравим?', f: 'и последнее: как поздравим?' },
+    opts: [
+      { l: 'С Новым годом!', t: 'С Новым годом!', n: 'С Новым годом, {n}!' },
+      { l: 'С наступающим!', t: 'С наступающим!', n: 'С наступающим, {n}!' },
+      { l: 'С новым счастьем!', t: 'С новым счастьем!', n: 'С новым счастьем, {n}!' },
+      { l: 'Ура, Новый год!', t: 'Ура, Новый год!', n: '{n}, ура, Новый год!' },
+      { l: 'Счастливого 2027-го!', t: 'Счастливого 2027-го!', n: '{n}, счастливого 2027-го!' }
+    ] }
+];
+// фраза-пожелание собирается из вопросов «чего пожелаем» и «что положим в мешок»
+const WISH_TPL = 'Желаю в новом году {wish} — и чтобы {bonus}.';
+
+const optsFor = (q, mode) => Array.isArray(q.opts) ? q.opts : q.opts[mode];
+const labelOf = (o, mode) => o[mode] || o.l;
+
+/* ---------- текст открытки ---------- */
+const SMALL = 'в|и|с|а|к|у|о|не|на|за|по|до|от|из|что|это|я|ты|же|ли|бы|без|для|при|над|под';
+const reSmall = new RegExp('(^|[\\s\\u00A0(«])(' + SMALL + ')\\s', 'giu');
+function typo(s) {
+  s = s.replace(/\s+([—–])/g, ' $1');
+  for (let i = 0; i < 2; i++) s = s.replace(reSmall, '$1$2 ');
+  return s;
+}
+const clean = (s, max) => String(s || '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+
+function composeCard(st) {
+  const a = st.a, m = st.m;
+  const thing = Q[0].opts[a[0]], thanks = optsFor(Q[1], m)[a[1]], mood = Q[2].opts[a[2]];
+  const wish = Q[3].opts[a[3]], bonus = Q[4].opts[a[4]], greet = Q[5].opts[a[5]];
+  const to = m === 'f' ? clean(st.t, 40).replace(/[!.,]+$/, '') : '';
+  const title = to ? greet.n.replace('{n}', to) : greet.t;
+  const body = [thing.t, thanks.t, WISH_TPL.replace('{wish}', wish.t).replace('{bonus}', bonus.t)].join(' ');
+  return {
+    card: mood.card,
+    title,
+    body: typo(body),
+    wish: m === 'f' ? typo(clean(st.w, 160)) : '',
+    sig: m === 'f' ? clean(st.s, 48) : ''
+  };
+}
+
+/* ---------- раскладка и рисование ---------- */
+const W = 852, PAD = 58, MAXW = W - PAD * 2, RADIUS = 61;
+const F_TITLE = '"Shantell OTK", "Comic Sans MS", cursive';
+const F_BODY = '"Onest OTK", "Helvetica Neue", Arial, sans-serif';
+let mctx = null;
+function measureCtx() {
+  if (!mctx) mctx = document.createElement('canvas').getContext('2d');
+  return mctx;
+}
+function wrap(ctx, text, maxW) {
+  const words = text.split(' ').filter(Boolean);
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const test = cur ? cur + ' ' + w : w;
+    if (!cur || ctx.measureText(test).width <= maxW) cur = test;
+    else { lines.push(cur); cur = w; }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function fitBlock(ctx, text, fontFn, size, minSize, maxW) {
+  // уменьшает шрифт, пока самое длинное слово не влезет в строку
+  let s = size;
+  for (;;) {
+    ctx.font = fontFn(s);
+    const longest = Math.max(...text.split(' ').map(w => ctx.measureText(w).width));
+    if (longest <= maxW || s <= minSize) break;
+    s -= 2;
+  }
+  ctx.font = fontFn(s);
+  return { size: s, lines: wrap(ctx, text, maxW) };
+}
+
+function layoutCard(c) {
+  const card = CARDS[c.card];
+  const ctx = measureCtx();
+  const items = [];
+  const add = (text, font, size, baseline, align) => {
+    ctx.font = font;
+    const w = ctx.measureText(text).width;
+    const x1 = align === 'right' ? W - 62 : (W + w) / 2;
+    items.push({ text, font, size, baseline, align, x0: x1 - w, x1 });
+  };
+  // заголовок
+  const tFont = s => `700 ${s}px ${F_TITLE}`;
+  const t = fitBlock(ctx, c.title, tFont, 52, 34, MAXW);
+  let y = 36 + t.size * 0.8;
+  t.lines.forEach((ln, i) => { if (i) y += t.size * 1.12; add(ln, tFont(t.size), t.size, y, 'center'); });
+  // основной текст: чем длиннее, тем чуть мельче
+  const len = c.body.length;
+  const bs = len <= 150 ? 34 : len <= 215 ? 32.5 : len <= 270 ? 31 : 29;
+  const bFont = s => `400 ${s}px ${F_BODY}`;
+  ctx.font = bFont(bs);
+  const bl = wrap(ctx, c.body, MAXW);
+  y += 46 + bs * 0.95;
+  bl.forEach((ln, i) => { if (i) y += bs * 1.17; add(ln, bFont(bs), bs, y, 'center'); });
+  // личное пожелание от руки
+  if (c.wish) {
+    const wFont = s => `700 ${s}px ${F_TITLE}`;
+    const ws = c.wish.length > 110 ? 30 : 33;
+    const w = fitBlock(ctx, c.wish, wFont, ws, 24, MAXW);
+    y += 24 + w.size * 0.95;
+    w.lines.forEach((ln, i) => { if (i) y += w.size * 1.13; add(ln, wFont(w.size), w.size, y, 'center'); });
+  }
+  // подпись справа
+  if (c.sig) {
+    const sFont = s => `700 ${s}px ${F_TITLE}`;
+    const sg = fitBlock(ctx, c.sig, sFont, 37, 26, MAXW * 0.92);
+    y += (c.wish ? 20 : 30) + sg.size;
+    sg.lines.forEach((ln, i) => { if (i) y += sg.size * 1.1; add(ln, sFont(sg.size), sg.size, y, 'right'); });
+  }
+  // картинка подъезжает к тексту настолько близко, насколько позволяет её силуэт
+  let off = 0;
+  for (const it of items) {
+    const bottom = it.baseline + it.size * 0.26;
+    const i0 = Math.max(0, Math.floor((it.x0 - 6) / 4)), i1 = Math.min(card.sky.length - 1, Math.ceil((it.x1 + 6) / 4));
+    let minSky = Infinity;
+    for (let i = i0; i <= i1; i++) minSky = Math.min(minSky, card.sky[i]);
+    off = Math.max(off, bottom + 16 - minSky);
+  }
+  off = Math.ceil(off);
+  return { card, items, off, H: off + card.h };
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// рисует открытку в координатах 852 × H (ctx уже отмасштабирован)
+function paintCard(ctx, L, img) {
+  ctx.save();
+  roundRect(ctx, 0, 0, W, L.H, RADIUS);
+  ctx.clip();
+  ctx.fillStyle = L.card.top;
+  ctx.fillRect(0, 0, W, L.H);
+  // на 1 единицу шире, чтобы по краям не просвечивала подложка
+  if (img && img.complete && img.naturalWidth) ctx.drawImage(img, -1, L.off, W + 2, L.card.h + 1);
+  ctx.fillStyle = L.card.ink;
+  ctx.textBaseline = 'alphabetic';
+  for (const it of L.items) {
+    ctx.font = it.font;
+    ctx.textAlign = it.align === 'right' ? 'right' : 'center';
+    ctx.fillText(it.text, it.align === 'right' ? it.x1 : W / 2, it.baseline);
+  }
+  ctx.restore();
+}
+
+/* ---------- фото на скрепке ---------- */
+const PH_W = 300;                 // ширина карточки-фото в единицах открытки
+const PH_BORDER = 0.065;          // белая рамка, доля ширины
+const CLIP_D = 'M14 40V86A6 6 0 0 0 26 86V20A9 9 0 0 0 8 20V92A12 12 0 0 0 32 92V30';
+const CLIP_VB = [40, 112];
+const CLIP_H = 0.46;               // высота скрепки, доля ширины фото
+const CLIP_X = 0.15;              // левый край скрепки, доля ширины фото
+const CLIP_TOP = -0.2;           // верх скрепки над фото, доля ширины фото
+
+function paintPhoto(ctx, L, ph) {
+  if (!ph || !ph.img) return;
+  const cx = ph.x, cy = L.off + ph.y, s = PH_W, b = s * PH_BORDER;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(ph.rot * Math.PI / 180);
+  ctx.shadowColor = 'rgba(25, 12, 45, .32)';
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 8;
+  ctx.fillStyle = '#FFFDFB';
+  ctx.fillRect(-s / 2, -s / 2, s, s);
+  ctx.shadowColor = 'transparent';
+  ctx.drawImage(ph.img, -s / 2 + b, -s / 2 + b, s - 2 * b, s - 2 * b);
+  // скрепка
+  const ch = s * CLIP_H, k = ch / CLIP_VB[1];
+  ctx.translate(-s / 2 + s * CLIP_X, -s / 2 + s * CLIP_TOP);
+  ctx.scale(k, k);
+  const p = new Path2D(CLIP_D);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#1D1726'; ctx.lineWidth = 5; ctx.stroke(p);
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.3;
+  ctx.translate(-0.8, -0.8); ctx.stroke(p);
+  ctx.restore();
+}
+
+/* ---------- кодирование ссылки ---------- */
+function b64e(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64d(s) {
+  s = s.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s);
+  return new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0)));
+}
+function validAnswers(m, a) {
+  if (!Array.isArray(a) || a.length !== Q.length) return false;
+  return Q.every((q, i) => Number.isInteger(a[i]) && a[i] >= 0 && a[i] < optsFor(q, m).length);
+}
+function encodeState(st) {
+  const o = { m: st.m, a: st.a.join('') };
+  if (st.m === 'f') {
+    if (clean(st.t, 40)) o.t = clean(st.t, 40);
+    if (clean(st.s, 48)) o.s = clean(st.s, 48);
+    if (clean(st.w, 160)) o.w = clean(st.w, 160);
+  }
+  return 'v1.' + b64e(JSON.stringify(o));
+}
+function decodeState(hash) {
+  try {
+    const raw = hash.replace(/^#/, '');
+    if (!raw.startsWith('v1.')) return null;
+    const o = JSON.parse(b64d(raw.slice(3)));
+    const m = o.m === 's' ? 's' : o.m === 'f' ? 'f' : null;
+    const a = String(o.a || '').split('').map(Number);
+    if (!m || !validAnswers(m, a)) return null;
+    return { m, a, t: o.t || '', s: o.s || '', w: o.w || '' };
+  } catch (e) { return null; }
+}
+
+/* ---------- картинки ---------- */
+const IMGS = {};
+function cardImg(n) {
+  if (!IMGS[n]) {
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = 'img/card' + n + '.webp';
+    IMGS[n] = im;
+  }
+  return IMGS[n];
+}
+const imgReady = im => im.complete && im.naturalWidth ? Promise.resolve(im)
+  : new Promise(res => { im.addEventListener('load', () => res(im), { once: true }); im.addEventListener('error', () => res(im), { once: true }); });
+
+const fontsReady = () => Promise.all([
+  document.fonts.load(`700 52px ${F_TITLE}`, 'С Новым годом'),
+  document.fonts.load(`400 30px ${F_BODY}`, 'Как здорово'),
+  document.fonts.load('700 40px "Unbounded OTK"', 'открытка')
+]).catch(() => {});
+
+// экспорт для генерации превью (не мешает странице)
+window.OTK = { Q, CARDS, composeCard, layoutCard, paintCard, paintPhoto, cardImg, imgReady, fontsReady, encodeState, W };
+
+/* ================= интерфейс ================= */
+const app = document.getElementById('app');
+if (!app) return;
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const coarse = matchMedia('(pointer: coarse)').matches;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const S = { m: 's', a: [], step: 0, t: '', s: '', w: '', photo: null, view: false };
+
+const scr = {
+  intro: $('#s-intro'), quiz: $('#s-quiz'), result: $('#s-result'), view: $('#s-view')
+};
+function show(name) {
+  for (const k in scr) {
+    const on = k === name;
+    scr[k].hidden = !on;
+    if (on && !reduce) { scr[k].classList.remove('enter'); void scr[k].offsetWidth; scr[k].classList.add('enter'); }
+  }
+  window.scrollTo(0, 0);
+}
+
+/* ----- старт ----- */
+$$('[data-mode]').forEach(b => b.addEventListener('click', () => startQuiz(b.dataset.mode)));
+function startQuiz(m) {
+  S.m = m; S.a = []; S.step = 0; S.view = false;
+  $('#q-mode').textContent = m === 'f' ? 'другу / коллеге' : 'себе';
+  [1, 2, 3, 4, 5, 6].forEach(cardImg);
+  show('quiz');
+  renderQ();
+}
+
+/* ----- тест ----- */
+const qTitle = $('#q-title'), qOpts = $('#q-opts'), qCount = $('#q-count');
+const qSegs = $$('#q-prog i');
+let locked = false;
+function renderQ() {
+  const i = S.step, q = Q[i];
+  qCount.textContent = `вопрос ${i + 1} из ${Q.length}`;
+  qSegs.forEach((s, k) => s.classList.toggle('on', k <= i));
+  qTitle.textContent = q.title[S.m];
+  qOpts.className = 'q-opts' + (q.tiles ? ' tiles' : '');
+  qOpts.innerHTML = '';
+  optsFor(q, S.m).forEach((o, k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = q.tiles ? 'tile' : 'opt';
+    b.style.setProperty('--d', (k * 45) + 'ms');
+    if (q.tiles) {
+      const c = CARDS[o.card];
+      b.innerHTML = `<span class="tile-pic" style="background:${c.top}"><img src="img/card${o.card}.webp" alt="" loading="eager"></span><span class="tile-t"><b></b><small></small></span>`;
+      $('b', b).textContent = o.l; $('small', b).textContent = o.d;
+    } else {
+      b.textContent = labelOf(o, S.m);
+    }
+    if (S.a[i] === k) b.classList.add('sel');
+    b.addEventListener('click', () => choose(k, b));
+    qOpts.appendChild(b);
+  });
+  qTitle.focus({ preventScroll: true });
+}
+function choose(k, btn) {
+  if (locked) return;
+  locked = true;
+  S.a[S.step] = k;
+  $$('.sel', qOpts).forEach(e => e.classList.remove('sel'));
+  btn.classList.add('sel');
+  setTimeout(() => {
+    locked = false;
+    if (S.step < Q.length - 1) { S.step++; renderQ(); window.scrollTo(0, 0); }
+    else showResult();
+  }, reduce ? 120 : 340);
+}
+$('#q-back').addEventListener('click', () => {
+  if (S.step === 0) show('intro');
+  else { S.step--; renderQ(); }
+});
+document.addEventListener('keydown', e => {
+  if (scr.quiz.hidden || e.target.closest('input,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+  const n = parseInt(e.key, 10);
+  const btns = $$('button', qOpts);
+  if (n >= 1 && n <= btns.length) btns[n - 1].click();
+});
+
+/* ----- открытка на экране ----- */
+const holders = {};
+function mountCard(where) {
+  const wrap = $(where + ' .card-wrap');
+  return holders[where] || (holders[where] = { wrap, canvas: $('canvas', wrap), photo: $('.ph', wrap) });
+}
+let lastL = null;
+function drawInto(h, st) {
+  const c = composeCard(st);
+  const L = layoutCard(c);
+  const img = cardImg(c.card);
+  fitWidth(h, L);
+  const cssW = h.wrap.clientWidth || 600;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const scale = cssW * dpr / W;
+  h.canvas.width = Math.round(W * scale);
+  h.canvas.height = Math.round(L.H * scale);
+  const ctx = h.canvas.getContext('2d');
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  paintCard(ctx, L, img);
+  h.canvas.setAttribute('aria-label', [c.title, c.body, c.wish, c.sig].filter(Boolean).join(' '));
+  if (!img.complete) imgReady(img).then(() => drawInto(h, st));
+  return L;
+}
+// на компьютере открытка не выше экрана, чтобы кнопки были видны
+function fitWidth(h, L) {
+  const host = h.wrap.closest('.scr');
+  if (innerWidth <= 760) {
+    host.style.removeProperty('--cw');
+    host.style.setProperty('--cw-r', (h.wrap.clientWidth * RADIUS / W) + 'px');
+    return;
+  }
+  const col = h.wrap.parentElement.clientWidth;
+  const u = Math.min(1, innerWidth / 1440);
+  const extra = host.id === 's-result' ? u * (72 + 90 + 82 + 34) : u * 190;
+  const maxH = innerHeight - extra;
+  const w = Math.round(Math.min(col, Math.max(col * 0.82, maxH * W / L.H)));
+  host.style.setProperty('--cw', w + 'px');
+  host.style.setProperty('--cw-r', (w * RADIUS / W) + 'px');
+}
+function placePhoto(h, L) {
+  const el = h.photo;
+  if (!S.photo || !L) { el.hidden = true; return; }
+  el.hidden = false;
+  el.style.width = (PH_W / W * 100) + '%';
+  el.style.left = (S.photo.x / W * 100) + '%';
+  el.style.top = ((L.off + S.photo.y) / L.H * 100) + '%';
+  el.style.transform = `translate(-50%, -50%) rotate(${S.photo.rot}deg)`;
+}
+let rafId = 0;
+function redraw() {
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(() => {
+    const where = S.view ? '#s-view' : '#s-result';
+    const h = mountCard(where);
+    lastL = drawInto(h, S);
+    placePhoto(h, lastL);
+  });
+}
+window.addEventListener('resize', () => { if (!scr.result.hidden || !scr.view.hidden) redraw(); });
+
+/* ----- результат ----- */
+const inTo = $('#f-to'), inFrom = $('#f-from'), inWish = $('#f-wish');
+function showResult() {
+  S.view = false;
+  scr.result.classList.toggle('self', S.m === 's');
+  $('#r-sub').textContent = S.m === 'f'
+    ? 'Можно подписать открытку и добавить пару слов от себя.'
+    : 'Можно добавить фото — оно прикрепится к открытке скрепкой.';
+  if (S.photo) resetPhotoPos();
+  show('result');
+  fontsReady().then(redraw);
+  redraw();
+}
+[inTo, inFrom, inWish].forEach(el => el.addEventListener('input', () => {
+  S.t = inTo.value; S.s = inFrom.value; S.w = inWish.value;
+  redraw();
+}));
+$('#r-again').addEventListener('click', () => {
+  S.photo = null; updatePhotoUi();
+  inTo.value = inFrom.value = inWish.value = ''; S.t = S.s = S.w = '';
+  show('intro');
+});
+
+/* ----- фото ----- */
+const fileGal = $('#file-gallery'), fileCam = $('#file-camera');
+$('#ph-add').addEventListener('click', () => fileGal.click());
+$('#ph-shot').addEventListener('click', () => {
+  if (coarse || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) fileCam.click();
+  else openCamera();
+});
+$('#ph-del').addEventListener('click', () => { S.photo = null; updatePhotoUi(); redraw(); });
+[fileGal, fileCam].forEach(inp => inp.addEventListener('change', () => {
+  const f = inp.files && inp.files[0];
+  inp.value = '';
+  if (f) loadPhotoFile(f);
+}));
+function squareFrom(source, sw, sh, mirror) {
+  const size = 900, side = Math.min(sw, sh);
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const x = c.getContext('2d');
+  if (mirror) { x.translate(size, 0); x.scale(-1, 1); }
+  x.drawImage(source, (sw - side) / 2, (sh - side) / 2, side, side, 0, 0, size, size);
+  return c;
+}
+function loadPhotoFile(file) {
+  if (!/^image\//.test(file.type) && !/\.(heic|heif|jpe?g|png|webp|gif)$/i.test(file.name)) { toast('Нужна картинка: jpg, png или heic'); return; }
+  const url = URL.createObjectURL(file);
+  const im = new Image();
+  im.onload = () => { setPhoto(squareFrom(im, im.naturalWidth, im.naturalHeight, false)); URL.revokeObjectURL(url); };
+  im.onerror = () => { toast('Не получилось открыть фото, попробуй другое'); URL.revokeObjectURL(url); };
+  im.src = url;
+}
+function resetPhotoPos() {
+  const card = CARDS[composeCard(S).card];
+  S.photo.x = card.ph[0]; S.photo.y = card.ph[1];
+  S.photo.rot = card.ph[0] > W / 2 ? 5 : -5;
+}
+function setPhoto(canvas) {
+  const src = canvas.toDataURL('image/jpeg', 0.9);
+  const keep = S.photo;
+  S.photo = { img: canvas, src, x: 0, y: 0, rot: 0 };
+  if (keep) { S.photo.x = keep.x; S.photo.y = keep.y; S.photo.rot = keep.rot; } else resetPhotoPos();
+  $$('.ph-img').forEach(im => { im.src = src; });
+  updatePhotoUi();
+  redraw();
+}
+function updatePhotoUi() {
+  const has = !!S.photo;
+  $('#ph-add .t').textContent = has ? 'другое фото' : 'добавить фото';
+  $('#ph-del').hidden = !has;
+  $('#ph-hint').hidden = !has;
+  $$('.r-note').forEach(n => { n.hidden = !has; });
+  if (!has) $$('.ph').forEach(p => { p.hidden = true; });
+}
+// перетаскивание фото
+$$('.ph').forEach(el => {
+  let start = null;
+  el.addEventListener('pointerdown', e => {
+    if (!S.photo || S.view) return;
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('drag');
+    start = { x: e.clientX, y: e.clientY, px: S.photo.x, py: S.photo.y, k: W / el.parentElement.clientWidth };
+  });
+  el.addEventListener('pointermove', e => {
+    if (!start || !lastL) return;
+    const half = PH_W * 0.35;
+    S.photo.x = Math.max(half, Math.min(W - half, start.px + (e.clientX - start.x) * start.k));
+    S.photo.y = Math.max(-lastL.off + half, Math.min(lastL.card.h - half, start.py + (e.clientY - start.y) * start.k));
+    S.photo.rot = S.photo.x > W / 2 ? 5 : -5;
+    placePhoto(mountCard('#s-result'), lastL);
+  });
+  const end = () => { start = null; el.classList.remove('drag'); };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+});
+
+/* ----- камера на компьютере ----- */
+const cam = $('#cam'), camVideo = $('#cam-video');
+let camStream = null, camFacing = 'user';
+async function openCamera() {
+  cam.hidden = false;
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+    camVideo.srcObject = camStream;
+    camVideo.classList.toggle('mirror', camFacing === 'user');
+    await camVideo.play().catch(() => {});
+    const devs = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+    $('#cam-flip').hidden = devs.filter(d => d.kind === 'videoinput').length < 2;
+  } catch (e) {
+    closeCamera();
+    toast('Камера не включилась — выбери готовое фото');
+    fileGal.click();
+  }
+}
+function closeCamera() {
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = null; camVideo.srcObject = null;
+  cam.hidden = true;
+}
+$('#cam-shoot').addEventListener('click', () => {
+  if (!camVideo.videoWidth) return;
+  setPhoto(squareFrom(camVideo, camVideo.videoWidth, camVideo.videoHeight, camFacing === 'user'));
+  closeCamera();
+});
+$('#cam-cancel').addEventListener('click', closeCamera);
+$('#cam-flip').addEventListener('click', () => { camFacing = camFacing === 'user' ? 'environment' : 'user'; if (camStream) camStream.getTracks().forEach(t => t.stop()); openCamera(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cam.hidden) closeCamera(); });
+
+/* ----- поделиться и сохранить ----- */
+function shareUrl() {
+  const c = composeCard(S);
+  return new URL('o/' + c.card + '/', location.href.split('#')[0].replace(/index\.html$/, '')).href + '#' + encodeState(S);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (er) {}
+    ta.remove(); return ok;
+  }
+}
+$$('[data-act=share]').forEach(b => b.addEventListener('click', shareLink));
+async function shareLink() {
+  const url = shareUrl();
+  if (coarse && navigator.share) {
+    try { await navigator.share({ title: 'Новогодняя открытка', text: S.m === 'f' ? 'Держи новогоднюю открытку' : 'Моя новогодняя открытка', url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  if (await copyText(url)) toast('Ссылка скопирована — вставь её в сообщение');
+  else window.prompt('Скопируй ссылку:', url);
+}
+
+async function renderPng() {
+  await fontsReady();
+  const c = composeCard(S), L = layoutCard(c), img = await imgReady(cardImg(c.card));
+  const k = 1.5, pad = 46;
+  const cv = document.createElement('canvas');
+  cv.width = Math.round((W + pad * 2) * k);
+  cv.height = Math.round((L.H + pad * 2) * k);
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#422C74';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(k, 0, 0, k, pad * k, pad * k);
+  paintCard(ctx, L, img);
+  paintPhoto(ctx, L, S.photo);
+  return new Promise(res => cv.toBlob(res, 'image/png'));
+}
+async function savePng(btn) {
+  btn.disabled = true;
+  try {
+    const blob = await renderPng();
+    const file = new File([blob], 'otkrytka.png', { type: 'image/png' });
+    if (coarse && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Новогодняя открытка' }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'otkrytka.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('Картинка сохранена');
+  } catch (e) {
+    toast('Не получилось сохранить, попробуй ещё раз');
+  } finally { btn.disabled = false; }
+}
+$$('[data-act=save]').forEach(b => b.addEventListener('click', e => savePng(e.currentTarget)));
+$$('[data-act=own]').forEach(b => b.addEventListener('click', () => {
+  history.replaceState(null, '', location.pathname + location.search);
+  S.view = false; S.photo = null; S.t = S.s = S.w = '';
+  show('intro');
+}));
+
+/* ----- тост ----- */
+let toastT = 0;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg; t.hidden = false;
+  t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { t.hidden = true; }, 2800);
+}
+
+/* ----- открыли по ссылке ----- */
+function boot() {
+  const st = decodeState(location.hash);
+  if (st) {
+    Object.assign(S, st, { view: true, photo: null });
+    const friend = st.m === 'f';
+    $('#v-title').textContent = friend ? 'тебе открытка' : 'новогодняя открытка';
+    $('#v-pill').textContent = friend ? 'от своих' : 'для себя и своих';
+    $('#v-sub').textContent = friend
+      ? 'Кто-то вспомнил о тебе и собрал её специально. Сохрани на память — или сделай свою в ответ.'
+      : 'Её собрали за шесть быстрых вопросов. Сохрани — или сделай свою.';
+    show('view');
+    fontsReady().then(redraw);
+    redraw();
+  } else {
+    show('intro');
+  }
+}
+boot();
+window.addEventListener('hashchange', boot);
+fontsReady();
+})();
