@@ -30,7 +30,8 @@
 @font-face{font-family:"Shantell OTK";src:url(fonts/shantell-700.woff) format("woff");font-weight:700;font-display:swap}
 :root{
   --bg:#2A1C4A;--lav:#C77BFF;--pink:#F7DEFB;--ink:#2A1C4A;--line:#89829E;--muted:#8C85A3;--track:#422C74;
-  --u:min(1px, calc(100vw / 1440));
+  /* 1u = 1px макета 1440. На экранах меньше — мельче; на больших мониторах крупнее, но так, чтобы макет влезал по высоте */
+  --u:max(min(1px, calc(100vw / 1440)), min(calc(100vw / 1440), calc(100vh / 1086)));
   --display:"Unbounded OTK","Arial Black",sans-serif;
   --text:"Onest OTK","Helvetica Neue",Arial,sans-serif;
   --hand:"Shantell OTK","Comic Sans MS",cursive;
@@ -58,7 +59,8 @@ button:disabled{opacity:.6;cursor:progress}
 .btn svg{width:1.05em;height:1.05em;flex:none}
 
 /* ---------- старт ---------- */
-#s-intro{display:flex;flex-direction:column;overflow:hidden;padding-top:calc(var(--u)*98)}
+/* экран шире макета: текст сдвигается вправо, чтобы стоять рядом с героем, как в макете, а лишнее место уходит в левое поле */
+#s-intro{display:flex;flex-direction:column;overflow:hidden;padding-top:calc(var(--u)*98);padding-left:calc(var(--u)*100 + max(0px, 100vw - var(--u)*1440))}
 .intro-copy{position:relative;z-index:1;display:flex;flex-direction:column;flex:1}
 .h1{position:relative;display:inline-block;align-self:flex-start;margin:0;font-family:var(--display);font-weight:700;font-size:calc(var(--u)*106);line-height:1;letter-spacing:-.005em;text-transform:lowercase}
 .pill{position:absolute;left:7.15em;top:3.92em;font-family:var(--hand);font-weight:700;font-size:.44em;letter-spacing:0;line-height:1;text-transform:none;white-space:nowrap;color:var(--ink);background:var(--lav);padding:.17em .42em .27em;border-radius:999px;transform:rotate(-2.5deg)}
@@ -165,7 +167,7 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 @media (max-width:760px){
   body{font-size:17px}
   .scr{padding:28px 20px calc(28px + env(safe-area-inset-bottom))}
-  #s-intro{padding-top:40px;padding-bottom:0}
+  #s-intro{padding-top:40px;padding-bottom:0;padding-left:20px}
   .h1{font-size:clamp(34px, 11.2vw, 60px)}
   .pill{left:5.4em;top:4.3em}
   .lead{margin-top:54px;font-size:17px;max-width:none}

@@ -712,7 +712,7 @@ function fitWidth(h, L) {
     return;
   }
   const col = h.wrap.parentElement.clientWidth;
-  const u = Math.min(1, innerWidth / 1440);
+  const u = Math.max(Math.min(1, innerWidth / 1440), Math.min(innerWidth / 1440, innerHeight / 1086));
   const extra = host.id === 's-result' ? u * (72 + 90 + 82 + 34) : u * 190;
   const maxH = innerHeight - extra;
   const w = Math.round(Math.min(col, Math.max(col * 0.82, maxH * W / L.H)));
