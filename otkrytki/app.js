@@ -384,17 +384,41 @@ function playIntro() {
   box.classList.add('anim');
   let shown = false, ok = false;
   const reveal = () => { if (shown) return; shown = true; box.classList.add('copy-in'); };
+  // пока герой входит и стоит в центре, кадр растянут на всю ширину экрана;
+  // когда он уходит в угол, кадр плавно сходится к месту из макета
+  let zoomed = false;
+  const zoomIn = () => {
+    if (innerWidth <= 760) return;
+    const r = heroVid.getBoundingClientRect();
+    const k = innerWidth / r.width;
+    if (k <= 1.01) return;
+    const hatTop = r.bottom - 0.9 * k * r.height;   // верх колпака в растянутом кадре
+    const ty = Math.max(0, 18 - hatTop);
+    heroVid.style.transformOrigin = '100% 100%';
+    heroVid.style.transform = `translateY(${ty.toFixed(1)}px) scale(${k.toFixed(4)})`;
+    zoomed = true;
+  };
+  const zoomOut = instant => {
+    if (!zoomed) return;
+    zoomed = false;
+    heroVid.style.transition = instant ? 'none' : 'transform 1.05s cubic-bezier(.45,0,.2,1)';
+    heroVid.style.transform = 'none';
+  };
   const fallback = () => {
     if (ok) return;
     heroVid.pause();
+    zoomOut(true);
     box.classList.remove('anim', 'copy-in');
   };
   const tick = () => {
     if (shown) return;
-    if (heroVid.currentTime >= 2.3) reveal(); else requestAnimationFrame(tick);
+    const t = heroVid.currentTime;
+    if (t >= 2.0) zoomOut(false);
+    if (t >= 2.3) reveal(); else requestAnimationFrame(tick);
   };
+  zoomIn();
   heroVid.addEventListener('playing', () => { ok = true; requestAnimationFrame(tick); }, { once: true });
-  heroVid.addEventListener('ended', reveal, { once: true });
+  heroVid.addEventListener('ended', () => { zoomOut(false); reveal(); }, { once: true });
   heroVid.addEventListener('error', fallback, { once: true });
   // если видео не стартовало (экономия заряда на iPhone, медленная сеть) — сразу обычный экран
   setTimeout(() => { if (!ok) fallback(); }, 2600);
@@ -403,6 +427,7 @@ function playIntro() {
   // нажатие или клавиша — пропустить заставку
   const skip = () => {
     if (shown) return;
+    zoomOut(true);
     reveal();
     try { if (heroVid.duration) heroVid.currentTime = heroVid.duration - 0.05; } catch (e) {}
   };
