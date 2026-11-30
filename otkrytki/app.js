@@ -326,10 +326,12 @@ function polyPath(ctx, pts, close) {
   if (close) ctx.closePath();
 }
 // скрепка надета на край открытки: изгиб снаружи, ножки на фото
+const CLIP_TILT = 0.5;  // наклон скрепки, радианы (≈ 29°): изгиб смотрит вверх и наружу
 function clipTransform(ctx, side) {
-  const edge = PH_F / 2 - PH_OVER, yc = -PH_F / 2 + PH_F * 0.24;
-  if (side > 0) { ctx.translate(edge + 42, yc - 32); ctx.rotate(Math.PI / 2); }
-  else { ctx.translate(-(edge + 42), yc + 32); ctx.rotate(-Math.PI / 2); }
+  const edge = PH_F / 2 - PH_OVER, yc = -PH_F / 2 + PH_F * 0.27;
+  ctx.translate(side * edge, yc);                 // точка, где скрепка пересекает край открытки
+  ctx.rotate(side * (Math.PI / 2 - CLIP_TILT));
+  ctx.translate(-32, -52);                        // в рисунке скрепки это место на её оси
 }
 let grainCv = null;
 function grain() {      // карандашное зерно: случайные «проплешины» в линиях
@@ -748,6 +750,7 @@ function redraw() {
     const h = mountCard(where);
     lastL = drawInto(h, S);
     placePhoto(h, lastL);
+    schedulePng();
   });
 }
 window.addEventListener('resize', () => { if (!scr.result.hidden || !scr.view.hidden) redraw(); });
@@ -873,6 +876,7 @@ $$('.ph-hit').forEach(hit => {
       el.classList.add('snap');
       placePhoto(mountCard('#s-result'), lastL);
       setTimeout(() => el.classList.remove('snap'), 350);
+      schedulePng();
     }
   };
   hit.addEventListener('pointerup', end);
@@ -926,13 +930,46 @@ async function copyText(text) {
   }
 }
 $$('[data-act=share]').forEach(b => b.addEventListener('click', shareLink));
-async function shareLink() {
+// картинка открытки готовится заранее: телефон разрешает открыть меню «Поделиться» только сразу после нажатия
+let pngCache = { key: '', blob: null }, pngT = 0;
+const stateKey = () => JSON.stringify([S.m, S.a, S.t, S.s, S.w, S.view, S.photo && [S.photo.seed, S.photo.side, Math.round(S.photo.y)]]);
+function schedulePng() {
+  clearTimeout(pngT);
+  pngT = setTimeout(async () => {
+    const key = stateKey();
+    if (pngCache.key === key) return;
+    const blob = await renderPng().catch(() => null);
+    if (blob && key === stateKey()) pngCache = { key, blob };
+  }, 450);
+}
+async function getPng() {
+  if (pngCache.key === stateKey() && pngCache.blob) return { blob: pngCache.blob, fresh: false };
+  const blob = await renderPng();
+  pngCache = { key: stateKey(), blob };
+  return { blob, fresh: true };
+}
+const pngFile = blob => new File([blob], 'otkrytka.png', { type: 'image/png' });
+async function shareLink(e) {
+  const btn = e && e.currentTarget;
   const url = shareUrl();
-  if (coarse && navigator.share) {
-    try { await navigator.share({ title: 'Новогодняя открытка', text: S.m === 'f' ? 'Держи новогоднюю открытку' : 'Моя новогодняя открытка', url }); return; }
-    catch (e) { if (e && e.name === 'AbortError') return; }
+  const text = (S.m === 'f' ? 'Держи новогоднюю открытку: ' : 'Моя новогодняя открытка: ') + url;
+  // в соцсеть или мессенджер уходит сама открытка с фото и ссылка подписью
+  if (navigator.share && navigator.canShare) {
+    let got = null;
+    try { if (btn) btn.disabled = true; got = await getPng(); } catch (er) {} finally { if (btn) btn.disabled = false; }
+    if (got && navigator.canShare({ files: [pngFile(got.blob)] })) {
+      try { await navigator.share({ files: [pngFile(got.blob)], text }); return; }
+      catch (er) {
+        if (er && er.name === 'AbortError') return;
+        if (er && er.name === 'NotAllowedError' && got.fresh) { toast('Открытка готова — нажми «поделиться» ещё раз'); return; }
+      }
+    }
   }
-  if (await copyText(url)) toast('Ссылка скопирована — вставь её в сообщение');
+  if (coarse && navigator.share) {
+    try { await navigator.share({ title: 'Новогодняя открытка', text }); return; }
+    catch (er) { if (er && er.name === 'AbortError') return; }
+  }
+  if (await copyText(url)) toast(S.photo ? 'Ссылка скопирована. Картинку с фото можно сохранить и приложить к сообщению' : 'Ссылка скопирована — вставь её в сообщение');
   else window.prompt('Скопируй ссылку:', url);
 }
 
@@ -954,14 +991,17 @@ async function renderPng() {
 async function savePng(btn) {
   btn.disabled = true;
   try {
-    const blob = await renderPng();
-    const file = new File([blob], 'otkrytka.png', { type: 'image/png' });
+    const got = await getPng();
+    const file = pngFile(got.blob);
     if (coarse && navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: 'Новогодняя открытка' }); return; }
-      catch (e) { if (e && e.name === 'AbortError') return; }
+      catch (e) {
+        if (e && e.name === 'AbortError') return;
+        if (e && e.name === 'NotAllowedError' && got.fresh) { toast('Картинка готова — нажми «сохранить» ещё раз'); return; }
+      }
     }
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = URL.createObjectURL(got.blob);
     a.download = 'otkrytka.png';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
