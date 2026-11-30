@@ -104,7 +104,10 @@ button:disabled{opacity:.6;cursor:progress}
 .r-fields{grid-area:fields;display:grid;gap:calc(var(--u)*30);max-width:calc(var(--u)*575)}
 #s-result.self .r-fields{display:none}
 .field{display:block;width:100%;min-height:max(52px, calc(var(--u)*84));padding:0 calc(var(--u)*22);border:1.5px solid var(--line);border-radius:max(12px, calc(var(--u)*16));background:transparent;color:#fff;font:inherit;font-size:max(16px, calc(var(--u)*30));transition:border-color .15s}
-textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*18) calc(var(--u)*22);resize:none;line-height:1.3}
+textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*18) calc(var(--u)*22) calc(var(--u)*44);resize:none;line-height:1.3}
+.wish-box{position:relative}
+.wish-count{position:absolute;right:calc(var(--u)*20);bottom:calc(var(--u)*14);font-size:max(13px, calc(var(--u)*20));color:var(--muted);pointer-events:none}
+.wish-count.full{color:var(--lav)}
 .field::placeholder{color:var(--muted);opacity:1}
 .field:focus{outline:none;border-color:var(--lav)}
 .r-photo{grid-area:photo;max-width:calc(var(--u)*575);margin-top:calc(var(--u)*30)}
@@ -181,7 +184,8 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
   .r-card{order:2;max-width:480px;margin:0 auto}
   .r-fields{order:3;max-width:none;margin-top:24px;gap:12px}
   .field{padding:0 16px}
-  textarea.field{padding:12px 16px}
+  textarea.field{padding:12px 16px 30px}
+  .wish-count{right:14px;bottom:9px}
   .r-photo{order:4;max-width:none;margin-top:16px}
   .r-actions.desk{display:none}
   .r-actions.mob{display:grid;order:5;margin-top:22px;gap:10px}
@@ -253,7 +257,10 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
       <label class="sr" for="f-from">Подпись</label>
       <input class="field" id="f-from" type="text" maxlength="48" placeholder="от кого, например: от Жени" autocomplete="off" enterkeyhint="next">
       <label class="sr" for="f-wish">Личное пожелание</label>
-      <textarea class="field" id="f-wish" maxlength="160" placeholder="личное пожелание"></textarea>
+      <div class="wish-box">
+        <textarea class="field" id="f-wish" maxlength="100" rows="3" placeholder="личное пожелание"></textarea>
+        <span class="wish-count" id="wish-count" aria-live="polite">0 / 100</span>
+      </div>
     </div>
     <div class="r-photo">
       <div class="ph-btns">

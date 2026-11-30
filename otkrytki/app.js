@@ -107,6 +107,13 @@ function typo(s) {
   return s;
 }
 const clean = (s, max) => String(s || '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+// личное пожелание: до 100 знаков и до 3 строк, переносы строк сохраняются
+const WISH_MAX = 100, WISH_LINES = 3;
+function cleanWish(s) {
+  return String(s || '').replace(/\r/g, '').replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, ' ')
+    .split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean)
+    .slice(0, WISH_LINES).join('\n').slice(0, WISH_MAX);
+}
 
 // какая картинка достанется: суммируем «очки» всех ответов
 function pickCard(m, a) {
@@ -133,7 +140,7 @@ function composeCard(st) {
     card: pickCard(m, a),
     title,
     body: typo(body),
-    wish: m === 'f' ? typo(clean(st.w, 160)) : '',
+    wish: m === 'f' ? cleanWish(st.w).split('\n').map(typo).join('\n') : '',
     sig: m === 'f' ? clean(st.s, 48) : ''
   };
 }
@@ -198,10 +205,17 @@ function layoutCard(c) {
   // личное пожелание от руки
   if (c.wish) {
     const wFont = s => `700 ${s}px ${F_TITLE}`;
-    const ws = c.wish.length > 110 ? 30 : 33;
-    const w = fitBlock(ctx, c.wish, wFont, ws, 24, MAXW);
-    y += 24 + w.size * 0.95;
-    w.lines.forEach((ln, i) => { if (i) y += w.size * 1.13; add(ln, wFont(w.size), w.size, y, 'center'); });
+    const paras = c.wish.split('\n');
+    let ws = 33, lines;
+    for (;;) {   // не больше трёх строк: если не влезает, буквы чуть мельче
+      ctx.font = wFont(ws);
+      lines = paras.flatMap(pr => wrap(ctx, pr, MAXW));
+      const longest = Math.max(...paras.join(' ').split(' ').map(x => ctx.measureText(x).width));
+      if ((lines.length <= WISH_LINES && longest <= MAXW) || ws <= 24) break;
+      ws -= 1.5;
+    }
+    y += 24 + ws * 0.95;
+    lines.forEach((ln, i) => { if (i) y += ws * 1.13; add(ln, wFont(ws), ws, y, 'center'); });
   }
   // подпись справа
   if (c.sig) {
@@ -308,7 +322,7 @@ function encodeState(st) {
   if (st.m === 'f') {
     if (clean(st.t, 40)) o.t = clean(st.t, 40);
     if (clean(st.s, 48)) o.s = clean(st.s, 48);
-    if (clean(st.w, 160)) o.w = clean(st.w, 160);
+    if (cleanWish(st.w)) o.w = cleanWish(st.w);
   }
   return 'v1.' + b64e(JSON.stringify(o));
 }
@@ -639,13 +653,31 @@ function showResult() {
   fontsReady().then(redraw);
   redraw();
 }
+const wishCount = $('#wish-count');
+function limitWish() {
+  const v = inWish.value.replace(/\r/g, '');
+  const parts = v.split('\n');
+  if (parts.length > WISH_LINES) {
+    const pos = inWish.selectionStart;
+    inWish.value = parts.slice(0, WISH_LINES - 1).join('\n') + '\n' + parts.slice(WISH_LINES - 1).join(' ');
+    inWish.setSelectionRange(pos, pos);
+  }
+  if (inWish.value.length > WISH_MAX) inWish.value = inWish.value.slice(0, WISH_MAX);
+  wishCount.textContent = `${inWish.value.length} / ${WISH_MAX}`;
+  wishCount.classList.toggle('full', inWish.value.length >= WISH_MAX);
+}
+inWish.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && inWish.value.split('\n').length >= WISH_LINES) e.preventDefault();
+});
 [inTo, inFrom, inWish].forEach(el => el.addEventListener('input', () => {
+  if (el === inWish) limitWish();
   S.t = inTo.value; S.s = inFrom.value; S.w = inWish.value;
   redraw();
 }));
 $('#r-again').addEventListener('click', () => {
   S.photo = null; updatePhotoUi();
   inTo.value = inFrom.value = inWish.value = ''; S.t = S.s = S.w = '';
+  limitWish();
   show('intro');
 });
 
