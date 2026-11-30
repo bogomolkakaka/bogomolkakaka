@@ -27,77 +27,69 @@ for (const k in CARDS) CARDS[k].sky = SKY[k].split(',').map(Number);
 
 /* ---------- вопросы ----------
    s — подпись варианта в режиме «себе», f — «другу / коллеге», t — фраза на открытке.
-   Вопрос «настроение» выбирает картинку открытки (card). */
+   c — «очки» картинкам: какая картинка наберёт больше всех, та и будет на открытке
+   (1 мишка с козой, 2 Дед Мороз бежит, 3 шарик, 4 йети с ёлкой, 5 звезда, 6 снеговик).
+   При равенстве побеждает картинка из первого вопроса. */
 const Q = [
   { key: 'thing',
     title: { s: 'вспомни одну классную штуку за этот год. Что приходит в голову?',
              f: 'вспомни одну классную штуку про этого человека. Что приходит в голову?' },
     opts: [
       { s: 'Победа на работе, которой я горжусь', f: 'Победа на работе, которой можно гордиться',
-        t: 'Твоя рабочая победа в этом году — честная и заслуженная. Это не удача, это ты.' },
+        t: 'Твоя рабочая победа в этом году — честная и заслуженная. Это не удача, это ты.', c: { 5: 1.5, 2: 1 } },
       { s: 'Личный челлендж: наконец дошли руки до хобби, которое давно ждало', f: 'Личный челлендж: дошли руки до хобби, которое давно ждало',
-        t: 'Как здорово, что у тебя нашлось место для того, что давно хотелось попробовать. Пусть от этого по-прежнему горят глаза.' },
+        t: 'Как здорово, что у тебя нашлось место для того, что давно хотелось попробовать. Пусть от этого по-прежнему горят глаза.', c: { 6: 1.5, 2: 1 } },
       { s: 'Удалось провести больше времени с семьёй', f: 'Удалось провести больше времени с семьёй',
-        t: 'Как здорово, что в этом году нашлось больше времени для своих. Такие вечера потом греют весь год.' },
+        t: 'Как здорово, что в этом году нашлось больше времени для своих. Такие вечера потом греют весь год.', c: { 1: 1.5, 6: 1 } },
       { s: 'Получилось кому-то помочь, и мир стал чуточку добрее', f: 'Помощь кому-то — и мир стал чуточку добрее',
-        t: 'Мир правда стал чуточку добрее — и в этом есть твоя заслуга. Такое добро всегда возвращается.' },
+        t: 'Мир правда стал чуточку добрее — и в этом есть твоя заслуга. Такое добро всегда возвращается.', c: { 4: 1.5, 1: 1 } },
       { s: 'Великих дел не было. Зато получилось поберечь себя', f: 'Великих дел не было. Зато получилось поберечь себя',
-        t: 'Не каждый год должен быть про подвиги. Поберечь себя — тоже большое дело, и у тебя получилось.' }
+        t: 'Не каждый год должен быть про подвиги. Поберечь себя — тоже большое дело, и у тебя получилось.', c: { 3: 1.5, 4: 0.5 } }
     ] },
   { key: 'thanks',
     title: { s: 'а за что хочется похвалить себя?', f: 'за что хочется сказать этому человеку спасибо?' },
     opts: {
       s: [
-        { l: 'За смелость: было страшно, но получилось', t: 'Было страшно, но получилось — это и есть смелость.' },
-        { l: 'За то, что начатое доведено до конца', t: 'Начатое доведено до конца, а это редкая суперсила.' },
-        { l: 'За отдых без чувства вины', t: 'А отдыхать без чувства вины — отдельное достижение.' },
-        { l: 'За то, что просить о помощи больше не страшно', t: 'И просить о помощи больше не страшно — это рост.' },
-        { l: 'Год был непростой, но я справляюсь', t: 'Год был непростым, а ты справляешься. Это главное.' }
+        { l: 'За смелость: было страшно, но получилось', t: 'Было страшно, но получилось — это и есть смелость.', c: { 5: 1 } },
+        { l: 'За то, что начатое доведено до конца', t: 'Начатое доведено до конца, а это редкая суперсила.', c: { 2: 1 } },
+        { l: 'За отдых без чувства вины', t: 'А отдыхать без чувства вины — отдельное достижение.', c: { 3: 1 } },
+        { l: 'За то, что просить о помощи больше не страшно', t: 'И просить о помощи больше не страшно — это рост.', c: { 1: 1 } },
+        { l: 'Год был непростой, но я справляюсь', t: 'Год был непростым, а ты справляешься. Это главное.', c: { 4: 1 } }
       ],
       f: [
-        { l: 'За поддержку, когда было непросто', t: 'Спасибо за поддержку, когда было непросто.' },
-        { l: 'За шутки, которые спасали серые будни', t: 'Спасибо за шутки, которые спасали самые серые будни.' },
-        { l: 'За помощь без лишних вопросов', t: 'Спасибо, что помогаешь без лишних вопросов.' },
-        { l: 'За то, что с этим человеком просто легко', t: 'Спасибо, что с тобой так легко.' },
-        { l: 'За вдохновение: рядом хочется делать больше', t: 'Спасибо, что вдохновляешь: рядом с тобой хочется делать больше.' }
+        { l: 'За поддержку, когда было непросто', t: 'Спасибо за поддержку, когда было непросто.', c: { 1: 1, 4: 1 } },
+        { l: 'За шутки, которые спасали серые будни', t: 'Спасибо за шутки, которые спасали самые серые будни.', c: { 6: 1 } },
+        { l: 'За помощь без лишних вопросов', t: 'Спасибо, что помогаешь без лишних вопросов.', c: { 4: 1 } },
+        { l: 'За то, что с этим человеком просто легко', t: 'Спасибо, что с тобой так легко.', c: { 1: 1 } },
+        { l: 'За вдохновение: рядом хочется делать больше', t: 'Спасибо, что вдохновляешь: рядом с тобой хочется делать больше.', c: { 5: 1 } }
       ]
     } },
-  { key: 'mood', tiles: true,
-    title: { s: 'поймай настроение: какой будет открытка?', f: 'поймай настроение: какой будет открытка?' },
-    opts: [
-      { l: 'обнимательная', d: 'хочется просто обнять', card: 1 },
-      { l: 'бодрая', d: 'год на бегу, и это нормально', card: 2 },
-      { l: 'уютная', d: 'спрятаться в шарик и не выходить', card: 3 },
-      { l: 'праздничная', d: 'ёлку тащим сами', card: 4 },
-      { l: 'сияющая', d: 'пусть все видят этот блеск', card: 5 },
-      { l: 'снежная', d: 'как в детстве во дворе', card: 6 }
-    ] },
   { key: 'wish',
     title: { s: 'чего пожелаем себе в новом году?', f: 'чего пожелаем в новом году?' },
     opts: [
-      { l: 'Больше отдыха и меньше дедлайнов', t: 'больше отдыха и меньше дедлайнов' },
-      { l: 'Смелости браться за новое', t: 'смелости браться за новое' },
-      { l: 'Лёгкости во всём и спокойных нервов', t: 'лёгкости во всём и спокойных нервов' },
-      { l: 'Людей рядом, с которыми тепло', t: 'людей рядом, с которыми тепло' },
-      { l: 'Денег. Просто много денег', t: 'много денег и приятных поводов их тратить' }
+      { l: 'Больше отдыха и меньше дедлайнов', t: 'больше отдыха и меньше дедлайнов', c: { 3: 1 } },
+      { l: 'Смелости браться за новое', t: 'смелости браться за новое', c: { 5: 1 } },
+      { l: 'Лёгкости во всём и спокойных нервов', t: 'лёгкости во всём и спокойных нервов', c: { 6: 1 } },
+      { l: 'Людей рядом, с которыми тепло', t: 'людей рядом, с которыми тепло', c: { 1: 1 } },
+      { l: 'Денег. Просто много денег', t: 'много денег и приятных поводов их тратить', c: { 2: 1 } }
     ] },
   { key: 'bonus',
     title: { s: 'а что положим в мешок сверху?', f: 'а что положим в мешок сверху?' },
     opts: [
-      { l: 'Бессрочный отпуск для внутреннего критика', t: 'внутренний критик ушёл в бессрочный отпуск' },
-      { l: '«Я молодец» вместо «просто повезло»', t: '«мне просто повезло» превратилось в «я молодец»' },
-      { l: 'Путешествие, о котором давно мечтается', t: 'путешествие мечты наконец случилось' },
-      { l: 'Сон до обеда хотя бы по выходным', t: 'по выходным получалось спать до обеда' },
-      { l: 'Маленькие чудеса по будням', t: 'маленькие чудеса случались даже по понедельникам' }
+      { l: 'Бессрочный отпуск для внутреннего критика', t: 'внутренний критик ушёл в бессрочный отпуск', c: { 3: 1 } },
+      { l: '«Я молодец» вместо «просто повезло»', t: '«мне просто повезло» превратилось в «я молодец»', c: { 5: 1 } },
+      { l: 'Путешествие, о котором давно мечтается', t: 'путешествие мечты наконец случилось', c: { 2: 1 } },
+      { l: 'Сон до обеда хотя бы по выходным', t: 'по выходным получалось спать до обеда', c: { 3: 1 } },
+      { l: 'Маленькие чудеса по будням', t: 'маленькие чудеса случались даже по понедельникам', c: { 6: 1 } }
     ] },
   { key: 'greet',
     title: { s: 'и последнее: как поздравим?', f: 'и последнее: как поздравим?' },
     opts: [
       { l: 'С Новым годом!', t: 'С Новым годом!', n: 'С Новым годом, {n}!' },
-      { l: 'С наступающим!', t: 'С наступающим!', n: 'С наступающим, {n}!' },
-      { l: 'С новым счастьем!', t: 'С новым счастьем!', n: 'С новым счастьем, {n}!' },
-      { l: 'Ура, Новый год!', t: 'Ура, Новый год!', n: '{n}, ура, Новый год!' },
-      { l: 'Счастливого 2027-го!', t: 'Счастливого 2027-го!', n: '{n}, счастливого 2027-го!' }
+      { l: 'С наступающим!', t: 'С наступающим!', n: 'С наступающим, {n}!', c: { 2: 1 } },
+      { l: 'С новым счастьем!', t: 'С новым счастьем!', n: 'С новым счастьем, {n}!', c: { 1: 1 } },
+      { l: 'Ура, Новый год!', t: 'Ура, Новый год!', n: '{n}, ура, Новый год!', c: { 6: 1 } },
+      { l: 'Счастливого 2027-го!', t: 'Счастливого 2027-го!', n: '{n}, счастливого 2027-го!', c: { 4: 1 } }
     ] }
 ];
 // фраза-пожелание собирается из вопросов «чего пожелаем» и «что положим в мешок»
@@ -116,15 +108,29 @@ function typo(s) {
 }
 const clean = (s, max) => String(s || '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
+// какая картинка достанется: суммируем «очки» всех ответов
+function pickCard(m, a) {
+  const score = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  const chosen = Q.map((q, i) => optsFor(q, m)[a[i]]);
+  chosen.forEach(o => { for (const k in (o.c || {})) score[k] += o.c[k]; });
+  const best = Math.max(...Object.values(score));
+  const tied = Object.keys(score).filter(k => score[k] === best).map(Number);
+  for (const o of chosen) {
+    const keys = Object.keys(o.c || {}).map(Number).sort((x, y) => o.c[y] - o.c[x]);
+    for (const k of keys) if (tied.includes(k)) return k;
+  }
+  return tied[0];
+}
+
 function composeCard(st) {
   const a = st.a, m = st.m;
-  const thing = Q[0].opts[a[0]], thanks = optsFor(Q[1], m)[a[1]], mood = Q[2].opts[a[2]];
-  const wish = Q[3].opts[a[3]], bonus = Q[4].opts[a[4]], greet = Q[5].opts[a[5]];
+  const thing = Q[0].opts[a[0]], thanks = optsFor(Q[1], m)[a[1]];
+  const wish = Q[2].opts[a[2]], bonus = Q[3].opts[a[3]], greet = Q[4].opts[a[4]];
   const to = m === 'f' ? clean(st.t, 40).replace(/[!.,]+$/, '') : '';
   const title = to ? greet.n.replace('{n}', to) : greet.t;
   const body = [thing.t, thanks.t, WISH_TPL.replace('{wish}', wish.t).replace('{bonus}', bonus.t)].join(' ');
   return {
-    card: mood.card,
+    card: pickCard(m, a),
     title,
     body: typo(body),
     wish: m === 'f' ? typo(clean(st.w, 160)) : '',
@@ -313,6 +319,7 @@ function decodeState(hash) {
     const o = JSON.parse(b64d(raw.slice(3)));
     const m = o.m === 's' ? 's' : o.m === 'f' ? 'f' : null;
     const a = String(o.a || '').split('').map(Number);
+    if (a.length === 6) a.splice(2, 1); // ссылки первой версии, где был вопрос про настроение
     if (!m || !validAnswers(m, a)) return null;
     return { m, a, t: o.t || '', s: o.s || '', w: o.w || '' };
   } catch (e) { return null; }
@@ -359,10 +366,145 @@ function show(name) {
   for (const k in scr) {
     const on = k === name;
     scr[k].hidden = !on;
-    if (on && !reduce) { scr[k].classList.remove('enter'); void scr[k].offsetWidth; scr[k].classList.add('enter'); }
+    // у стартового экрана своя анимация (видео); общий «въезд» помешал бы смешиванию видео с фоном
+    if (on && !reduce && k !== 'intro') { scr[k].classList.remove('enter'); void scr[k].offsetWidth; scr[k].classList.add('enter'); }
   }
   window.scrollTo(0, 0);
+  if (name === 'intro') playIntro();
 }
+
+/* ----- заставка: герой входит, потом появляется текст ----- */
+const heroVid = $('.hero-vid');
+let introStarted = false;
+function playIntro() {
+  if (introStarted) return;
+  introStarted = true;
+  const box = scr.intro;
+  if (reduce || !heroVid || !heroVid.canPlayType('video/mp4')) return;
+  box.classList.add('anim');
+  let shown = false, ok = false;
+  const reveal = () => { if (shown) return; shown = true; box.classList.add('copy-in'); };
+  // пока герой входит и стоит в центре, кадр растянут на всю ширину экрана;
+  // когда он уходит в угол, кадр плавно сходится к месту из макета
+  let zoomed = false;
+  const zoomIn = () => {
+    if (innerWidth <= 760) return;
+    const r = heroVid.getBoundingClientRect();
+    const k = innerWidth / r.width;
+    if (k <= 1.01) return;
+    const hatTop = r.bottom - 0.9 * k * r.height;   // верх колпака в растянутом кадре
+    const ty = Math.max(0, 18 - hatTop);
+    heroVid.style.transformOrigin = '100% 100%';
+    heroVid.style.transform = `translateY(${ty.toFixed(1)}px) scale(${k.toFixed(4)})`;
+    zoomed = true;
+  };
+  const zoomOut = instant => {
+    if (!zoomed) return;
+    zoomed = false;
+    heroVid.style.transition = instant ? 'none' : 'transform 1.05s cubic-bezier(.45,0,.2,1)';
+    heroVid.style.transform = 'none';
+  };
+  const fallback = () => {
+    if (ok) return;
+    heroVid.pause();
+    zoomOut(true);
+    box.classList.remove('anim', 'copy-in');
+  };
+  const tick = () => {
+    if (shown) return;
+    const t = heroVid.currentTime;
+    if (t >= 2.0) zoomOut(false);
+    if (t >= 2.3) reveal(); else requestAnimationFrame(tick);
+  };
+  zoomIn();
+  heroVid.addEventListener('playing', () => { ok = true; requestAnimationFrame(tick); }, { once: true });
+  heroVid.addEventListener('ended', () => { zoomOut(false); reveal(); }, { once: true });
+  heroVid.addEventListener('error', fallback, { once: true });
+  // если видео не стартовало (экономия заряда на iPhone, медленная сеть) — сразу обычный экран
+  setTimeout(() => { if (!ok) fallback(); }, 2600);
+  const p = heroVid.play();
+  if (p && p.catch) p.catch(fallback);
+  // нажатие или клавиша — пропустить заставку
+  const skip = () => {
+    if (shown) return;
+    zoomOut(true);
+    reveal();
+    try { if (heroVid.duration) heroVid.currentTime = heroVid.duration - 0.05; } catch (e) {}
+  };
+  box.addEventListener('pointerdown', skip, { once: true });
+  document.addEventListener('keydown', skip, { once: true });
+}
+
+/* ----- снег: мягкие круглые снежинки разной величины ----- */
+(function snow() {
+  const cv = document.createElement('canvas');
+  cv.className = 'snow';
+  cv.setAttribute('aria-hidden', 'true');
+  document.body.prepend(cv);
+  const ctx = cv.getContext('2d');
+  // спрайт: мягкий круг с размытым краем
+  const sp = document.createElement('canvas');
+  sp.width = sp.height = 64;
+  const sx = sp.getContext('2d');
+  const g = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.45, 'rgba(255,255,255,.9)');
+  g.addColorStop(0.7, 'rgba(255,255,255,.35)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  sx.fillStyle = g; sx.fillRect(0, 0, 64, 64);
+  let Wd = 0, Hd = 0, flakes = [], last = 0, raf = 0;
+  const make = fresh => {
+    const z = Math.random();                       // 0 — далеко, 1 — близко
+    return {
+      x: Math.random() * Wd,
+      y: fresh ? Math.random() * Hd : -12 - Math.random() * 40,
+      r: 1.1 + z * z * 4.2,                        // радиус
+      vy: 14 + z * 46,                             // скорость падения, px/с
+      sway: 6 + z * 18, ph: Math.random() * 6.3, f: 0.25 + Math.random() * 0.6,
+      a: 0.28 + z * 0.55
+    };
+  };
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    Wd = innerWidth; Hd = innerHeight;
+    cv.width = Math.round(Wd * dpr); cv.height = Math.round(Hd * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(170, Math.max(45, Wd * Hd / 9000)));
+    while (flakes.length < n) flakes.push(make(true));
+    flakes.length = n;
+    if (reduce) draw(0);
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, Wd, Hd);
+    for (const fl of flakes) {
+      const x = fl.x + Math.sin(fl.ph + t * fl.f) * fl.sway;
+      ctx.globalAlpha = fl.a;
+      ctx.drawImage(sp, x - fl.r * 2, fl.y - fl.r * 2, fl.r * 4, fl.r * 4);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function frame(now) {
+    const t = now / 1000, dt = Math.min(0.05, last ? t - last : 0);
+    last = t;
+    for (let i = 0; i < flakes.length; i++) {
+      const fl = flakes[i];
+      fl.y += fl.vy * dt;
+      fl.x += 6 * dt;                              // лёгкий ветер вправо
+      if (fl.y - fl.r * 2 > Hd) flakes[i] = make(false);
+      else if (fl.x > Wd + 20) fl.x -= Wd + 40;
+    }
+    draw(t);
+    raf = requestAnimationFrame(frame);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  if (reduce) { draw(0); return; }
+  raf = requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+    else if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
+  });
+})();
 
 /* ----- старт ----- */
 $$('[data-mode]').forEach(b => b.addEventListener('click', () => startQuiz(b.dataset.mode)));
@@ -376,6 +518,9 @@ function startQuiz(m) {
 
 /* ----- тест ----- */
 const qTitle = $('#q-title'), qOpts = $('#q-opts'), qCount = $('#q-count');
+const qProg = $('#q-prog');
+qProg.style.setProperty('--n', Q.length);
+qProg.innerHTML = '<i></i>'.repeat(Q.length);
 const qSegs = $$('#q-prog i');
 let locked = false;
 function renderQ() {
@@ -383,20 +528,14 @@ function renderQ() {
   qCount.textContent = `вопрос ${i + 1} из ${Q.length}`;
   qSegs.forEach((s, k) => s.classList.toggle('on', k <= i));
   qTitle.textContent = q.title[S.m];
-  qOpts.className = 'q-opts' + (q.tiles ? ' tiles' : '');
+  qOpts.className = 'q-opts';
   qOpts.innerHTML = '';
   optsFor(q, S.m).forEach((o, k) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = q.tiles ? 'tile' : 'opt';
+    b.className = 'opt';
     b.style.setProperty('--d', (k * 45) + 'ms');
-    if (q.tiles) {
-      const c = CARDS[o.card];
-      b.innerHTML = `<span class="tile-pic" style="background:${c.top}"><img src="img/card${o.card}.webp" alt="" loading="eager"></span><span class="tile-t"><b></b><small></small></span>`;
-      $('b', b).textContent = o.l; $('small', b).textContent = o.d;
-    } else {
-      b.textContent = labelOf(o, S.m);
-    }
+    b.textContent = labelOf(o, S.m);
     if (S.a[i] === k) b.classList.add('sel');
     b.addEventListener('click', () => choose(k, b));
     qOpts.appendChild(b);
@@ -703,7 +842,7 @@ function boot() {
     $('#v-pill').textContent = friend ? 'от своих' : 'для себя и своих';
     $('#v-sub').textContent = friend
       ? 'Кто-то вспомнил о тебе и собрал её специально. Сохрани на память — или сделай свою в ответ.'
-      : 'Её собрали за шесть быстрых вопросов. Сохрани — или сделай свою.';
+      : 'Её собрали за пять быстрых вопросов. Сохрани — или сделай свою.';
     show('view');
     fontsReady().then(redraw);
     redraw();
