@@ -266,37 +266,135 @@ function paintCard(ctx, L, img) {
   ctx.restore();
 }
 
-/* ---------- фото на скрепке ---------- */
-const PH_W = 300;                 // ширина карточки-фото в единицах открытки
-const PH_BORDER = 0.065;          // белая рамка, доля ширины
-const CLIP_D = 'M14 40V86A6 6 0 0 0 26 86V20A9 9 0 0 0 8 20V92A12 12 0 0 0 32 92V30';
-const CLIP_VB = [40, 112];
-const CLIP_H = 0.46;               // высота скрепки, доля ширины фото
-const CLIP_X = 0.15;              // левый край скрепки, доля ширины фото
-const CLIP_TOP = -0.2;           // верх скрепки над фото, доля ширины фото
+/* ---------- фото на скрепке ----------
+   Фото в неровной бумажной рамке пристёгнуто к боковому краю открытки скрепкой:
+   изгиб скрепки торчит за край, ножки лежат на фото. Рисуется тушью с зерном, как иллюстрации. */
+const PH_F = 300;       // сторона рамки, в единицах открытки (ширина открытки 852)
+const PH_OVER = 12;     // насколько рамка выступает за край открытки
+const PH_BOX = 470;     // квадрат, в который помещается фото со скрепкой и тенью
+const PH_ROT = 3;       // наклон, градусы
+const CLIP_YELLOW = '#F4C24A';
+const INK = '#17121F';
 
-function paintPhoto(ctx, L, ph) {
-  if (!ph || !ph.img) return;
-  const cx = ph.x, cy = L.off + ph.y, s = PH_W, b = s * PH_BORDER;
+function rng(seed) {    // повторяемый «случай», чтобы рамка не дрожала при перерисовке
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// неровный прямоугольник: край плавно гуляет, как у вырезанной вручную бумажки
+function wobblyRect(x0, y0, x1, y1, amp, rand) {
+  const waves = [0, 1, 2].map(() => ({ f: 2 + Math.floor(rand() * 6), p: rand() * 6.283, a: amp * (0.3 + rand() * 0.55) }));
+  const per = 2 * ((x1 - x0) + (y1 - y0));
+  const off = t => waves.reduce((sum, w) => sum + w.a * Math.sin(w.f * 6.283 * t + w.p), 0);
+  const edges = [[x0, y0, x1, y0, 0, -1], [x1, y0, x1, y1, 1, 0], [x1, y1, x0, y1, 0, 1], [x0, y1, x0, y0, -1, 0]];
+  const pts = [];
+  let acc = 0;
+  for (const [ax, ay, bx, by, nx, ny] of edges) {
+    const len = Math.hypot(bx - ax, by - ay), n = Math.max(2, Math.round(len / 9));
+    for (let i = 0; i < n; i++) {
+      const u = i / n, o = off((acc + u * len) / per);
+      pts.push([ax + (bx - ax) * u + nx * o, ay + (by - ay) * u + ny * o]);
+    }
+    acc += len;
+  }
+  return pts;
+}
+// скрепка: три вложенные петли, чуть неровная линия
+function clipPoints(rand) {
+  const pts = [], J = () => (rand() - 0.5) * 0.7;
+  const line = (ax, ay, bx, by) => {
+    const n = Math.max(2, Math.round(Math.hypot(bx - ax, by - ay) / 5));
+    for (let i = 0; i < n; i++) { const u = i / n; pts.push([ax + (bx - ax) * u + J(), ay + (by - ay) * u + J()]); }
+  };
+  const arc = (cx, cy, r, a0, a1) => {
+    const n = Math.max(5, Math.round(Math.abs(a1 - a0) * r / 4));
+    for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / n; pts.push([cx + r * Math.cos(a) + J(), cy + r * Math.sin(a) + J()]); }
+  };
+  line(24, 56, 24, 112); arc(32, 112, 8, Math.PI, 0);
+  line(40, 112, 40, 30); arc(24, 30, 16, 0, -Math.PI);
+  line(8, 30, 8, 122); arc(32, 122, 24, Math.PI, 0);
+  line(56, 122, 56, 46); pts.push([56, 46]);
+  return pts;
+}
+function polyPath(ctx, pts, close) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  if (close) ctx.closePath();
+}
+// скрепка надета на край открытки: изгиб снаружи, ножки на фото
+function clipTransform(ctx, side) {
+  const edge = PH_F / 2 - PH_OVER, yc = -PH_F / 2 + PH_F * 0.24;
+  if (side > 0) { ctx.translate(edge + 42, yc - 32); ctx.rotate(Math.PI / 2); }
+  else { ctx.translate(-(edge + 42), yc + 32); ctx.rotate(-Math.PI / 2); }
+}
+let grainCv = null;
+function grain() {      // карандашное зерно: случайные «проплешины» в линиях
+  if (grainCv) return grainCv;
+  grainCv = document.createElement('canvas');
+  grainCv.width = grainCv.height = 128;
+  const g = grainCv.getContext('2d'), d = g.createImageData(128, 128);
+  for (let i = 0; i < d.data.length; i += 4) {
+    const r = Math.random();
+    d.data[i + 3] = r < 0.1 ? 230 : r < 0.32 ? 90 : 0;
+  }
+  g.putImageData(d, 0, 0);
+  return grainCv;
+}
+function inkLayer(k, draw) {
+  const px = Math.max(2, Math.ceil(PH_BOX * k));
+  const c = document.createElement('canvas');
+  c.width = c.height = px;
+  const x = c.getContext('2d');
+  x.setTransform(k, 0, 0, k, px / 2, px / 2);
+  x.lineJoin = 'round'; x.lineCap = 'round'; x.strokeStyle = INK;
+  draw(x);
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.globalCompositeOperation = 'destination-out';
+  x.fillStyle = x.createPattern(grain(), 'repeat');
+  x.fillRect(0, 0, px, px);
+  return c;
+}
+// фото со скрепкой с центром в начале координат; k — пикселей на единицу открытки
+function drawPhotoGroup(ctx, k, ph) {
+  const F = PH_F, b = F * 0.075, rand = rng(ph.seed);
+  const outer = wobblyRect(-F / 2, -F / 2, F / 2, F / 2, 3.4, rand);
+  const inner = wobblyRect(-F / 2 + b, -F / 2 + b, F / 2 - b, F / 2 - b, 1.5, rand);
+  const cp = clipPoints(rand);
   ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(ph.rot * Math.PI / 180);
   ctx.shadowColor = 'rgba(25, 12, 45, .32)';
-  ctx.shadowBlur = 22;
-  ctx.shadowOffsetY = 8;
-  ctx.fillStyle = '#FFFDFB';
-  ctx.fillRect(-s / 2, -s / 2, s, s);
-  ctx.shadowColor = 'transparent';
-  ctx.drawImage(ph.img, -s / 2 + b, -s / 2 + b, s - 2 * b, s - 2 * b);
-  // скрепка
-  const ch = s * CLIP_H, k = ch / CLIP_VB[1];
-  ctx.translate(-s / 2 + s * CLIP_X, -s / 2 + s * CLIP_TOP);
-  ctx.scale(k, k);
-  const p = new Path2D(CLIP_D);
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.strokeStyle = '#1D1726'; ctx.lineWidth = 5; ctx.stroke(p);
-  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.3;
-  ctx.translate(-0.8, -0.8); ctx.stroke(p);
+  ctx.shadowBlur = 20 * k;
+  ctx.shadowOffsetY = 7 * k;
+  ctx.fillStyle = '#FFFDF8';
+  polyPath(ctx, outer, true); ctx.fill();
+  ctx.restore();
+  ctx.save();
+  polyPath(ctx, inner, true); ctx.clip();
+  ctx.drawImage(ph.img, -F / 2 + b - 3, -F / 2 + b - 3, F - 2 * b + 6, F - 2 * b + 6);
+  ctx.restore();
+  const ink = inkLayer(k, x => {
+    x.lineWidth = 5.6; polyPath(x, outer, true); x.stroke();
+    x.lineWidth = 2.8; polyPath(x, inner, true); x.stroke();
+    x.save(); clipTransform(x, ph.side); x.lineWidth = 13; polyPath(x, cp, false); x.stroke(); x.restore();
+  });
+  ctx.drawImage(ink, -PH_BOX / 2, -PH_BOX / 2, PH_BOX, PH_BOX);
+  ctx.save();
+  clipTransform(ctx, ph.side);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.strokeStyle = CLIP_YELLOW; ctx.lineWidth = 5.6;
+  polyPath(ctx, cp, false); ctx.stroke();
+  ctx.restore();
+}
+const photoX = ph => ph.side > 0 ? W - PH_F / 2 + PH_OVER : PH_F / 2 - PH_OVER;
+function paintPhoto(ctx, L, ph, k) {
+  if (!ph || !ph.img) return;
+  ctx.save();
+  ctx.translate(photoX(ph), L.off + ph.y);
+  ctx.rotate(ph.side * PH_ROT * Math.PI / 180);
+  drawPhotoGroup(ctx, k, ph);
   ctx.restore();
 }
 
@@ -622,11 +720,25 @@ function fitWidth(h, L) {
 function placePhoto(h, L) {
   const el = h.photo;
   if (!S.photo || !L) { el.hidden = true; return; }
+  const wasHidden = el.hidden;
   el.hidden = false;
-  el.style.width = (PH_W / W * 100) + '%';
-  el.style.left = (S.photo.x / W * 100) + '%';
-  el.style.top = ((L.off + S.photo.y) / L.H * 100) + '%';
-  el.style.transform = `translate(-50%, -50%) rotate(${S.photo.rot}deg)`;
+  const ph = S.photo, x = ph.dragX != null ? ph.dragX : photoX(ph);
+  el.style.width = (PH_BOX / W * 100) + '%';
+  el.style.left = (x / W * 100) + '%';
+  el.style.top = ((L.off + ph.y) / L.H * 100) + '%';
+  el.style.transform = `translate(-50%, -50%) rotate(${ph.side * PH_ROT}deg)`;
+  // сам рисунок фото перерисовываем, только когда он меняется
+  const cv = $('.ph-cv', el), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const px = Math.round(el.clientWidth * dpr);
+  const key = [ph.seed, ph.side, px].join('/');
+  if (wasHidden || el.dataset.key !== key) {
+    el.dataset.key = key;
+    cv.width = cv.height = px;
+    const k = px / PH_BOX, c = cv.getContext('2d');
+    c.setTransform(k, 0, 0, k, px / 2, px / 2);
+    c.clearRect(-PH_BOX / 2, -PH_BOX / 2, PH_BOX, PH_BOX);
+    drawPhotoGroup(c, k, ph);
+  }
 }
 let rafId = 0;
 function redraw() {
@@ -713,15 +825,13 @@ function loadPhotoFile(file) {
 }
 function resetPhotoPos() {
   const card = CARDS[composeCard(S).card];
-  S.photo.x = card.ph[0]; S.photo.y = card.ph[1];
-  S.photo.rot = card.ph[0] > W / 2 ? 5 : -5;
+  S.photo.side = card.ph[0] > W / 2 ? 1 : -1;
+  S.photo.y = card.ph[1];
 }
 function setPhoto(canvas) {
-  const src = canvas.toDataURL('image/jpeg', 0.9);
   const keep = S.photo;
-  S.photo = { img: canvas, src, x: 0, y: 0, rot: 0 };
-  if (keep) { S.photo.x = keep.x; S.photo.y = keep.y; S.photo.rot = keep.rot; } else resetPhotoPos();
-  $$('.ph-img').forEach(im => { im.src = src; });
+  S.photo = { img: canvas, seed: (Math.random() * 1e9) | 0, side: 1, y: 0 };
+  if (keep) { S.photo.side = keep.side; S.photo.y = keep.y; } else resetPhotoPos();
   updatePhotoUi();
   redraw();
 }
@@ -733,27 +843,40 @@ function updatePhotoUi() {
   $$('.r-note').forEach(n => { n.hidden = !has; });
   if (!has) $$('.ph').forEach(p => { p.hidden = true; });
 }
-// перетаскивание фото
-$$('.ph').forEach(el => {
+// перетаскивание фото: вверх-вниз вдоль края и на другую сторону; отпустили — пристёгивается к ближайшему краю
+$$('.ph-hit').forEach(hit => {
+  const el = hit.parentElement;
   let start = null;
-  el.addEventListener('pointerdown', e => {
+  hit.addEventListener('pointerdown', e => {
     if (!S.photo || S.view) return;
     e.preventDefault();
-    el.setPointerCapture(e.pointerId);
+    hit.setPointerCapture(e.pointerId);
+    el.classList.remove('snap');
     el.classList.add('drag');
-    start = { x: e.clientX, y: e.clientY, px: S.photo.x, py: S.photo.y, k: W / el.parentElement.clientWidth };
+    start = { x: e.clientX, y: e.clientY, px: photoX(S.photo), py: S.photo.y, k: W / el.parentElement.clientWidth };
   });
-  el.addEventListener('pointermove', e => {
+  hit.addEventListener('pointermove', e => {
     if (!start || !lastL) return;
-    const half = PH_W * 0.35;
-    S.photo.x = Math.max(half, Math.min(W - half, start.px + (e.clientX - start.x) * start.k));
-    S.photo.y = Math.max(-lastL.off + half, Math.min(lastL.card.h - half, start.py + (e.clientY - start.y) * start.k));
-    S.photo.rot = S.photo.x > W / 2 ? 5 : -5;
+    const ph = S.photo, half = PH_F / 2 + 20;
+    const top = 395 + PH_F / 2 - 30;   // выше рисунка не пускаем, чтобы фото не закрывало текст
+    ph.dragX = Math.max(PH_F * 0.3, Math.min(W - PH_F * 0.3, start.px + (e.clientX - start.x) * start.k));
+    ph.side = ph.dragX > W / 2 ? 1 : -1;
+    ph.y = Math.max(top, Math.min(lastL.card.h - half, start.py + (e.clientY - start.y) * start.k));
     placePhoto(mountCard('#s-result'), lastL);
   });
-  const end = () => { start = null; el.classList.remove('drag'); };
-  el.addEventListener('pointerup', end);
-  el.addEventListener('pointercancel', end);
+  const end = () => {
+    if (!start) return;
+    start = null;
+    el.classList.remove('drag');
+    if (S.photo) {
+      delete S.photo.dragX;
+      el.classList.add('snap');
+      placePhoto(mountCard('#s-result'), lastL);
+      setTimeout(() => el.classList.remove('snap'), 350);
+    }
+  };
+  hit.addEventListener('pointerup', end);
+  hit.addEventListener('pointercancel', end);
 });
 
 /* ----- камера на компьютере ----- */
@@ -825,7 +948,7 @@ async function renderPng() {
   ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.setTransform(k, 0, 0, k, pad * k, pad * k);
   paintCard(ctx, L, img);
-  paintPhoto(ctx, L, S.photo);
+  paintPhoto(ctx, L, S.photo, k);
   return new Promise(res => cv.toBlob(res, 'image/png'));
 }
 async function savePng(btn) {
