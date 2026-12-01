@@ -847,9 +847,9 @@ function fitWidth(h, L) {
   }
   const col = h.wrap.parentElement.clientWidth;
   const u = Math.min(innerWidth / 1440, innerHeight / 930);
-  const extra = host.id === 's-result' ? u * (72 + 90 + 82 + 34) : u * 190;
+  const extra = host.id === 's-result' ? u * (72 + 90 + 82 + 34 + 14 + 60) : u * 190;   // два ряда кнопок: ссылка и сохранить, формат для Сетки
   const maxH = innerHeight - extra;
-  const w = Math.round(Math.min(col, Math.max(col * 0.82, maxH * W / L.H)));
+  const w = Math.round(Math.min(col, Math.max(col * (host.id === 's-result' ? 0.72 : 0.82), maxH * W / L.H)));
   host.style.setProperty('--cw', w + 'px');
   host.style.setProperty('--cw-r', (w * RADIUS / W) + 'px');
 }
