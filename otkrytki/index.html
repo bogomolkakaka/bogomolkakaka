@@ -61,9 +61,9 @@ button:disabled{opacity:.6;cursor:progress}
 /* ---------- старт ---------- */
 /* экран шире макета: текст сдвигается вправо, чтобы стоять рядом с героем, как в макете, а лишнее место уходит в левое поле */
 /* стартовый экран. Макет 1440×1086: текст слева (отступ 100), герой справа, его левый край на 565 правее текста.
-   --s — масштаб героя: на экранах шире макета герой крупнее и сам заполняет ширину до текста (не больше чем в 1,75 раза),
-   а если экран ещё шире — остаток уходит в левое поле, чтобы текст и герой стояли рядом, как в макете */
-#s-intro{--s:min(calc(var(--u) * 1.75), calc((100vw - var(--u) * 665) / 775));display:flex;flex-direction:column;overflow:hidden;padding-top:calc(var(--u)*98);padding-left:calc(100vw - var(--s) * 775 - var(--u) * 565)}
+   --s — масштаб героя: на экранах шире макета герой крупнее и заполняет ширину до текста, но не больше чем в 1,25 раза
+   (иначе картинка теряет чёткость); если экран ещё шире — остаток делится поровну между левым полем и промежутком */
+#s-intro{--s:min(calc(var(--u) * 1.25), calc((100vw - var(--u) * 665) / 775));display:flex;flex-direction:column;overflow:hidden;padding-top:calc(var(--u)*98);padding-left:calc(var(--u) * 100 + (100vw - var(--s) * 775 - var(--u) * 665) / 2)}
 .intro-copy{position:relative;z-index:1;display:flex;flex-direction:column;flex:1}
 .h1{position:relative;display:inline-block;align-self:flex-start;margin:0;font-family:var(--display);font-weight:700;font-size:calc(var(--u)*106);line-height:1;letter-spacing:-.005em;text-transform:lowercase}
 .pill{position:absolute;left:7.15em;top:3.92em;font-family:var(--hand);font-weight:700;font-size:.44em;letter-spacing:0;line-height:1;text-transform:none;white-space:nowrap;color:var(--ink);background:var(--lav);padding:.17em .42em .27em;border-radius:999px;transform:rotate(-2.5deg)}
@@ -79,6 +79,9 @@ button:disabled{opacity:.6;cursor:progress}
 .hero{position:absolute;right:0;bottom:0;height:89.32%;width:auto}
 #s-intro.anim .hero-vid{opacity:1}
 #s-intro.anim .hero{opacity:0}
+/* после заставки видео сменяется чёткой картинкой героя (последний кадр с ней совпадает) */
+#s-intro.anim.done .hero-vid{opacity:0;transition:opacity .5s}
+#s-intro.anim.done .hero{opacity:1;transition:opacity .5s}
 #s-intro.anim .rv{opacity:0;transform:translateY(18px);pointer-events:none}
 #s-intro.anim .pill{opacity:0;transform:rotate(-2.5deg) scale(.55)}
 #s-intro.anim.copy-in .rv{opacity:1;transform:none;pointer-events:auto;transition:opacity .6s ease var(--rd,0s), transform .75s cubic-bezier(.2,.7,.2,1) var(--rd,0s)}
@@ -357,6 +360,6 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js?v=20261201b"></script>
+<script src="app.js?v=20261201c"></script>
 </body>
 </html>

@@ -541,7 +541,7 @@ function playIntro() {
   };
   zoomIn();
   heroVid.addEventListener('playing', () => { ok = true; requestAnimationFrame(tick); }, { once: true });
-  heroVid.addEventListener('ended', () => { zoomOut(false); reveal(); }, { once: true });
+  heroVid.addEventListener('ended', () => { zoomOut(false); reveal(); box.classList.add('done'); }, { once: true });
   heroVid.addEventListener('error', fallback, { once: true });
   // если видео не стартовало (экономия заряда на iPhone, медленная сеть) — сразу обычный экран
   setTimeout(() => { if (!ok) fallback(); }, 2600);
@@ -552,6 +552,7 @@ function playIntro() {
     if (shown) return;
     zoomOut(true);
     reveal();
+    box.classList.add('done');
     try { if (heroVid.duration) heroVid.currentTime = heroVid.duration - 0.05; } catch (e) {}
   };
   box.addEventListener('pointerdown', skip, { once: true });
