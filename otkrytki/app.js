@@ -652,7 +652,8 @@ function playIntro() {
       r: 1.1 + z * z * 4.2,                        // радиус
       vy: 14 + z * 46,                             // скорость падения, px/с
       sway: 6 + z * 18, ph: Math.random() * 6.3, f: 0.25 + Math.random() * 0.6,
-      a: 0.28 + z * 0.55
+      a: 0.28 + z * 0.55,
+      tw: 1.2 + Math.random() * 2.6, tp: Math.random() * 6.3   // мерцание: своя частота и фаза
     };
   };
   function resize() {
@@ -660,7 +661,7 @@ function playIntro() {
     Wd = innerWidth; Hd = innerHeight;
     cv.width = Math.round(Wd * dpr); cv.height = Math.round(Hd * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(170, Math.max(45, Wd * Hd / 9000)));
+    const n = Math.round(Math.min(110, Math.max(30, Wd * Hd / 14000)));   // снега поменьше
     while (flakes.length < n) flakes.push(make(true));
     flakes.length = n;
     if (reduce) draw(0);
@@ -669,7 +670,9 @@ function playIntro() {
     ctx.clearRect(0, 0, Wd, Hd);
     for (const fl of flakes) {
       const x = fl.x + Math.sin(fl.ph + t * fl.f) * fl.sway;
-      ctx.globalAlpha = fl.a;
+      // лёгкое мерцание: снежинка то чуть гаснет, то вспыхивает
+      const s = Math.sin(fl.tp + t * fl.tw);
+      ctx.globalAlpha = Math.min(1, fl.a * (0.62 + 0.38 * s + (s > 0.93 ? (s - 0.93) * 6 : 0)));
       ctx.drawImage(sp, x - fl.r * 2, fl.y - fl.r * 2, fl.r * 4, fl.r * 4);
     }
     ctx.globalAlpha = 1;
@@ -732,6 +735,51 @@ function renderQ() {
     qOpts.appendChild(b);
   });
   qTitle.focus({ preventScroll: true });
+  updateArt();
+}
+
+/* ----- справа «колдуется» открытка ----- */
+const qArt = $('.q-art'), qArtImgs = $$('.q-art-card img');
+const ART_BLUR = [26, 21, 17, 14, 11];   // размытие на каждом вопросе (в точках при ширине картинки 470)
+let artCur = 0, artLayer = 0, artTimer = 0;
+// кто лидирует по уже данным ответам (так же, как выбирается итоговая открытка); 0 — ответов ещё нет
+function leadCard(m, a) {
+  const chosen = a.map((k, i) => k == null ? null : optsFor(Q[i], m)[k]).filter(Boolean);
+  if (!chosen.length) return 0;
+  const score = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  chosen.forEach(o => { for (const k in (o.c || {})) score[k] += o.c[k]; });
+  const best = Math.max(...Object.values(score));
+  const tied = Object.keys(score).filter(k => score[k] === best).map(Number);
+  for (const o of chosen) {
+    const keys = Object.keys(o.c || {}).map(Number).sort((x, y) => o.c[y] - o.c[x]);
+    for (const k of keys) if (tied.includes(k)) return k;
+  }
+  return tied[0];
+}
+function artShow(n) {
+  if (n === artCur) return;
+  artCur = n;
+  const next = qArtImgs[artLayer ^ 1], prev = qArtImgs[artLayer];
+  let done = false;
+  const go = () => { if (done || artCur !== n) return; done = true; next.classList.add('on'); prev.classList.remove('on'); artLayer ^= 1; };
+  next.onload = go;
+  next.src = 'img/card' + n + '.webp';
+  if (next.complete && next.naturalWidth) go();
+}
+function updateArt() {
+  if (!qArt) return;
+  qArt.style.setProperty('--blur', ART_BLUR[Math.min(S.step, ART_BLUR.length - 1)]);
+  clearInterval(artTimer);
+  const lead = leadCard(S.m, S.a.slice(0, S.step));
+  if (lead) { artShow(lead); return; }
+  // ответов ещё нет — открытка «перебирает» варианты
+  let k = artCur || 1 + Math.floor(Math.random() * 6);
+  artShow(k);
+  if (reduce) return;
+  artTimer = setInterval(() => {
+    if (scr.quiz.hidden || S.step > 0) { clearInterval(artTimer); return; }
+    k = k % 6 + 1; artShow(k);
+  }, 2300);
 }
 function choose(k, btn) {
   if (locked) return;
@@ -739,6 +787,7 @@ function choose(k, btn) {
   S.a[S.step] = k;
   $$('.sel', qOpts).forEach(e => e.classList.remove('sel'));
   btn.classList.add('sel');
+  if (qArt && !reduce) { qArt.classList.remove('pulse'); void qArt.offsetWidth; qArt.classList.add('pulse'); }
   setTimeout(() => {
     locked = false;
     if (S.step < Q.length - 1) { S.step++; renderQ(); window.scrollTo(0, 0); }
