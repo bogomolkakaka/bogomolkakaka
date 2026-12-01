@@ -54,6 +54,7 @@ function cleanup(): void {
             @unlink($f);
             @unlink(card_dir() . "/$id.jpg");
             @unlink(card_dir() . "/$id-og.jpg");
+            @unlink(card_dir() . "/$id-p.jpg");
         }
     }
     foreach (glob(data_dir() . '/rate/*') ?: [] as $f) {

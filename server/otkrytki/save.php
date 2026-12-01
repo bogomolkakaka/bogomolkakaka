@@ -71,6 +71,11 @@ $id = new_id();
 take_jpeg('og', 900 * 1024, fn($w, $h) => $w === 1200 && $h === 630, card_dir() . "/$id-og.jpg");
 take_jpeg('full', 3 * 1024 * 1024, fn($w, $h) => $w >= 400 && $w <= 1800 && $h >= 400 && $h <= 3200, card_dir() . "/$id.jpg");
 
+// фото с открытки отдельно (квадрат): получатель рисует открытку сам и кладёт фото на скрепку
+if (!empty($_FILES['photo']) && ($_FILES['photo']['error'] ?? 4) !== UPLOAD_ERR_NO_FILE) {
+    take_jpeg('photo', 2 * 1024 * 1024, fn($w, $h) => $w === $h && $w >= 200 && $w <= 1600, card_dir() . "/$id-p.jpg");
+}
+
 $rec = ['id' => $id, 'title' => $title, 'desc' => $desc, 'hash' => $hash, 'card' => $card, 'created' => time()];
 if (file_put_contents(data_dir() . "/$id.json", json_encode($rec, JSON_UNESCAPED_UNICODE), LOCK_EX) === false) fail(500, 'write');
 file_put_contents($rateFile, (string)($count + 1), LOCK_EX);

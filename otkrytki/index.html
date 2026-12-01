@@ -137,7 +137,6 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 .card-wrap.has-img{box-shadow:none}
 .r-actions{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*24);margin-top:calc(var(--u)*34);margin-left:auto;width:var(--cw,100%);max-width:100%}
 .r-actions.mob{display:none}
-.r-actions .btn-setka{grid-column:1/-1}
 .r-actions .btn{min-height:max(52px, calc(var(--u)*82));padding:0 .5em;font-size:max(15px, calc(var(--u)*24));white-space:nowrap}
 .r-note{grid-column:1/-1;margin:0;font-size:max(13px, calc(var(--u)*20));line-height:1.35;color:rgba(255,255,255,.6)}
 
@@ -157,13 +156,23 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 .ph.drag .ph-rot{opacity:.5}
 
 /* ---------- получатель ---------- */
-#s-view{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*600);column-gap:calc(var(--u)*58);align-items:start}
-#s-view .r-card{grid-area:auto}
-.v-copy{padding-top:calc(var(--u)*16)}
-.v-copy .h1{font-size:calc(var(--u)*96)}
-.v-copy .pill{position:relative;left:auto;top:auto;display:inline-block;margin:calc(var(--u)*22) 0 0 .2em;font-size:calc(var(--u)*42)}
-.v-copy .lead{margin-top:calc(var(--u)*56);max-width:calc(var(--u)*560)}
-.v-btns{display:flex;gap:calc(var(--u)*24);flex-wrap:wrap;margin-top:calc(var(--u)*56)}
+
+/* ---------- открыли по ссылке: всплывающее окно ---------- */
+#s-view{position:fixed;inset:0;z-index:40;min-height:0;display:flex;align-items:center;justify-content:center;padding:max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));background:rgba(20,12,40,.72);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);overflow-y:auto}
+#s-view.enter{animation:fade .35s ease both}
+#s-view.enter .vm-box{animation:popin .5s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes popin{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+.vm-box{position:relative;display:flex;flex-direction:column;align-items:center;width:min(560px, 100%);margin:auto;padding-top:54px}
+#s-view .r-card{width:100%;order:0;max-width:none;margin:0}
+#s-view .card-wrap{margin:0 auto;box-shadow:0 24px 60px rgba(8,4,20,.55)}
+.vm-close{position:absolute;top:0;right:0;z-index:3;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;transition:background .15s}
+.vm-close svg{width:20px;height:20px}
+@media (hover:hover){.vm-close:hover{background:rgba(255,255,255,.26)}}
+.vm-own{margin-top:22px;width:var(--cw,100%);max-width:100%;min-height:58px;font-size:18px}
+.vm-save{margin-top:10px;padding:8px 12px;border:0;background:none;color:rgba(255,255,255,.75);font-size:15px;text-decoration:underline;text-underline-offset:.2em}
+@media (hover:hover){.vm-save:hover{color:#fff}}
+body.modal-open{overflow:hidden}
 
 /* ---------- камера ---------- */
 .cam{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:rgba(24,15,44,.94)}
@@ -180,7 +189,7 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 
 /* ---------- планшет ---------- */
 @media (max-width:1100px) and (min-width:761px){
-  #s-result,#s-view{grid-template-columns:minmax(0,1fr) minmax(0,46%)}
+  #s-result{grid-template-columns:minmax(0,1fr) minmax(0,46%)}
 }
 /* ---------- телефон ---------- */
 @media (max-width:760px){
@@ -221,18 +230,7 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
   .ph-hint{font-size:14px;margin-top:10px}
   .r-actions{max-width:480px;width:100%;margin-left:auto;margin-right:auto}
   .r-note{font-size:13px}
-  #s-view{display:flex;flex-direction:column}
-  .v-copy{padding-top:0}
-  .v-copy .h1{font-size:clamp(32px, 10vw, 52px)}
-  .v-copy .pill{font-size:clamp(17px, 5vw, 24px);margin-top:12px}
-  .v-copy .lead{margin-top:20px;font-size:16px}
-  .v-copy .v-btns{display:none}
-  .v-copy .lead{max-width:none}
-  #s-view .v-btns.mob{order:3}
-  #s-view .r-card{margin-top:24px}
-  .v-btns.mob{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;max-width:480px;width:100%;align-self:center}
 }
-@media (min-width:761px){.v-btns.mob{display:none}}
 /* ---------- планшет вертикально: текст сверху, герой в правом нижнем углу ---------- */
 @media (min-width:761px) and (max-aspect-ratio:1/1){
   #s-intro{padding:clamp(48px, 7vw, 96px) 6.5vw 0}
@@ -312,38 +310,31 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
       <div class="r-actions desk">
         <button class="btn btn-lav" type="button" data-act="share">поделиться ссылкой</button>
         <button class="btn btn-pink" type="button" data-act="save">сохранить</button>
-        <button class="btn btn-line btn-setka" type="button" data-act="setka">отправить в Сетку</button>
         <p class="r-note" hidden>По ссылке открытка откроется вместе с фото, а в соцсетях у неё будет превью с этой открыткой.</p>
       </div>
     </div>
     <div class="r-actions mob">
       <button class="btn btn-lav" type="button" data-act="share">поделиться ссылкой</button>
       <button class="btn btn-pink" type="button" data-act="save">сохранить</button>
-      <button class="btn btn-line btn-setka" type="button" data-act="setka">отправить в Сетку</button>
       <p class="r-note" hidden>По ссылке открытка откроется вместе с фото, а в соцсетях у неё будет превью с этой открыткой.</p>
     </div>
   </section>
 
   <!-- открыли по ссылке -->
-  <section class="scr" id="s-view" hidden>
-    <div class="v-copy">
-      <h1 class="h1" id="v-title">тебе открытка</h1><br>
-      <span class="pill" id="v-pill">от своих</span>
-      <p class="lead" id="v-sub"></p>
-      <div class="v-btns">
-        <button class="btn btn-pink" type="button" data-act="save">сохранить</button>
-        <button class="btn btn-lav" type="button" data-act="own">сделать свою</button>
+  <!-- открыли по ссылке: всплывающее окно с открыткой поверх стартового экрана -->
+  <section class="scr" id="s-view" hidden role="dialog" aria-modal="true" aria-label="Тебе открытка">
+    <div class="vm-box">
+      <button class="vm-close" type="button" data-act="own" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="r-card">
+        <div class="card-wrap">
+          <canvas role="img" aria-label="Открытка"></canvas>
+          <div class="ph" hidden><canvas class="ph-cv"></canvas><div class="ph-hit"></div></div>
+        </div>
       </div>
-    </div>
-    <div class="r-card">
-      <div class="card-wrap">
-        <canvas role="img" aria-label="Открытка"></canvas>
-        <div class="ph" hidden><canvas class="ph-cv"></canvas><div class="ph-hit"></div></div>
-      </div>
-    </div>
-    <div class="v-btns mob">
-      <button class="btn btn-pink" type="button" data-act="save">сохранить</button>
-      <button class="btn btn-lav" type="button" data-act="own">сделать свою</button>
+      <button class="btn btn-lav vm-own" type="button" data-act="own">тоже хочу подарить открытку</button>
+      <button class="vm-save" type="button" data-act="save">сохранить открытку</button>
     </div>
   </section>
 </main>
@@ -360,6 +351,6 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js?v=20261201c"></script>
+<script src="app.js?v=20261201e"></script>
 </body>
 </html>
