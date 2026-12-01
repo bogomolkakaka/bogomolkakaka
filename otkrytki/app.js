@@ -469,7 +469,75 @@ const fontsReady = () => Promise.all([
 ]).catch(() => {});
 
 // экспорт для генерации превью (не мешает странице)
-window.OTK = { Q, CARDS, composeCard, layoutCard, paintCard, paintPhoto, cardImg, imgReady, fontsReady, encodeState, W };
+/* ---------- превью ссылки 1200×630 ----------
+   Как стартовый экран: слева крупно «новогодняя открытка» шрифтом заголовка и лавандовая плашка
+   «для тебя» / «для меня» с подписью, справа сама открытка. card — открытка на полях цвета фона (pad по краям). */
+function drawOgScene(x, card, pad, opts) {
+  x.fillStyle = '#2A1C4A'; x.fillRect(0, 0, 1200, 630);
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 150; i++) {
+    const z = rnd(), px = rnd() * 1200, py = rnd() * 630, r = 1.2 + z * z * 4.2;
+    const g = x.createRadialGradient(px, py, 0, px, py, r * 2);
+    g.addColorStop(0, `rgba(255,255,255,${0.35 + z * 0.55})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(px, py, r * 2, 0, 7); x.fill();
+  }
+  // открытка справа, чуть наклонена
+  const ch = 566, k = ch / (card.height - 2 * pad), cw = (card.width - 2 * pad) * k;
+  const cx = 1200 - 64 - cw / 2, cy = 315;
+  x.save();
+  x.translate(cx, cy); x.rotate(2.5 * Math.PI / 180);
+  // тень повторяет скруглённую открытку, а не прямоугольник с полями
+  x.save();
+  x.shadowColor = 'rgba(10,5,25,.5)'; x.shadowBlur = 36; x.shadowOffsetY = 14;
+  x.fillStyle = '#2A1C4A';
+  x.beginPath();
+  if (x.roundRect) x.roundRect(-cw / 2, -ch / 2, cw, ch, 61 * cw / W); else x.rect(-cw / 2, -ch / 2, cw, ch);
+  x.fill();
+  x.restore();
+  x.drawImage(card, -card.width * k / 2, -card.height * k / 2, card.width * k, card.height * k);
+  x.restore();
+  // слева заголовок, как на стартовом экране
+  const left = 70, maxW = 1200 - 64 - cw - 70 - 60;
+  let fs = 92;
+  x.font = `700 ${fs}px "Unbounded OTK", "Arial Black", sans-serif`;
+  while (fs > 40 && Math.max(x.measureText('новогодняя').width, x.measureText('открытка').width) > maxW) {
+    fs -= 2; x.font = `700 ${fs}px "Unbounded OTK", "Arial Black", sans-serif`;
+  }
+  x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  // блок текста (две строки, плашка, подпись) по центру высоты
+  const blockH = fs * (0.74 + 1.02 + (opts.sig ? 0.95 : 0.55));
+  const y1 = Math.round(315 - blockH / 2 + fs * 0.74), y2 = y1 + fs * 1.02;
+  x.fillText('новогодняя', left, y1);
+  x.fillText('открытка', left, y2);
+  // плашка
+  const pill = opts.mode === 's' ? 'для меня' : 'для тебя';
+  const pf = Math.round(fs * 0.5);
+  x.font = `700 ${pf}px "Shantell OTK", "Comic Sans MS", cursive`;
+  const pw = x.measureText(pill).width + pf * 0.9, ph = pf * 1.45;
+  const px0 = left + Math.min(maxW - pw, fs * 3.2);
+  x.save();
+  x.translate(px0 + pw / 2, y2 + fs * 0.32);
+  x.rotate(-3 * Math.PI / 180);
+  x.fillStyle = '#C77BFF';
+  x.beginPath();
+  if (x.roundRect) x.roundRect(-pw / 2, -ph / 2, pw, ph, ph / 2); else x.rect(-pw / 2, -ph / 2, pw, ph);
+  x.fill();
+  x.fillStyle = '#2A1C4A'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(pill, 0, -pf * 0.04);
+  x.restore();
+  // подпись
+  if (opts.sig) {
+    const sig = /^от\s/i.test(opts.sig) ? opts.sig : '— ' + opts.sig;
+    x.font = `400 ${Math.round(fs * 0.4)}px "Onest OTK", "Helvetica Neue", Arial, sans-serif`;
+    x.fillStyle = 'rgba(255,255,255,.88)'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    let t = sig;
+    while (x.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2) + '…';
+    x.fillText(t, left, y2 + fs * 1.25);
+  }
+}
+
+window.OTK = { Q, CARDS, composeCard, layoutCard, paintCard, paintPhoto, cardImg, imgReady, fontsReady, encodeState, drawOgScene, W };
 
 /* ================= интерфейс ================= */
 const app = document.getElementById('app');
@@ -723,7 +791,7 @@ function fitWidth(h, L) {
   }
   const col = h.wrap.parentElement.clientWidth;
   const u = Math.min(innerWidth / 1440, innerHeight / 930);
-  const extra = host.id === 's-result' ? u * (72 + 90 + 82 + 34 + 106) : u * 190;
+  const extra = host.id === 's-result' ? u * (72 + 90 + 82 + 34) : u * 190;
   const maxH = innerHeight - extra;
   const w = Math.round(Math.min(col, Math.max(col * 0.82, maxH * W / L.H)));
   host.style.setProperty('--cw', w + 'px');
@@ -990,7 +1058,6 @@ let pngCache = { key: '', blob: null }, pngT = 0;
 const stateKey = () => JSON.stringify([S.m, S.a, S.t, S.s, S.w, S.view, S.photo && [S.photo.seed, S.photo.side, Math.round(S.photo.y), Math.round(S.photo.rot)]]);
 function schedulePng() {
   if (upCache.key !== stateKey()) setShareLabel('поделиться ссылкой');
-  if (setkaKey && setkaKey !== stateKey()) { setkaKey = ''; setSetka('отправить в Сетку', false); }
   clearTimeout(pngT);
   pngT = setTimeout(async () => {
     const key = stateKey();
@@ -1052,67 +1119,6 @@ async function shareLink(e) {
     if (await copyText(url)) toast('Ссылка скопирована — вставь её в сообщение');
   }
 }
-/* ----- «отправить в Сетку» -----
-   У Сетки нет ссылки «поделиться» для сайтов, а превью ссылок там — маленький квадрат. Поэтому на телефоне
-   отдаём Сетке саму картинку открытки (в посте она будет большой) и заранее копируем короткую ссылку,
-   чтобы её осталось вставить в текст поста. На компьютере Сетка постит только из приложения: сохраняем
-   картинку и копируем ссылку. */
-let setkaKey = '';
-const setkaText = url => (S.m === 'f' ? 'Держи новогоднюю открытку: ' : 'Моя новогодняя открытка: ') + url;
-function setSetka(label, busy) {
-  $$('[data-act=setka]').forEach(b => { b.textContent = label; b.disabled = !!busy; });
-}
-async function prepareSetka() {
-  const [url] = await Promise.all([shortUrl(), getPng()]);
-  upCache.ready = true;
-  setkaKey = stateKey();
-  return url;
-}
-$$('[data-act=setka]').forEach(b => b.addEventListener('click', shareSetka));
-async function shareSetka() {
-  const key = stateKey();
-  const ready = setkaKey === key && upCache.key === key && upCache.ready && pngCache.key === key && pngCache.blob;
-  const phone = coarse && navigator.share && navigator.canShare;
-  if (!ready) {
-    setSetka('готовлю открытку…', true);
-    let url = null;
-    try { url = await prepareSetka(); } catch (er) {}
-    if (!url) { setSetka('отправить в Сетку', false); toast('Не получилось подготовить открытку, попробуй ещё раз'); return; }
-    if (phone) {
-      // телефон «забывает» нажатие, пока открытка готовится, поэтому нужно нажать ещё раз
-      setSetka('открыть Сетку →', false);
-      toast('Готово — нажми «открыть Сетку»');
-      return;
-    }
-  }
-  const url = await upCache.p;
-  if (phone) {
-    const copied = await copyText(setkaText(url));
-    const file = pngFile(pngCache.blob);
-    if (navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file] });
-        toast(copied ? 'В посте вставь ссылку — она уже скопирована' : 'Открытка в посте. Ссылку можно взять кнопкой «поделиться ссылкой»');
-        setSetka('отправить в Сетку', false);
-        return;
-      } catch (er) {
-        if (er && er.name === 'AbortError') return;
-        if (er && er.name === 'NotAllowedError') { setSetka('открыть Сетку →', false); toast('Нажми «открыть Сетку» ещё раз'); return; }
-      }
-    }
-  }
-  // компьютер (или телефон, где нельзя отдать картинку): сохраняем картинку и копируем ссылку
-  const copied = await copyText(setkaText(url));
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(pngCache.blob);
-  a.download = 'otkrytka.png';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  setSetka('отправить в Сетку', false);
-  toast(copied
-    ? 'Картинка сохранена, ссылка скопирована. В Сетке создай пост, прикрепи картинку и вставь ссылку'
-    : 'Картинка сохранена. В Сетке создай пост и прикрепи её');
-}
 function btnBusy(on) {
   $$('[data-act=share]').forEach(b => {
     b.disabled = on;
@@ -1162,24 +1168,12 @@ async function renderPng() {
   const { cv } = await renderCard();
   return new Promise(res => cv.toBlob(res, 'image/png'));
 }
-// картинка для превью ссылки 1200×630: открытка по центру на тёмном фоне со снегом
+// картинка для превью ссылки 1200×630: слева заголовок, справа открытка с фото
 async function renderOg() {
-  const { cv: card } = await renderCard(2, 46, '#2A1C4A');
+  const { cv: card } = await renderCard(1.4, 46, '#2A1C4A');
   const og = document.createElement('canvas');
   og.width = 1200; og.height = 630;
-  const x = og.getContext('2d');
-  x.fillStyle = '#2A1C4A'; x.fillRect(0, 0, 1200, 630);
-  let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 150; i++) {
-    const z = rnd(), px = rnd() * 1200, py = rnd() * 630, r = 1.2 + z * z * 4.2;
-    const g = x.createRadialGradient(px, py, 0, px, py, r * 2);
-    g.addColorStop(0, `rgba(255,255,255,${0.35 + z * 0.55})`); g.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = g; x.beginPath(); x.arc(px, py, r * 2, 0, 7); x.fill();
-  }
-  // карточка с полями такого же цвета, как фон, поэтому поля не видны
-  const h = 630 * card.height / (card.height - 2 * 46 * 2) * 0.94, w = h * card.width / card.height;
-  x.drawImage(card, (1200 - w) / 2, (630 - h) / 2, w, h);
+  drawOgScene(og.getContext('2d'), card, 46 * 1.4, { mode: S.m, sig: S.m === 'f' ? clean(S.s, 48) : '' });
   return og;
 }
 const toJpeg = (cv, q) => new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('jpeg')), 'image/jpeg', q));
