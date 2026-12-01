@@ -722,7 +722,7 @@ function fitWidth(h, L) {
   }
   const col = h.wrap.parentElement.clientWidth;
   const u = Math.min(innerWidth / 1440, innerHeight / 930);
-  const extra = host.id === 's-result' ? u * (72 + 90 + 82 + 34) : u * 190;
+  const extra = host.id === 's-result' ? u * (72 + 90 + 82 + 34 + 106) : u * 190;
   const maxH = innerHeight - extra;
   const w = Math.round(Math.min(col, Math.max(col * 0.82, maxH * W / L.H)));
   host.style.setProperty('--cw', w + 'px');
@@ -989,6 +989,7 @@ let pngCache = { key: '', blob: null }, pngT = 0;
 const stateKey = () => JSON.stringify([S.m, S.a, S.t, S.s, S.w, S.view, S.photo && [S.photo.seed, S.photo.side, Math.round(S.photo.y), Math.round(S.photo.rot)]]);
 function schedulePng() {
   if (upCache.key !== stateKey()) setShareLabel('поделиться ссылкой');
+  if (setkaKey && setkaKey !== stateKey()) { setkaKey = ''; setSetka('отправить в Сетку', false); }
   clearTimeout(pngT);
   pngT = setTimeout(async () => {
     const key = stateKey();
@@ -1049,6 +1050,67 @@ async function shareLink(e) {
     }
     if (await copyText(url)) toast('Ссылка скопирована — вставь её в сообщение');
   }
+}
+/* ----- «отправить в Сетку» -----
+   У Сетки нет ссылки «поделиться» для сайтов, а превью ссылок там — маленький квадрат. Поэтому на телефоне
+   отдаём Сетке саму картинку открытки (в посте она будет большой) и заранее копируем короткую ссылку,
+   чтобы её осталось вставить в текст поста. На компьютере Сетка постит только из приложения: сохраняем
+   картинку и копируем ссылку. */
+let setkaKey = '';
+const setkaText = url => (S.m === 'f' ? 'Держи новогоднюю открытку: ' : 'Моя новогодняя открытка: ') + url;
+function setSetka(label, busy) {
+  $$('[data-act=setka]').forEach(b => { b.textContent = label; b.disabled = !!busy; });
+}
+async function prepareSetka() {
+  const [url] = await Promise.all([shortUrl(), getPng()]);
+  upCache.ready = true;
+  setkaKey = stateKey();
+  return url;
+}
+$$('[data-act=setka]').forEach(b => b.addEventListener('click', shareSetka));
+async function shareSetka() {
+  const key = stateKey();
+  const ready = setkaKey === key && upCache.key === key && upCache.ready && pngCache.key === key && pngCache.blob;
+  const phone = coarse && navigator.share && navigator.canShare;
+  if (!ready) {
+    setSetka('готовлю открытку…', true);
+    let url = null;
+    try { url = await prepareSetka(); } catch (er) {}
+    if (!url) { setSetka('отправить в Сетку', false); toast('Не получилось подготовить открытку, попробуй ещё раз'); return; }
+    if (phone) {
+      // телефон «забывает» нажатие, пока открытка готовится, поэтому нужно нажать ещё раз
+      setSetka('открыть Сетку →', false);
+      toast('Готово — нажми «открыть Сетку»');
+      return;
+    }
+  }
+  const url = await upCache.p;
+  if (phone) {
+    const copied = await copyText(setkaText(url));
+    const file = pngFile(pngCache.blob);
+    if (navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        toast(copied ? 'В посте вставь ссылку — она уже скопирована' : 'Открытка в посте. Ссылку можно взять кнопкой «поделиться ссылкой»');
+        setSetka('отправить в Сетку', false);
+        return;
+      } catch (er) {
+        if (er && er.name === 'AbortError') return;
+        if (er && er.name === 'NotAllowedError') { setSetka('открыть Сетку →', false); toast('Нажми «открыть Сетку» ещё раз'); return; }
+      }
+    }
+  }
+  // компьютер (или телефон, где нельзя отдать картинку): сохраняем картинку и копируем ссылку
+  const copied = await copyText(setkaText(url));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(pngCache.blob);
+  a.download = 'otkrytka.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  setSetka('отправить в Сетку', false);
+  toast(copied
+    ? 'Картинка сохранена, ссылка скопирована. В Сетке создай пост, прикрепи картинку и вставь ссылку'
+    : 'Картинка сохранена. В Сетке создай пост и прикрепи её');
 }
 function btnBusy(on) {
   $$('[data-act=share]').forEach(b => {
