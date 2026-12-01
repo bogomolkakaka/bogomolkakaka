@@ -1,0 +1,22 @@
+Options -Indexes
+AddDefaultCharset utf-8
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^k/([A-Za-z0-9]{8})/?$ card.php?id=$1 [L,QSA]
+RewriteRule ^api/save/?$ save.php [L]
+</IfModule>
+
+# служебные файлы наружу не отдаём
+<FilesMatch "^(config|lib)\.php$">
+  Require all denied
+</FilesMatch>
+
+# картинки открыток можно скачивать со страницы сайта
+<IfModule mod_headers.c>
+  <FilesMatch "\.jpg$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Cache-Control "public, max-age=2592000, immutable"
+  </FilesMatch>
+</IfModule>

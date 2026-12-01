@@ -124,6 +124,10 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 .r-card{grid-area:card;width:100%}
 .card-wrap{position:relative;width:var(--cw,100%);max-width:100%;margin-left:auto;touch-action:pan-y;border-radius:calc(var(--cw-r,36px));box-shadow:0 0 0 1.5px rgba(199,123,255,.28)}
 .card-wrap canvas{display:block;width:100%;height:auto}
+/* открытка по короткой ссылке: готовая картинка с сервера, с полями 46 из 852 по краям */
+.card-img{display:block;width:110.798%;height:auto;margin:-5.399%}
+.card-wrap.has-img canvas{display:none}
+.card-wrap.has-img{box-shadow:none}
 .r-actions{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*24);margin-top:calc(var(--u)*34);margin-left:auto;width:var(--cw,100%);max-width:100%}
 .r-actions.mob{display:none}
 .r-actions .btn{min-height:max(52px, calc(var(--u)*82));padding:0 .5em;font-size:max(15px, calc(var(--u)*24));white-space:nowrap}
