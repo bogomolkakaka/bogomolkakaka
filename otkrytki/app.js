@@ -428,6 +428,8 @@ function validAnswers(m, a) {
 }
 function encodeState(st) {
   const o = { m: st.m, a: st.a.join('') };
+  // где висит фото (сторона, высота, наклон, рисунок рамки) — само фото лежит на сервере
+  if (st.photo) o.p = [st.photo.side, Math.round(st.photo.y), Math.round(st.photo.rot * 10) / 10, st.photo.seed];
   if (st.m === 'f') {
     if (clean(st.t, 40)) o.t = clean(st.t, 40);
     if (clean(st.s, 48)) o.s = clean(st.s, 48);
@@ -444,7 +446,9 @@ function decodeState(hash) {
     const a = String(o.a || '').split('').map(Number);
     if (a.length === 6) a.splice(2, 1); // ссылки первой версии, где был вопрос про настроение
     if (!m || !validAnswers(m, a)) return null;
-    return { m, a, t: o.t || '', s: o.s || '', w: o.w || '' };
+    const p = Array.isArray(o.p) && o.p.length === 4 && o.p.every(Number.isFinite) && Math.abs(o.p[0]) === 1
+      ? { side: o.p[0], y: o.p[1], rot: Math.max(-30, Math.min(30, o.p[2])), seed: o.p[3] | 0 } : null;
+    return { m, a, t: o.t || '', s: o.s || '', w: o.w || '', p };
   } catch (e) { return null; }
 }
 
@@ -470,26 +474,42 @@ const fontsReady = () => Promise.all([
 
 // экспорт для генерации превью (не мешает странице)
 /* ---------- превью ссылки 1200×630 ----------
-   Как стартовый экран: слева крупно «новогодняя открытка» шрифтом заголовка и лавандовая плашка
-   «для тебя» / «для меня» с подписью, справа сама открытка. card — открытка на полях цвета фона (pad по краям). */
+   Сетка показывает превью маленьким квадратом из середины картинки (x 285…915), поэтому всё важное —
+   в центральном квадрате: открытка по центру во всю высоту, плашка «для тебя» / «для меня» на её углу
+   и плашка с подписью снизу. По бокам только снег: в Телеграме и ВК превью широкое и выглядит так же.
+   card — открытка на полях цвета фона (pad по краям). */
+function ogPill(x, text, cx, cy, size, rot, bg, ink) {
+  x.save();
+  x.font = `700 ${size}px "Shantell OTK", "Comic Sans MS", cursive`;
+  const pw = x.measureText(text).width + size * 0.95, ph = size * 1.48;
+  x.translate(cx, cy); x.rotate(rot * Math.PI / 180);
+  x.shadowColor = 'rgba(10,5,25,.35)'; x.shadowBlur = 14; x.shadowOffsetY = 5;
+  x.fillStyle = bg;
+  x.beginPath();
+  if (x.roundRect) x.roundRect(-pw / 2, -ph / 2, pw, ph, ph / 2); else x.rect(-pw / 2, -ph / 2, pw, ph);
+  x.fill();
+  x.shadowColor = 'transparent';
+  x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(text, 0, -size * 0.04);
+  x.restore();
+  return pw;
+}
 function drawOgScene(x, card, pad, opts) {
   x.fillStyle = '#2A1C4A'; x.fillRect(0, 0, 1200, 630);
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 150; i++) {
-    const z = rnd(), px = rnd() * 1200, py = rnd() * 630, r = 1.2 + z * z * 4.2;
+  for (let i = 0; i < 170; i++) {
+    const z = rnd(), px = rnd() * 1200, py = rnd() * 630, r = 1.2 + z * z * 4.4;
     const g = x.createRadialGradient(px, py, 0, px, py, r * 2);
     g.addColorStop(0, `rgba(255,255,255,${0.35 + z * 0.55})`); g.addColorStop(1, 'rgba(255,255,255,0)');
     x.fillStyle = g; x.beginPath(); x.arc(px, py, r * 2, 0, 7); x.fill();
   }
-  // открытка справа, чуть наклонена
-  const ch = 566, k = ch / (card.height - 2 * pad), cw = (card.width - 2 * pad) * k;
-  const cx = 1200 - 64 - cw / 2, cy = 315;
+  // открытка по центру во всю высоту, чуть наклонена
+  const ch = 572, k = ch / (card.height - 2 * pad), cw = (card.width - 2 * pad) * k;
   x.save();
-  x.translate(cx, cy); x.rotate(2.5 * Math.PI / 180);
-  // тень повторяет скруглённую открытку, а не прямоугольник с полями
+  x.translate(600, 318); x.rotate(-2 * Math.PI / 180);
   x.save();
-  x.shadowColor = 'rgba(10,5,25,.5)'; x.shadowBlur = 36; x.shadowOffsetY = 14;
+  x.shadowColor = 'rgba(10,5,25,.55)'; x.shadowBlur = 40; x.shadowOffsetY = 16;
   x.fillStyle = '#2A1C4A';
   x.beginPath();
   if (x.roundRect) x.roundRect(-cw / 2, -ch / 2, cw, ch, 61 * cw / W); else x.rect(-cw / 2, -ch / 2, cw, ch);
@@ -497,43 +517,19 @@ function drawOgScene(x, card, pad, opts) {
   x.restore();
   x.drawImage(card, -card.width * k / 2, -card.height * k / 2, card.width * k, card.height * k);
   x.restore();
-  // слева заголовок, как на стартовом экране
-  const left = 70, maxW = 1200 - 64 - cw - 70 - 60;
-  let fs = 92;
-  x.font = `700 ${fs}px "Unbounded OTK", "Arial Black", sans-serif`;
-  while (fs > 40 && Math.max(x.measureText('новогодняя').width, x.measureText('открытка').width) > maxW) {
-    fs -= 2; x.font = `700 ${fs}px "Unbounded OTK", "Arial Black", sans-serif`;
-  }
-  x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
-  // блок текста (две строки, плашка, подпись) по центру высоты
-  const blockH = fs * (0.74 + 1.02 + (opts.sig ? 0.95 : 0.55));
-  const y1 = Math.round(315 - blockH / 2 + fs * 0.74), y2 = y1 + fs * 1.02;
-  x.fillText('новогодняя', left, y1);
-  x.fillText('открытка', left, y2);
-  // плашка
+  // плашки — внутри центрального квадрата
+  const left = 600 - cw / 2, right = 600 + cw / 2;
   const pill = opts.mode === 's' ? 'для меня' : 'для тебя';
-  const pf = Math.round(fs * 0.5);
-  x.font = `700 ${pf}px "Shantell OTK", "Comic Sans MS", cursive`;
-  const pw = x.measureText(pill).width + pf * 0.9, ph = pf * 1.45;
-  const px0 = left + Math.min(maxW - pw, fs * 3.2);
-  x.save();
-  x.translate(px0 + pw / 2, y2 + fs * 0.32);
-  x.rotate(-3 * Math.PI / 180);
-  x.fillStyle = '#C77BFF';
-  x.beginPath();
-  if (x.roundRect) x.roundRect(-pw / 2, -ph / 2, pw, ph, ph / 2); else x.rect(-pw / 2, -ph / 2, pw, ph);
-  x.fill();
-  x.fillStyle = '#2A1C4A'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillText(pill, 0, -pf * 0.04);
-  x.restore();
-  // подпись
+  x.font = '700 44px "Shantell OTK", "Comic Sans MS", cursive';
+  const pw = x.measureText(pill).width + 44 * 0.95;
+  // на левом краю открытки, ниже заголовка — не закрывает текст и целиком в центральном квадрате
+  ogPill(x, pill, Math.max(292 + pw / 2, left + 30), 300, 44, -7, '#C77BFF', '#2A1C4A');
   if (opts.sig) {
-    const sig = /^от\s/i.test(opts.sig) ? opts.sig : '— ' + opts.sig;
-    x.font = `400 ${Math.round(fs * 0.4)}px "Onest OTK", "Helvetica Neue", Arial, sans-serif`;
-    x.fillStyle = 'rgba(255,255,255,.88)'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-    let t = sig;
-    while (x.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2) + '…';
-    x.fillText(t, left, y2 + fs * 1.25);
+    let sig = opts.sig;
+    x.font = '700 34px "Shantell OTK", "Comic Sans MS", cursive';
+    while (x.measureText(sig).width > 380 && sig.length > 4) sig = sig.slice(0, -2) + '…';
+    const sw = x.measureText(sig).width + 34 * 0.95;
+    ogPill(x, sig, Math.min(900 - sw / 2, right - 10), 560, 34, 4, '#F7DEFB', '#2A1C4A');
   }
 }
 
@@ -554,8 +550,10 @@ const scr = {
   intro: $('#s-intro'), quiz: $('#s-quiz'), result: $('#s-result'), view: $('#s-view')
 };
 function show(name) {
+  // открытка по ссылке — всплывающее окно поверх стартового экрана
+  document.body.classList.toggle('modal-open', name === 'view');
   for (const k in scr) {
-    const on = k === name;
+    const on = k === name || (name === 'view' && k === 'intro');
     scr[k].hidden = !on;
     // у стартового экрана своя анимация (видео); общий «въезд» помешал бы смешиванию видео с фоном
     if (on && !reduce && k !== 'intro') { scr[k].classList.remove('enter'); void scr[k].offsetWidth; scr[k].classList.add('enter'); }
@@ -784,6 +782,14 @@ function drawInto(h, st) {
 // на компьютере открытка не выше экрана, чтобы кнопки были видны
 function fitWidth(h, L) {
   const host = h.wrap.closest('.scr');
+  if (host.id === 's-view') {   // во всплывающем окне открытка с кнопками помещается в экран
+    const col = h.wrap.parentElement.clientWidth || 360;
+    const maxH = innerHeight - (innerWidth <= 760 ? 190 : 210);
+    const w = Math.round(Math.min(col, Math.max(220, maxH * W / L.H)));
+    host.style.setProperty('--cw', w + 'px');
+    host.style.setProperty('--cw-r', (w * RADIUS / W) + 'px');
+    return;
+  }
   if (innerWidth <= 760) {
     host.style.removeProperty('--cw');
     host.style.setProperty('--cw-r', (h.wrap.clientWidth * RADIUS / W) + 'px');
@@ -1196,6 +1202,7 @@ function shortUrl() {
     fd.append('og', await toJpeg(og, 0.86), 'og.jpg');
     fd.append('full', await toJpeg(full, 0.88), 'card.jpg');
     fd.append('meta', JSON.stringify(cardMeta()));
+    if (S.photo) fd.append('photo', await toJpeg(S.photo.img, 0.88), 'photo.jpg');
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
     try {
       const r = await fetch(SHARE_API + 'api/save', { method: 'POST', body: fd, signal: ctl.signal });
@@ -1238,6 +1245,9 @@ async function savePng(btn) {
   } finally { btn.disabled = false; }
 }
 $$('[data-act=save]').forEach(b => b.addEventListener('click', e => savePng(e.currentTarget)));
+// окно с открыткой закрывается по клику мимо него и по Esc — дальше человек видит стартовый экран
+scr.view.addEventListener('click', e => { if (e.target === scr.view) $('#s-view .vm-own').click(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !scr.view.hidden && cam.hidden) $('#s-view .vm-own').click(); });
 $$('[data-act=own]').forEach(b => b.addEventListener('click', () => {
   history.replaceState(null, '', location.pathname);
   S.view = false; S.viewImg = ''; S.photo = null; S.t = S.s = S.w = '';
@@ -1269,16 +1279,24 @@ function showViewImg(on) {
 function boot() {
   const st = decodeState(location.hash);
   if (st) {
+    const place = st.p;
+    delete st.p;
     Object.assign(S, st, { view: true, photo: null });
     const k = new URLSearchParams(location.search).get('k');
-    S.viewImg = SHARE_API && k && /^[A-Za-z0-9]{8}$/.test(k) ? SHARE_API + 'c/' + k + '.jpg' : '';
-    showViewImg(!!S.viewImg);
-    const friend = st.m === 'f';
-    $('#v-title').textContent = friend ? 'тебе открытка' : 'новогодняя открытка';
-    $('#v-pill').textContent = friend ? 'от своих' : 'для себя и своих';
-    $('#v-sub').textContent = friend
-      ? 'Кто-то вспомнил о тебе и собрал её специально. Сохрани на память — или сделай свою в ответ.'
-      : 'Её собрали за пять быстрых вопросов. Сохрани — или сделай свою.';
+    const okK = SHARE_API && k && /^[A-Za-z0-9]{8}$/.test(k);
+    S.viewImg = '';
+    if (okK && place) {
+      // открытку рисуем сами, фото с сервера вешаем на скрепку там же, где оно было у отправителя
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => { if (S.view) { S.photo = Object.assign({ img: im }, place); redraw(); } };
+      im.src = SHARE_API + 'img.php?id=' + k + '&t=p';
+      showViewImg(false);
+    } else {
+      // старые короткие ссылки: показываем готовую картинку с сервера
+      S.viewImg = okK ? SHARE_API + 'c/' + k + '.jpg' : '';
+      showViewImg(!!S.viewImg);
+    }
     show('view');
     fontsReady().then(redraw);
     redraw();
