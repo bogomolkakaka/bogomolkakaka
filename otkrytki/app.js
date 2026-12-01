@@ -1018,7 +1018,7 @@ $$('.ph-rot').forEach(rh => {
 /* ----- камера: персонаж держит зеркало, в зеркале — видео ----- */
 const cam = $('#cam'), camVideo = $('#cam-video'), camArt = $('#cam-art'), camMsg = $('#cam-msg');
 const camPhone = matchMedia('(max-width: 760px) and (orientation: portrait)');
-let camStream = null, camFacing = 'user', camTimer = 0;
+let camStream = null, camFacing = 'user', camDevice = '', camMirror = true, camTimer = 0;
 // картинку с зеркалом подгружаем заранее, когда открылся экран с открыткой
 function camArtLoad() {
   const src = camPhone.matches ? 'img/mirror-m.webp' : 'img/mirror.webp';
@@ -1037,6 +1037,23 @@ function camState(st) { // wait — включаем, live — видео идё
   $('#cam-pick').className = 'btn ' + (coarse ? 'btn-line' : 'btn-pink main');
   if (st !== 'live') $('#cam-flip').hidden = true;
 }
+function camTrackSettings(stream) {
+  const t = stream && stream.getVideoTracks()[0];
+  return (t && t.getSettings && t.getSettings()) || {};
+}
+async function camGet() {
+  const md = navigator.mediaDevices, size = { width: { ideal: 1280 }, height: { ideal: 1280 } };
+  if (camDevice) {
+    try { return await md.getUserMedia({ video: Object.assign({ deviceId: { exact: camDevice } }, size), audio: false }); } catch (e) {}
+  }
+  try {
+    return await md.getUserMedia({ video: Object.assign({ facingMode: { exact: camFacing } }, size), audio: false });
+  } catch (e) {
+    // нет камеры с такой стороной (компьютер) — берём любую подходящую; запрет доступа пробрасываем дальше
+    if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) throw e;
+  }
+  return md.getUserMedia({ video: Object.assign({ facingMode: camFacing }, size), audio: false });
+}
 function camStop() {
   clearTimeout(camTimer);
   if (camStream) camStream.getTracks().forEach(t => t.stop());
@@ -1051,11 +1068,14 @@ async function openCamera() {
   // если разрешение или камера долго молчат — показываем запасные кнопки (видео включится, если всё-таки придёт)
   camTimer = setTimeout(() => { if (!cam.hidden && !cam.classList.contains('live')) camState('fail'); }, 10000);
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+    const stream = await camGet();
     if (cam.hidden) { stream.getTracks().forEach(t => t.stop()); return; } // окно закрыли, пока спрашивали разрешение
     camStream = stream;
     camVideo.srcObject = stream;
-    camVideo.classList.toggle('mirror', camFacing === 'user');
+    // зеркалим только фронтальную камеру — по той, что включилась на самом деле
+    const set = camTrackSettings(stream);
+    camMirror = set.facingMode ? set.facingMode === 'user' : camFacing === 'user';
+    camVideo.classList.toggle('mirror', camMirror);
     await camVideo.play().catch(() => {});
     const devs = await navigator.mediaDevices.enumerateDevices().catch(() => []);
     if (cam.classList.contains('live')) $('#cam-flip').hidden = devs.filter(d => d.kind === 'videoinput').length < 2;
@@ -1078,7 +1098,7 @@ function closeCamera() {
 }
 $('#cam-shoot').addEventListener('click', () => {
   if (!camVideo.videoWidth || cam.classList.contains('flash')) return;
-  const shot = squareFrom(camVideo, camVideo.videoWidth, camVideo.videoHeight, camFacing === 'user');
+  const shot = squareFrom(camVideo, camVideo.videoWidth, camVideo.videoHeight, camMirror);
   const done = () => { setPhoto(shot); closeCamera(); };
   if (reduce) { done(); return; }
   // вспышка в зеркале, кадр замирает — и фото уходит на открытку
@@ -1089,7 +1109,20 @@ $('#cam-shoot').addEventListener('click', () => {
 $('#cam-cancel').addEventListener('click', closeCamera);
 $('#cam-pick').addEventListener('click', () => { closeCamera(); fileGal.click(); });
 $('#cam-native').addEventListener('click', () => { closeCamera(); fileCam.click(); });
-$('#cam-flip').addEventListener('click', () => { camFacing = camFacing === 'user' ? 'environment' : 'user'; openCamera(); });
+// другая камера: на телефоне — строго задняя или передняя (иначе iPhone может оставить ту же),
+// на компьютере, где у камер нет стороны, — следующая камера по списку
+$('#cam-flip').addEventListener('click', async () => {
+  const set = camTrackSettings(camStream);
+  const devs = await navigator.mediaDevices.enumerateDevices().then(d => d.filter(x => x.kind === 'videoinput')).catch(() => []);
+  if (!set.facingMode && set.deviceId && devs.length > 1) {
+    const i = devs.findIndex(d => d.deviceId === set.deviceId);
+    camDevice = devs[(i + 1) % devs.length].deviceId;
+  } else {
+    camFacing = (set.facingMode || camFacing) === 'user' ? 'environment' : 'user';
+    camDevice = '';
+  }
+  openCamera();
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cam.hidden) closeCamera(); });
 
 /* ----- поделиться и сохранить ----- */
