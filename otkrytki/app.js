@@ -560,6 +560,7 @@ function show(name) {
   }
   window.scrollTo(0, 0);
   if (name === 'intro') playIntro();
+  if (name === 'result') camArtLoad();
 }
 
 /* ----- заставка: герой входит, потом появляется текст ----- */
@@ -889,9 +890,11 @@ $('#r-again').addEventListener('click', () => {
 /* ----- фото ----- */
 const fileGal = $('#file-gallery'), fileCam = $('#file-camera');
 $('#ph-add').addEventListener('click', () => fileGal.click());
+// камера открывается в зеркале у персонажа — и на компьютере, и на телефоне;
+// если браузер не умеет показывать камеру на странице, сразу открываем системную
 $('#ph-shot').addEventListener('click', () => {
-  if (coarse || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) fileCam.click();
-  else openCamera();
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) openCamera();
+  else fileCam.click();
 });
 $('#ph-del').addEventListener('click', () => { S.photo = null; updatePhotoUi(); redraw(); });
 [fileGal, fileCam].forEach(inp => inp.addEventListener('change', () => {
@@ -1012,36 +1015,81 @@ $$('.ph-rot').forEach(rh => {
   });
 });
 
-/* ----- камера на компьютере ----- */
-const cam = $('#cam'), camVideo = $('#cam-video');
-let camStream = null, camFacing = 'user';
+/* ----- камера: персонаж держит зеркало, в зеркале — видео ----- */
+const cam = $('#cam'), camVideo = $('#cam-video'), camArt = $('#cam-art'), camMsg = $('#cam-msg');
+const camPhone = matchMedia('(max-width: 760px) and (orientation: portrait)');
+let camStream = null, camFacing = 'user', camTimer = 0;
+// картинку с зеркалом подгружаем заранее, когда открылся экран с открыткой
+function camArtLoad() {
+  const src = camPhone.matches ? 'img/mirror-m.webp' : 'img/mirror.webp';
+  if (camArt.getAttribute('src') !== src) camArt.src = src;
+}
+if (camPhone.addEventListener) camPhone.addEventListener('change', () => { if (camArt.getAttribute('src')) camArtLoad(); });
+function camState(st) { // wait — включаем, live — видео идёт, fail — камера не включилась
+  cam.classList.toggle('live', st === 'live');
+  camMsg.textContent = st === 'fail'
+    ? (coarse ? 'камера здесь не включилась — сфоткай обычной камерой или выбери готовое фото' : 'камера не включилась — можно выбрать готовое фото')
+    : 'включаю камеру…';
+  $('#cam-shoot').hidden = st === 'fail';
+  $('#cam-pick').hidden = st !== 'fail';
+  $('#cam-native').hidden = !(st === 'fail' && coarse);
+  // на телефоне главная запасная кнопка — системная камера, на компьютере — выбрать файл
+  $('#cam-pick').className = 'btn ' + (coarse ? 'btn-line' : 'btn-pink main');
+  if (st !== 'live') $('#cam-flip').hidden = true;
+}
+function camStop() {
+  clearTimeout(camTimer);
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = null; camVideo.srcObject = null;
+}
 async function openCamera() {
+  camArtLoad();
+  camStop();
   cam.hidden = false;
+  document.body.classList.add('cam-open');
+  camState('wait');
+  // если разрешение или камера долго молчат — показываем запасные кнопки (видео включится, если всё-таки придёт)
+  camTimer = setTimeout(() => { if (!cam.hidden && !cam.classList.contains('live')) camState('fail'); }, 10000);
   try {
-    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
-    camVideo.srcObject = camStream;
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+    if (cam.hidden) { stream.getTracks().forEach(t => t.stop()); return; } // окно закрыли, пока спрашивали разрешение
+    camStream = stream;
+    camVideo.srcObject = stream;
     camVideo.classList.toggle('mirror', camFacing === 'user');
     await camVideo.play().catch(() => {});
     const devs = await navigator.mediaDevices.enumerateDevices().catch(() => []);
-    $('#cam-flip').hidden = devs.filter(d => d.kind === 'videoinput').length < 2;
+    if (cam.classList.contains('live')) $('#cam-flip').hidden = devs.filter(d => d.kind === 'videoinput').length < 2;
+    else camVideo.dataset.cams = devs.filter(d => d.kind === 'videoinput').length;
   } catch (e) {
-    closeCamera();
-    toast('Камера не включилась — выбери готовое фото');
-    fileGal.click();
+    if (!cam.hidden) { clearTimeout(camTimer); camState('fail'); }
   }
 }
+camVideo.addEventListener('playing', () => {
+  if (cam.hidden || !camStream) return;
+  clearTimeout(camTimer);
+  camState('live');
+  if (+camVideo.dataset.cams > 1) $('#cam-flip').hidden = false;
+});
 function closeCamera() {
-  if (camStream) camStream.getTracks().forEach(t => t.stop());
-  camStream = null; camVideo.srcObject = null;
+  camStop();
   cam.hidden = true;
+  cam.classList.remove('live', 'flash');
+  document.body.classList.remove('cam-open');
 }
 $('#cam-shoot').addEventListener('click', () => {
-  if (!camVideo.videoWidth) return;
-  setPhoto(squareFrom(camVideo, camVideo.videoWidth, camVideo.videoHeight, camFacing === 'user'));
-  closeCamera();
+  if (!camVideo.videoWidth || cam.classList.contains('flash')) return;
+  const shot = squareFrom(camVideo, camVideo.videoWidth, camVideo.videoHeight, camFacing === 'user');
+  const done = () => { setPhoto(shot); closeCamera(); };
+  if (reduce) { done(); return; }
+  // вспышка в зеркале, кадр замирает — и фото уходит на открытку
+  camVideo.pause();
+  cam.classList.add('flash');
+  setTimeout(done, 420);
 });
 $('#cam-cancel').addEventListener('click', closeCamera);
-$('#cam-flip').addEventListener('click', () => { camFacing = camFacing === 'user' ? 'environment' : 'user'; if (camStream) camStream.getTracks().forEach(t => t.stop()); openCamera(); });
+$('#cam-pick').addEventListener('click', () => { closeCamera(); fileGal.click(); });
+$('#cam-native').addEventListener('click', () => { closeCamera(); fileCam.click(); });
+$('#cam-flip').addEventListener('click', () => { camFacing = camFacing === 'user' ? 'environment' : 'user'; openCamera(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cam.hidden) closeCamera(); });
 
 /* ----- поделиться и сохранить ----- */
