@@ -1074,7 +1074,7 @@ async function openCamera() {
     camVideo.srcObject = stream;
     // зеркалим только фронтальную камеру — по той, что включилась на самом деле
     const set = camTrackSettings(stream);
-    camMirror = set.facingMode ? set.facingMode === 'user' : camFacing === 'user';
+    camMirror = set.facingMode ? set.facingMode !== 'environment' : (camDevice ? true : camFacing === 'user');
     camVideo.classList.toggle('mirror', camMirror);
     await camVideo.play().catch(() => {});
     const devs = await navigator.mediaDevices.enumerateDevices().catch(() => []);
@@ -1109,13 +1109,14 @@ $('#cam-shoot').addEventListener('click', () => {
 $('#cam-cancel').addEventListener('click', closeCamera);
 $('#cam-pick').addEventListener('click', () => { closeCamera(); fileGal.click(); });
 $('#cam-native').addEventListener('click', () => { closeCamera(); fileCam.click(); });
-// другая камера: на телефоне — строго задняя или передняя (иначе iPhone может оставить ту же),
-// на компьютере, где у камер нет стороны, — следующая камера по списку
+// другая камера: на телефоне — строго задняя или передняя (иначе iPhone может оставить ту же);
+// на компьютере у камер нет «задней» — переключаем по очереди все подключённые (встроенная, iPhone, внешняя)
 $('#cam-flip').addEventListener('click', async () => {
   const set = camTrackSettings(camStream);
-  const devs = await navigator.mediaDevices.enumerateDevices().then(d => d.filter(x => x.kind === 'videoinput')).catch(() => []);
-  if (!set.facingMode && set.deviceId && devs.length > 1) {
-    const i = devs.findIndex(d => d.deviceId === set.deviceId);
+  const devs = await navigator.mediaDevices.enumerateDevices().then(d => d.filter(x => x.kind === 'videoinput' && x.deviceId)).catch(() => []);
+  if ((!coarse || !set.facingMode) && devs.length > 1) {
+    const cur = set.deviceId || camDevice;
+    const i = devs.findIndex(d => d.deviceId === cur);
     camDevice = devs[(i + 1) % devs.length].deviceId;
   } else {
     camFacing = (set.facingMode || camFacing) === 'user' ? 'environment' : 'user';
