@@ -30,15 +30,15 @@
 @font-face{font-family:"Shantell OTK";src:url(fonts/shantell-700.woff) format("woff");font-weight:700;font-display:swap}
 :root{
   --bg:#2A1C4A;--lav:#C77BFF;--pink:#F7DEFB;--ink:#2A1C4A;--line:#89829E;--muted:#8C85A3;--track:#422C74;
-  /* 1u = 1px макета 1440. На экранах меньше — мельче; на больших мониторах крупнее, но так, чтобы макет влезал по высоте */
-  --u:max(min(1px, calc(100vw / 1440)), min(calc(100vw / 1440), calc(100vh / 1086)));
+  /* 1u = 1px макета 1440: по ширине экрана, но не крупнее, чем помещается по высоте (стартовый экран занимает ~930u) */
+  --u:min(calc(100vw / 1440), calc(100vh / 930));
   --display:"Unbounded OTK","Arial Black",sans-serif;
   --text:"Onest OTK","Helvetica Neue",Arial,sans-serif;
   --hand:"Shantell OTK","Comic Sans MS",cursive;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{margin:0;background:var(--bg);color:#fff;font-family:var(--text);font-size:calc(var(--u)*30);line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:disabled{opacity:.6;cursor:progress}
@@ -60,7 +60,10 @@ button:disabled{opacity:.6;cursor:progress}
 
 /* ---------- старт ---------- */
 /* экран шире макета: текст сдвигается вправо, чтобы стоять рядом с героем, как в макете, а лишнее место уходит в левое поле */
-#s-intro{display:flex;flex-direction:column;overflow:hidden;padding-top:calc(var(--u)*98);padding-left:calc(var(--u)*100 + max(0px, 100vw - var(--u)*1440))}
+/* стартовый экран. Макет 1440×1086: текст слева (отступ 100), герой справа, его левый край на 565 правее текста.
+   --s — масштаб героя: на экранах шире макета герой крупнее и сам заполняет ширину до текста (не больше чем в 1,75 раза),
+   а если экран ещё шире — остаток уходит в левое поле, чтобы текст и герой стояли рядом, как в макете */
+#s-intro{--s:min(calc(var(--u) * 1.75), calc((100vw - var(--u) * 665) / 775));display:flex;flex-direction:column;overflow:hidden;padding-top:calc(var(--u)*98);padding-left:calc(100vw - var(--s) * 775 - var(--u) * 565)}
 .intro-copy{position:relative;z-index:1;display:flex;flex-direction:column;flex:1}
 .h1{position:relative;display:inline-block;align-self:flex-start;margin:0;font-family:var(--display);font-weight:700;font-size:calc(var(--u)*106);line-height:1;letter-spacing:-.005em;text-transform:lowercase}
 .pill{position:absolute;left:7.15em;top:3.92em;font-family:var(--hand);font-weight:700;font-size:.44em;letter-spacing:0;line-height:1;text-transform:none;white-space:nowrap;color:var(--ink);background:var(--lav);padding:.17em .42em .27em;border-radius:999px;transform:rotate(-2.5deg)}
@@ -70,7 +73,8 @@ button:disabled{opacity:.6;cursor:progress}
 .who-btns{display:flex;gap:calc(var(--u)*36);flex-wrap:wrap}
 /* герой: видео-заставка, а под ним та же картинка — она видна, если видео не запустилось.
    Кадр видео 1106×830 повторяет макет, герой занимает его правые нижние 54% × 89% */
-.hero-box{position:absolute;right:0;bottom:0;height:calc(min(calc(var(--u)*970), 89vh) / .8932);aspect-ratio:1106/830;pointer-events:none;user-select:none}
+/* рамка = весь кадр макета; колпак героя на высоте 116 от верха, как в макете, а низ уходит под край экрана */
+.hero-box{position:absolute;right:0;top:max(calc(var(--u) * 116 - var(--s) * 116), calc(100svh - var(--s) * 1086));width:calc(var(--s) * 1440);height:calc(var(--s) * 1086);pointer-events:none;user-select:none}
 .hero-vid{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:lighten;opacity:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%);mask-image:linear-gradient(90deg,transparent,#000 9%)}
 .hero{position:absolute;right:0;bottom:0;height:89.32%;width:auto}
 #s-intro.anim .hero-vid{opacity:1}
@@ -124,6 +128,10 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 .r-card{grid-area:card;width:100%}
 .card-wrap{position:relative;width:var(--cw,100%);max-width:100%;margin-left:auto;touch-action:pan-y;border-radius:calc(var(--cw-r,36px));box-shadow:0 0 0 1.5px rgba(199,123,255,.28)}
 .card-wrap canvas{display:block;width:100%;height:auto}
+/* открытка по короткой ссылке: готовая картинка с сервера, с полями 46 из 852 по краям */
+.card-img{display:block;width:110.798%;height:auto;margin:-5.399%}
+.card-wrap.has-img canvas{display:none}
+.card-wrap.has-img{box-shadow:none}
 .r-actions{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*24);margin-top:calc(var(--u)*34);margin-left:auto;width:var(--cw,100%);max-width:100%}
 .r-actions.mob{display:none}
 .r-actions .btn{min-height:max(52px, calc(var(--u)*82));padding:0 .5em;font-size:max(15px, calc(var(--u)*24));white-space:nowrap}
@@ -131,11 +139,18 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 
 /* фото на скрепке: рисуется на canvas, здесь только положение и область, за которую тянуть */
 .ph{position:absolute;z-index:2;aspect-ratio:1;pointer-events:none}
+/* прозрачные поля вокруг фото не должны раздвигать страницу вбок */
+#s-result,#s-view{overflow-x:clip}
 .ph-cv{display:block;width:100%;height:100%}
 .ph-hit{position:absolute;left:50%;top:50%;width:66%;height:66%;transform:translate(-50%,-50%);pointer-events:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .ph.drag .ph-hit{cursor:grabbing}
 .ph.drag .ph-cv{filter:drop-shadow(0 10px 14px rgba(20,10,40,.3))}
 .ph.snap{transition:left .32s cubic-bezier(.3,1.45,.5,1), top .32s ease, transform .32s ease}
+.ph-rot{position:absolute;width:max(30px, calc(var(--u)*38));height:max(30px, calc(var(--u)*38));transform:translate(-50%,-50%);display:grid;place-items:center;padding:0;border:2px solid #fff;border-radius:50%;background:var(--lav);color:var(--ink);box-shadow:0 3px 10px rgba(20,10,40,.35);pointer-events:auto;cursor:grab;touch-action:none;transition:transform .15s}
+.ph-rot svg{width:58%;height:58%}
+.ph-rot:hover,.ph.turning .ph-rot{transform:translate(-50%,-50%) scale(1.12)}
+.ph.turning .ph-rot{cursor:grabbing}
+.ph.drag .ph-rot{opacity:.5}
 
 /* ---------- получатель ---------- */
 #s-view{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*600);column-gap:calc(var(--u)*58);align-items:start}
@@ -175,7 +190,7 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
   .who p{margin-bottom:14px;font-size:17px}
   .who-btns{gap:12px}
   .who-btns .btn{flex:1 1 auto;padding:0 20px}
-  .hero-box{position:relative;right:auto;bottom:auto;align-self:flex-end;flex:none;width:min(150vw, 780px);height:auto;margin:18px -20px 0 0}
+  .hero-box{position:relative;right:auto;top:auto;align-self:flex-end;flex:none;width:min(150vw, 780px);height:auto;aspect-ratio:1106/830;margin:18px -20px 0 0}
   .q-head{font-size:15px}
   .q-prog{gap:5px;margin-top:14px}
   .q-title{margin:30px 0 20px;font-size:clamp(21px, 6.4vw, 30px);line-height:1.12}
@@ -214,6 +229,17 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
   .v-btns.mob{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;max-width:480px;width:100%;align-self:center}
 }
 @media (min-width:761px){.v-btns.mob{display:none}}
+/* ---------- планшет вертикально: текст сверху, герой в правом нижнем углу ---------- */
+@media (min-width:761px) and (max-aspect-ratio:1/1){
+  #s-intro{padding:clamp(48px, 7vw, 96px) 6.5vw 0}
+  #s-intro .h1{font-size:10.6vw}
+  #s-intro .lead{margin-top:6.5vw;max-width:74vw;font-size:2.75vw}
+  #s-intro .who{margin-top:5vw;padding-top:0}
+  #s-intro .who p{margin-bottom:2vw;font-size:2.5vw}
+  #s-intro .who-btns{gap:2.4vw}
+  #s-intro .who-btns .btn{min-height:7.4vw;padding:0 3.6vw;font-size:2.7vw;border-radius:1.8vw}
+  #s-intro .hero-box{top:auto;bottom:0;width:auto;height:calc(min(61svh, 96vw) / .8932);aspect-ratio:1440/1086}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -271,13 +297,13 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
         <button class="btn btn-line" id="ph-shot" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>сделать фото</span></button>
         <button class="ph-del" id="ph-del" type="button" hidden>убрать фото</button>
       </div>
-      <p class="ph-hint" id="ph-hint" hidden>Фото пристёгнуто скрепкой к краю открытки — его можно двигать вдоль края и перетащить на другую сторону.</p>
+      <p class="ph-hint" id="ph-hint" hidden>Фото пристёгнуто скрепкой к краю открытки — его можно двигать вдоль края, перетащить на другую сторону и повернуть за кружок в углу.</p>
     </div>
     <button class="r-again" id="r-again" type="button">собрать другую открытку</button>
     <div class="r-card">
       <div class="card-wrap">
         <canvas role="img" aria-label="Открытка"></canvas>
-        <div class="ph" hidden><canvas class="ph-cv" role="img" aria-label="Фото, пристёгнутое к открытке скрепкой"></canvas><div class="ph-hit" title="Перетащи фото"></div></div>
+        <div class="ph" hidden><canvas class="ph-cv" role="img" aria-label="Фото, пристёгнутое к открытке скрепкой"></canvas><div class="ph-hit" title="Перетащи фото"></div><button class="ph-rot" type="button" aria-label="Повернуть фото (тяни или стрелками)" title="Повернуть фото"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button></div>
       </div>
       <div class="r-actions desk">
         <button class="btn btn-lav" type="button" data-act="share">поделиться ссылкой</button>
