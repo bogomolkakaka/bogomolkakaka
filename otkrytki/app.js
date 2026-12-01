@@ -4,6 +4,12 @@
 (() => {
 'use strict';
 
+/* ---------- сервер открыток ----------
+   Живёт на хостинге REG.RU (папка server/otkrytki в репозитории). Хранит картинку каждой открытки,
+   которой поделились, и отдаёт короткую ссылку с превью для соцсетей. При переезде на другой
+   домен поменяй адрес здесь и SITE_URL в server/otkrytki/config.php. Пустая строка — без сервера. */
+const SHARE_API = 'https://otkrytki.bogomolka.art/';
+
 /* ---------- открытки ---------- */
 const SKY = {
   1: '399,400,402,406,413,419,419,419,419,411,405,402,400,399,399,399,400,401,404,409,419,419,419,419,415,407,403,401,399,399,399,399,401,403,407,416,419,419,419,419,409,404,401,400,399,399,399,400,402,406,411,419,419,419,419,412,406,402,400,399,399,399,400,401,404,409,419,419,419,419,419,410,405,402,400,399,399,399,400,402,405,411,419,419,419,419,419,408,404,401,399,399,399,399,400,403,406,413,419,419,419,419,414,407,403,400,399,399,399,399,401,403,407,417,419,419,419,419,412,406,402,400,399,399,399,400,401,404,409,419,419,419,419,419,410,404,401,400,399,399,399,400,402,405,411,419,419,419,419,419,408,404,401,399,399,399,399,400,403,406,414,419,419,419,419,414,407,403,400,399,399,399,399,401,403,408,419,419,419,419,419,411,405,402,400,399,399,399,400,401,404,409,419,419,419,419,419,409,404,401,400,399,399,399,400,402,405,411,419,419,419,419,419',
@@ -272,7 +278,8 @@ function paintCard(ctx, L, img) {
 const PH_F = 300;       // сторона рамки, в единицах открытки (ширина открытки 852)
 const PH_OVER = 12;     // насколько рамка выступает за край открытки
 const PH_BOX = 470;     // квадрат, в который помещается фото со скрепкой и тенью
-const PH_ROT = 3;       // наклон, градусы
+const PH_ROT = 3;       // наклон по умолчанию, градусы
+const PH_ROT_MAX = 25;  // насколько можно повернуть фото в каждую сторону
 const CLIP_YELLOW = '#F4C24A';
 const INK = '#17121F';
 
@@ -397,7 +404,7 @@ function paintPhoto(ctx, L, ph, k) {
   if (!ph || !ph.img) return;
   ctx.save();
   ctx.translate(photoX(ph), L.off + ph.y);
-  ctx.rotate(ph.side * PH_ROT * Math.PI / 180);
+  ctx.rotate(ph.rot * Math.PI / 180);
   drawPhotoGroup(ctx, k, ph);
   ctx.restore();
 }
@@ -504,7 +511,7 @@ function playIntro() {
   // когда он уходит в угол, кадр плавно сходится к месту из макета
   let zoomed = false;
   const zoomIn = () => {
-    if (innerWidth <= 760) return;
+    if (innerWidth <= 760 || innerWidth < innerHeight) return;
     const r = heroVid.getBoundingClientRect();
     const k = innerWidth / r.width;
     if (k <= 1.01) return;
@@ -714,7 +721,7 @@ function fitWidth(h, L) {
     return;
   }
   const col = h.wrap.parentElement.clientWidth;
-  const u = Math.max(Math.min(1, innerWidth / 1440), Math.min(innerWidth / 1440, innerHeight / 1086));
+  const u = Math.min(innerWidth / 1440, innerHeight / 930);
   const extra = host.id === 's-result' ? u * (72 + 90 + 82 + 34) : u * 190;
   const maxH = innerHeight - extra;
   const w = Math.round(Math.min(col, Math.max(col * 0.82, maxH * W / L.H)));
@@ -730,7 +737,13 @@ function placePhoto(h, L) {
   el.style.width = (PH_BOX / W * 100) + '%';
   el.style.left = (x / W * 100) + '%';
   el.style.top = ((L.off + ph.y) / L.H * 100) + '%';
-  el.style.transform = `translate(-50%, -50%) rotate(${ph.side * PH_ROT}deg)`;
+  el.style.transform = `translate(-50%, -50%) rotate(${ph.rot.toFixed(2)}deg)`;
+  // кружок для поворота — в нижнем углу фото со стороны рисунка
+  const rh = $('.ph-rot', el);
+  if (rh) {
+    rh.style.left = (50 - ph.side * (PH_F / 2 - 6) / PH_BOX * 100) + '%';
+    rh.style.top = (50 + (PH_F / 2 - 6) / PH_BOX * 100) + '%';
+  }
   // сам рисунок фото перерисовываем, только когда он меняется
   const cv = $('.ph-cv', el), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   const px = Math.round(el.clientWidth * dpr);
@@ -832,11 +845,12 @@ function resetPhotoPos() {
   const card = CARDS[composeCard(S).card];
   S.photo.side = card.ph[0] > W / 2 ? 1 : -1;
   S.photo.y = card.ph[1];
+  S.photo.rot = S.photo.side * PH_ROT;
 }
 function setPhoto(canvas) {
   const keep = S.photo;
   S.photo = { img: canvas, seed: (Math.random() * 1e9) | 0, side: 1, y: 0 };
-  if (keep) { S.photo.side = keep.side; S.photo.y = keep.y; } else resetPhotoPos();
+  if (keep) { S.photo.side = keep.side; S.photo.y = keep.y; S.photo.rot = keep.rot; } else resetPhotoPos();
   updatePhotoUi();
   redraw();
 }
@@ -865,7 +879,8 @@ $$('.ph-hit').forEach(hit => {
     const ph = S.photo, half = PH_F / 2 + 20;
     const top = 395 + PH_F / 2 - 30;   // выше рисунка не пускаем, чтобы фото не закрывало текст
     ph.dragX = Math.max(PH_F * 0.3, Math.min(W - PH_F * 0.3, start.px + (e.clientX - start.x) * start.k));
-    ph.side = ph.dragX > W / 2 ? 1 : -1;
+    const side = ph.dragX > W / 2 ? 1 : -1;
+    if (side !== ph.side) { ph.side = side; ph.rot = -ph.rot; }   // на другой стороне — зеркальный наклон
     ph.y = Math.max(top, Math.min(lastL.card.h - half, start.py + (e.clientY - start.y) * start.k));
     placePhoto(mountCard('#s-result'), lastL);
   });
@@ -883,6 +898,43 @@ $$('.ph-hit').forEach(hit => {
   };
   hit.addEventListener('pointerup', end);
   hit.addEventListener('pointercancel', end);
+});
+
+// поворот фото: тянуть за кружок в углу (или стрелками, если кружок выбран клавишей Tab)
+const clampRot = r => Math.max(-PH_ROT_MAX, Math.min(PH_ROT_MAX, r));
+$$('.ph-rot').forEach(rh => {
+  const el = rh.parentElement;
+  let st = null;
+  const angleAt = e => {
+    const r = el.getBoundingClientRect();
+    return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+  };
+  rh.addEventListener('pointerdown', e => {
+    if (!S.photo || S.view) return;
+    e.preventDefault(); e.stopPropagation();
+    rh.setPointerCapture(e.pointerId);
+    el.classList.add('turning');
+    st = { a: angleAt(e), rot: S.photo.rot };
+  });
+  rh.addEventListener('pointermove', e => {
+    if (!st || !S.photo || !lastL) return;
+    let d = angleAt(e) - st.a;
+    if (d > 180) d -= 360; else if (d < -180) d += 360;
+    S.photo.rot = clampRot(st.rot + d);
+    placePhoto(mountCard('#s-result'), lastL);
+  });
+  const end = () => { if (!st) return; st = null; el.classList.remove('turning'); schedulePng(); };
+  rh.addEventListener('pointerup', end);
+  rh.addEventListener('pointercancel', end);
+  rh.addEventListener('keydown', e => {
+    if (!S.photo || !lastL) return;
+    const step = e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -3 : e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 3 : 0;
+    if (!step) return;
+    e.preventDefault();
+    S.photo.rot = clampRot(S.photo.rot + step);
+    placePhoto(mountCard('#s-result'), lastL);
+    schedulePng();
+  });
 });
 
 /* ----- камера на компьютере ----- */
@@ -934,8 +986,9 @@ async function copyText(text) {
 $$('[data-act=share]').forEach(b => b.addEventListener('click', shareLink));
 // картинка открытки готовится заранее: телефон разрешает открыть меню «Поделиться» только сразу после нажатия
 let pngCache = { key: '', blob: null }, pngT = 0;
-const stateKey = () => JSON.stringify([S.m, S.a, S.t, S.s, S.w, S.view, S.photo && [S.photo.seed, S.photo.side, Math.round(S.photo.y)]]);
+const stateKey = () => JSON.stringify([S.m, S.a, S.t, S.s, S.w, S.view, S.photo && [S.photo.seed, S.photo.side, Math.round(S.photo.y), Math.round(S.photo.rot)]]);
 function schedulePng() {
+  if (upCache.key !== stateKey()) setShareLabel('поделиться ссылкой');
   clearTimeout(pngT);
   pngT = setTimeout(async () => {
     const key = stateKey();
@@ -951,11 +1004,63 @@ async function getPng() {
   return { blob, fresh: true };
 }
 const pngFile = blob => new File([blob], 'otkrytka.png', { type: 'image/png' });
+const shareText = () => S.m === 'f' ? 'Держи новогоднюю открытку' : 'Моя новогодняя открытка';
+function setShareLabel(text) {
+  $$('[data-act=share]').forEach(b => { b.textContent = text; });
+}
 async function shareLink(e) {
   const btn = e && e.currentTarget;
+  if (!SHARE_API) return shareFallback(btn);
+  const key = stateKey();
+  const ready = upCache.key === key && upCache.p && upCache.ready;
+  // на компьютере ссылка кладётся в буфер прямо в момент нажатия (Safari иначе не разрешит)
+  if (!(coarse && navigator.share)) {
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write && !ready) {
+      try {
+        const blob = shortUrl().then(u => new Blob([u], { type: 'text/plain' }));
+        btnBusy(true);
+        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+        btnBusy(false);
+        toast('Ссылка скопирована — вставь её в сообщение');
+        return;
+      } catch (er) { btnBusy(false); }
+    }
+    let url = null;
+    btnBusy(true);
+    try { url = await shortUrl(); } catch (er) {} finally { btnBusy(false); }
+    if (!url) return shareFallback(btn);
+    if (await copyText(url)) toast('Ссылка скопирована — вставь её в сообщение');
+    else window.prompt('Скопируй ссылку:', url);
+    return;
+  }
+  // телефон: короткая ссылка с превью (картинка открытки с фото), её берут любые соцсети
+  let url = null;
+  btnBusy(true);
+  try { url = await shortUrl(); upCache.ready = true; } catch (er) {} finally { btnBusy(false); }
+  if (!url) { toast('Не получилось сделать ссылку — отправлю картинку'); return shareFallback(btn); }
+  try { await navigator.share({ text: shareText(), url }); setShareLabel('поделиться ссылкой'); }
+  catch (er) {
+    if (er && er.name === 'AbortError') return;
+    if (er && er.name === 'NotAllowedError' && !ready) {
+      // пока ссылка готовилась, телефон «забыл» нажатие — нужно нажать ещё раз
+      setShareLabel('отправить ссылку');
+      toast('Ссылка готова — нажми «отправить ссылку»');
+      return;
+    }
+    if (await copyText(url)) toast('Ссылка скопирована — вставь её в сообщение');
+  }
+}
+function btnBusy(on) {
+  $$('[data-act=share]').forEach(b => {
+    b.disabled = on;
+    if (on) { b.dataset.label = b.textContent; b.textContent = 'готовлю ссылку…'; }
+    else if (b.dataset.label) { b.textContent = b.dataset.label; delete b.dataset.label; }
+  });
+}
+// запасной путь без сервера: картинка открытки и длинная ссылка
+async function shareFallback(btn) {
   const url = shareUrl();
   const text = (S.m === 'f' ? 'Держи новогоднюю открытку: ' : 'Моя новогодняя открытка: ') + url;
-  // в соцсеть или мессенджер уходит сама открытка с фото и ссылка подписью
   if (navigator.share && navigator.canShare) {
     let got = null;
     try { if (btn) btn.disabled = true; got = await getPng(); } catch (er) {} finally { if (btn) btn.disabled = false; }
@@ -975,26 +1080,89 @@ async function shareLink(e) {
   else window.prompt('Скопируй ссылку:', url);
 }
 
-async function renderPng() {
+// открытка целиком (с фото) на подложке; k — масштаб, pad — поля вокруг
+async function renderCard(k = 1.5, pad = 46, bg = '#422C74') {
   await fontsReady();
   const c = composeCard(S), L = layoutCard(c), img = await imgReady(cardImg(c.card));
-  const k = 1.5, pad = 46;
   const cv = document.createElement('canvas');
   cv.width = Math.round((W + pad * 2) * k);
   cv.height = Math.round((L.H + pad * 2) * k);
   const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#422C74';
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.setTransform(k, 0, 0, k, pad * k, pad * k);
   paintCard(ctx, L, img);
   paintPhoto(ctx, L, S.photo, k);
+  return { cv, L, c };
+}
+async function renderPng() {
+  const { cv } = await renderCard();
   return new Promise(res => cv.toBlob(res, 'image/png'));
+}
+// картинка для превью ссылки 1200×630: открытка по центру на тёмном фоне со снегом
+async function renderOg() {
+  const { cv: card } = await renderCard(2, 46, '#2A1C4A');
+  const og = document.createElement('canvas');
+  og.width = 1200; og.height = 630;
+  const x = og.getContext('2d');
+  x.fillStyle = '#2A1C4A'; x.fillRect(0, 0, 1200, 630);
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 150; i++) {
+    const z = rnd(), px = rnd() * 1200, py = rnd() * 630, r = 1.2 + z * z * 4.2;
+    const g = x.createRadialGradient(px, py, 0, px, py, r * 2);
+    g.addColorStop(0, `rgba(255,255,255,${0.35 + z * 0.55})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(px, py, r * 2, 0, 7); x.fill();
+  }
+  // карточка с полями такого же цвета, как фон, поэтому поля не видны
+  const h = 630 * card.height / (card.height - 2 * 46 * 2) * 0.94, w = h * card.width / card.height;
+  x.drawImage(card, (1200 - w) / 2, (630 - h) / 2, w, h);
+  return og;
+}
+const toJpeg = (cv, q) => new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('jpeg')), 'image/jpeg', q));
+function cardMeta() {
+  const c = composeCard(S);
+  const sig = S.m === 'f' ? clean(S.s, 48) : '';
+  const desc = S.m === 'f'
+    ? (sig ? 'Новогодняя открытка ' + (/^от\s/i.test(sig) ? sig : '— ' + sig) : 'Новогодняя открытка — там пара тёплых слов для тебя')
+    : 'Новогодняя открытка для себя и своих';
+  return { title: c.title, desc, hash: encodeState(S), card: c.card };
+}
+// загружает открытку на сервер и возвращает короткую ссылку; одна и та же открытка загружается один раз
+let upCache = { key: '', p: null };
+function shortUrl() {
+  const key = stateKey();
+  if (upCache.key === key && upCache.p) return upCache.p;
+  const p = (async () => {
+    const [og, full] = await Promise.all([renderOg(), renderCard(900 / (W + 92), 46, '#2A1C4A').then(r => r.cv)]);
+    const fd = new FormData();
+    fd.append('og', await toJpeg(og, 0.86), 'og.jpg');
+    fd.append('full', await toJpeg(full, 0.88), 'card.jpg');
+    fd.append('meta', JSON.stringify(cardMeta()));
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+    try {
+      const r = await fetch(SHARE_API + 'api/save', { method: 'POST', body: fd, signal: ctl.signal });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.url) throw new Error(j.error || 'save');
+      return j.url;
+    } finally { clearTimeout(t); }
+  })();
+  upCache = { key, p };
+  p.catch(() => { if (upCache.p === p) upCache = { key: '', p: null }; });
+  return p;
 }
 async function savePng(btn) {
   btn.disabled = true;
   try {
-    const got = await getPng();
-    const file = pngFile(got.blob);
+    let got = null;
+    if (S.view && S.viewImg) {   // открытка по короткой ссылке: сохраняем её картинку с фото
+      try {
+        const r = await fetch(S.viewImg.replace(/c\/([A-Za-z0-9]{8})\.jpg$/, 'img.php?id=$1'));
+        if (r.ok) got = { blob: await r.blob(), fresh: true };
+      } catch (er) {}
+    }
+    if (!got) got = await getPng();
+    const file = got.blob.type === 'image/jpeg' ? new File([got.blob], 'otkrytka.jpg', { type: 'image/jpeg' }) : pngFile(got.blob);
     if (coarse && navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: 'Новогодняя открытка' }); return; }
       catch (e) {
@@ -1004,7 +1172,7 @@ async function savePng(btn) {
     }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(got.blob);
-    a.download = 'otkrytka.png';
+    a.download = file.name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast('Картинка сохранена');
@@ -1014,8 +1182,9 @@ async function savePng(btn) {
 }
 $$('[data-act=save]').forEach(b => b.addEventListener('click', e => savePng(e.currentTarget)));
 $$('[data-act=own]').forEach(b => b.addEventListener('click', () => {
-  history.replaceState(null, '', location.pathname + location.search);
-  S.view = false; S.photo = null; S.t = S.s = S.w = '';
+  history.replaceState(null, '', location.pathname);
+  S.view = false; S.viewImg = ''; S.photo = null; S.t = S.s = S.w = '';
+  showViewImg(false);
   show('intro');
 }));
 
@@ -1030,10 +1199,23 @@ function toast(msg) {
 }
 
 /* ----- открыли по ссылке ----- */
+// по короткой ссылке показываем готовую картинку с сервера (там есть фото); не загрузилась — рисуем сами
+function showViewImg(on) {
+  const wrap = $('#s-view .card-wrap');
+  let im = $('.card-img', wrap);
+  if (!on) { if (im) im.remove(); wrap.classList.remove('has-img'); return; }
+  if (!im) { im = document.createElement('img'); im.className = 'card-img'; im.alt = 'Новогодняя открытка'; wrap.appendChild(im); }
+  im.onload = () => wrap.classList.add('has-img');
+  im.onerror = () => { wrap.classList.remove('has-img'); im.remove(); S.viewImg = ''; };
+  im.src = S.viewImg;
+}
 function boot() {
   const st = decodeState(location.hash);
   if (st) {
     Object.assign(S, st, { view: true, photo: null });
+    const k = new URLSearchParams(location.search).get('k');
+    S.viewImg = SHARE_API && k && /^[A-Za-z0-9]{8}$/.test(k) ? SHARE_API + 'c/' + k + '.jpg' : '';
+    showViewImg(!!S.viewImg);
     const friend = st.m === 'f';
     $('#v-title').textContent = friend ? 'тебе открытка' : 'новогодняя открытка';
     $('#v-pill').textContent = friend ? 'от своих' : 'для себя и своих';

@@ -1,0 +1,5 @@
+Options -Indexes
+# здесь лежат только картинки; никакие скрипты не выполняются
+<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh|html?|shtml|js|svg)$">
+  Require all denied
+</FilesMatch>
