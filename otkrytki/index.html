@@ -195,7 +195,8 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 .vm-close svg{width:20px;height:20px}
 @media (hover:hover){.vm-close:hover{background:rgba(255,255,255,.26)}}
 .vm-own{margin-top:22px;width:var(--cw,100%);max-width:100%;min-height:58px;font-size:18px}
-.vm-save{margin-top:10px;padding:8px 12px;border:0;background:none;color:rgba(255,255,255,.75);font-size:15px;text-decoration:underline;text-underline-offset:.2em}
+.vm-post{margin-top:10px;width:var(--cw,100%);max-width:100%;min-height:52px;font-size:17px}
+.vm-save{margin-top:6px;padding:8px 12px;border:0;background:none;color:rgba(255,255,255,.75);font-size:15px;text-decoration:underline;text-underline-offset:.2em}
 @media (hover:hover){.vm-save:hover{color:#fff}}
 body.modal-open{overflow:hidden}
 
@@ -405,6 +406,7 @@ body.cam-open{overflow:hidden}
         </div>
       </div>
       <button class="btn btn-lav vm-own" type="button" data-act="own">тоже хочу подарить открытку</button>
+      <button class="btn btn-line vm-post" type="button" data-act="post">формат для Сетки</button>
       <button class="vm-save" type="button" data-act="save">сохранить открытку</button>
     </div>
   </section>
@@ -431,6 +433,6 @@ body.cam-open{overflow:hidden}
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js?v=20261201j"></script>
+<script src="app.js?v=20261201k"></script>
 </body>
 </html>
