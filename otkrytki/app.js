@@ -1195,7 +1195,9 @@ async function shareLink(e) {
   btnBusy(true);
   try { url = await shortUrl(); upCache.ready = true; } catch (er) {} finally { btnBusy(false); }
   if (!url) { toast('Не получилось сделать ссылку — отправлю картинку'); return shareFallback(btn); }
-  try { await navigator.share({ text: shareText(), url }); setShareLabel('поделиться ссылкой'); }
+  // отдаём только ссылку (фраза — заголовком, его берёт почта): с отдельным текстом Сетка вставляет ссылку
+  // простым текстом без превью, а одну ссылку и Сетка, и Телеграм, и ВК показывают с картинкой открытки
+  try { await navigator.share({ title: shareText(), url }); setShareLabel('поделиться ссылкой'); }
   catch (er) {
     if (er && er.name === 'AbortError') return;
     if (er && er.name === 'NotAllowedError' && !ready) {
