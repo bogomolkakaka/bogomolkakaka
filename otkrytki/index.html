@@ -134,6 +134,7 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 .card-wrap.has-img{box-shadow:none}
 .r-actions{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*24);margin-top:calc(var(--u)*34);margin-left:auto;width:var(--cw,100%);max-width:100%}
 .r-actions.mob{display:none}
+.r-actions .btn-setka{grid-column:1/-1}
 .r-actions .btn{min-height:max(52px, calc(var(--u)*82));padding:0 .5em;font-size:max(15px, calc(var(--u)*24));white-space:nowrap}
 .r-note{grid-column:1/-1;margin:0;font-size:max(13px, calc(var(--u)*20));line-height:1.35;color:rgba(255,255,255,.6)}
 
@@ -308,13 +309,15 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
       <div class="r-actions desk">
         <button class="btn btn-lav" type="button" data-act="share">поделиться ссылкой</button>
         <button class="btn btn-pink" type="button" data-act="save">сохранить</button>
-        <p class="r-note" hidden>На телефоне «поделиться» отправит картинку открытки с фото и ссылку. Сама ссылка открывает открытку без фото.</p>
+        <button class="btn btn-line btn-setka" type="button" data-act="setka">отправить в Сетку</button>
+        <p class="r-note" hidden>По ссылке открытка откроется вместе с фото, а в соцсетях у неё будет превью с этой открыткой.</p>
       </div>
     </div>
     <div class="r-actions mob">
       <button class="btn btn-lav" type="button" data-act="share">поделиться ссылкой</button>
       <button class="btn btn-pink" type="button" data-act="save">сохранить</button>
-      <p class="r-note" hidden>На телефоне «поделиться» отправит картинку открытки с фото и ссылку. Сама ссылка открывает открытку без фото.</p>
+      <button class="btn btn-line btn-setka" type="button" data-act="setka">отправить в Сетку</button>
+      <p class="r-note" hidden>По ссылке открытка откроется вместе с фото, а в соцсетях у неё будет превью с этой открыткой.</p>
     </div>
   </section>
 
@@ -354,6 +357,6 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js"></script>
+<script src="app.js?v=20261201b"></script>
 </body>
 </html>
