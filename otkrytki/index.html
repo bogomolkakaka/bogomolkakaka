@@ -61,9 +61,9 @@ button:disabled{opacity:.6;cursor:progress}
 /* ---------- старт ---------- */
 /* экран шире макета: текст сдвигается вправо, чтобы стоять рядом с героем, как в макете, а лишнее место уходит в левое поле */
 /* стартовый экран. Макет 1440×1086: текст слева (отступ 100), герой справа, его левый край на 565 правее текста.
-   --s — масштаб героя: на экранах шире макета герой крупнее и заполняет ширину до текста, но не больше чем в 1,25 раза
+   --s — масштаб героя: на экранах шире макета герой крупнее и заполняет ширину до текста, но не больше чем в 1,25 раза; всё это × 0,9 — герой на 10% меньше макета
    (иначе картинка теряет чёткость); если экран ещё шире — остаток делится поровну между левым полем и промежутком */
-#s-intro{--s:min(calc(var(--u) * 1.25), calc((100vw - var(--u) * 665) / 775));display:flex;flex-direction:column;overflow:hidden;padding-top:calc(var(--u)*98);padding-left:calc(var(--u) * 100 + (100vw - var(--s) * 775 - var(--u) * 665) / 2)}
+#s-intro{--s:calc(min(calc(var(--u) * 1.25), calc((100vw - var(--u) * 665) / 775)) * .9);display:flex;flex-direction:column;overflow:hidden;padding-top:calc(var(--u)*98);padding-left:calc(var(--u) * 100 + (100vw - var(--s) * 775 - var(--u) * 665) / 2)}
 .intro-copy{position:relative;z-index:1;display:flex;flex-direction:column;flex:1}
 .h1{position:relative;display:inline-block;align-self:flex-start;margin:0;font-family:var(--display);font-weight:700;font-size:calc(var(--u)*106);line-height:1;letter-spacing:-.005em;text-transform:lowercase}
 .pill{position:absolute;left:7.15em;top:3.92em;font-family:var(--hand);font-weight:700;font-size:.44em;letter-spacing:0;line-height:1;text-transform:none;white-space:nowrap;color:var(--ink);background:var(--lav);padding:.17em .42em .27em;border-radius:999px;transform:rotate(-2.5deg)}
@@ -233,7 +233,7 @@ body.cam-open{overflow:hidden}
   .who p{margin-bottom:14px;font-size:17px}
   .who-btns{gap:12px}
   .who-btns .btn{flex:1 1 auto;padding:0 20px}
-  .hero-box{position:relative;right:auto;top:auto;align-self:flex-end;flex:none;width:min(150vw, 780px);height:auto;aspect-ratio:1106/830;margin:18px -20px 0 0}
+  .hero-box{position:relative;right:auto;top:auto;align-self:flex-end;flex:none;width:min(135vw, 702px);height:auto;aspect-ratio:1106/830;margin:18px -20px 0 0}
   .q-head{font-size:15px}
   .q-prog{gap:5px;margin-top:14px}
   .q-title{margin:30px 0 20px;font-size:clamp(21px, 6.4vw, 30px);line-height:1.12}
@@ -270,7 +270,7 @@ body.cam-open{overflow:hidden}
   #s-intro .who p{margin-bottom:2vw;font-size:2.5vw}
   #s-intro .who-btns{gap:2.4vw}
   #s-intro .who-btns .btn{min-height:7.4vw;padding:0 3.6vw;font-size:2.7vw;border-radius:1.8vw}
-  #s-intro .hero-box{top:auto;bottom:0;width:auto;height:calc(min(61svh, 96vw) / .8932);aspect-ratio:1440/1086}
+  #s-intro .hero-box{top:auto;bottom:0;width:auto;height:calc(min(55svh, 86vw) / .8932);aspect-ratio:1440/1086}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -390,6 +390,6 @@ body.cam-open{overflow:hidden}
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js?v=20261201f"></script>
+<script src="app.js?v=20261201i"></script>
 </body>
 </html>
