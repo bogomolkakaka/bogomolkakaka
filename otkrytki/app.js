@@ -834,7 +834,7 @@ function fitWidth(h, L) {
   const host = h.wrap.closest('.scr');
   if (host.id === 's-view') {   // во всплывающем окне открытка с кнопками помещается в экран
     const col = h.wrap.parentElement.clientWidth || 360;
-    const maxH = innerHeight - (innerWidth <= 760 ? 190 : 210);
+    const maxH = innerHeight - (innerWidth <= 760 ? 284 : 290);   // место под кнопки: «подарить», «формат для Сетки», «сохранить»
     const w = Math.round(Math.min(col, Math.max(220, maxH * W / L.H)));
     host.style.setProperty('--cw', w + 'px');
     host.style.setProperty('--cw-r', (w * RADIUS / W) + 'px');
@@ -1307,6 +1307,32 @@ async function renderPng() {
   const { cv } = await renderCard();
   return new Promise(res => cv.toBlob(res, 'image/png'));
 }
+// горизонтальная картинка для поста в Сетке (макет Насти 1280×890): слева заголовок с наклейкой
+// «от своих и Самозванчика» (img/post-title.webp — вырезан из макета, в 2× размере) и общий текст,
+// справа полученная открытка с фото — в рамке 541×736 от точки (669, 77)
+const POST_W = 1280, POST_H = 890;
+const POST_TEXT = ['иногда очень важно', 'услышать, что ты молодец.', 'особенно когда кажется,', 'что ты самозванец'];
+let postTitle = null;
+async function renderPost(k = 2) {
+  if (!postTitle) { postTitle = new Image(); postTitle.src = 'img/post-title.webp'; }
+  await fontsReady();
+  const title = await imgReady(postTitle);
+  const L = layoutCard(composeCard(S)), P = 46;
+  const s = Math.min(541 / W, 736 / L.H);                  // открытка целиком в рамку макета
+  const { cv: card } = await renderCard(k * s, P, '#2A1C4A');
+  const cv = document.createElement('canvas');
+  cv.width = POST_W * k; cv.height = POST_H * k;
+  const x = cv.getContext('2d');
+  x.scale(k, k);
+  x.fillStyle = '#2A1C4A'; x.fillRect(0, 0, POST_W, POST_H);
+  if (title.naturalWidth) x.drawImage(title, 70, 73.5, title.naturalWidth / 2, title.naturalHeight / 2);
+  x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  x.font = `400 40px ${F_BODY}`;
+  POST_TEXT.forEach((line, i) => x.fillText(line, 82, 656 + i * 49));
+  const cw = W * s, ch = L.H * s;
+  x.drawImage(card, 669 + (541 - cw) / 2 - P * s, 77 + (736 - ch) / 2 - P * s, card.width / k, card.height / k);
+  return cv;
+}
 // картинка для превью ссылки 1200×630: слева заголовок, справа открытка с фото
 async function renderOg() {
   const { cv: card } = await renderCard(1.4, 46, '#2A1C4A');
@@ -1378,6 +1404,31 @@ async function savePng(btn) {
   } finally { btn.disabled = false; }
 }
 $$('[data-act=save]').forEach(b => b.addEventListener('click', e => savePng(e.currentTarget)));
+// «формат для Сетки»: горизонтальная картинка с полученной открыткой
+async function savePost(btn) {
+  btn.disabled = true;
+  try {
+    const cv = await renderPost();
+    const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92));
+    const file = new File([blob], 'otkrytka-dlya-setki.jpg', { type: 'image/jpeg' });
+    if (coarse && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Новогодняя открытка' }); return; }
+      catch (e) {
+        if (e && e.name === 'AbortError') return;
+        if (e && e.name === 'NotAllowedError') { toast('Картинка готова — нажми «формат для Сетки» ещё раз'); return; }
+      }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('Картинка для Сетки сохранена');
+  } catch (e) {
+    toast('Не получилось сохранить, попробуй ещё раз');
+  } finally { btn.disabled = false; }
+}
+$$('[data-act=post]').forEach(b => b.addEventListener('click', e => savePost(e.currentTarget)));
 // окно с открыткой закрывается по клику мимо него и по Esc — дальше человек видит стартовый экран
 scr.view.addEventListener('click', e => { if (e.target === scr.view) $('#s-view .vm-own').click(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !scr.view.hidden && cam.hidden) $('#s-view .vm-own').click(); });
@@ -1401,12 +1452,14 @@ function toast(msg) {
 /* ----- открыли по ссылке ----- */
 // по короткой ссылке показываем готовую картинку с сервера (там есть фото); не загрузилась — рисуем сами
 function showViewImg(on) {
-  const wrap = $('#s-view .card-wrap');
+  const wrap = $('#s-view .card-wrap'), post = $('#s-view [data-act=post]');
+  // старые ссылки (готовая картинка с сервера, фото отдельно не хранится) — без «формата для Сетки»
+  if (post) post.hidden = !!on;
   let im = $('.card-img', wrap);
   if (!on) { if (im) im.remove(); wrap.classList.remove('has-img'); return; }
   if (!im) { im = document.createElement('img'); im.className = 'card-img'; im.alt = 'Новогодняя открытка'; wrap.appendChild(im); }
   im.onload = () => wrap.classList.add('has-img');
-  im.onerror = () => { wrap.classList.remove('has-img'); im.remove(); S.viewImg = ''; };
+  im.onerror = () => { wrap.classList.remove('has-img'); im.remove(); S.viewImg = ''; if (post) post.hidden = false; };
   im.src = S.viewImg;
 }
 function boot() {
