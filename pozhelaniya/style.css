@@ -259,3 +259,16 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round
 .bcap { margin: 0; }
 .bacts { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-top: 4px; }
 @media (prefers-reduced-motion: reduce) { .bcount span { animation: none; } }
+
+/* ---------- секретное сообщение: видит только хозяйка ---------- */
+.secret-tg { display: flex; align-items: center; gap: 8px; width: 100%; margin: -2px 0 14px; padding: 11px 14px; border: 1.5px dashed var(--ink); border-radius: 12px; background: var(--paper); font-size: 15px; font-weight: 600; text-align: left; }
+.secret-tg svg { width: 20px; height: 20px; flex: none; color: var(--red); }
+.secret-tg:hover { background: #FFF6F9; }
+.secret-tg[aria-expanded="true"] { border-style: solid; border-color: var(--red); background: #FFF6F9; }
+.secret-box textarea { background: #FFF6F9; border-color: #F3C6D6; min-height: 104px; padding-bottom: 11px; }
+.secret-box__hint { margin: 0; font-size: 13px; color: var(--muted); }
+.w-secret { margin-top: 14px; padding: 12px 14px 13px; border-radius: 10px; background: #FFF0F5; border: 1.5px dashed #E8467C; }
+.w-secret__k { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: 13px; font-weight: 600; color: #C2185B; }
+.w-secret__k svg, .w-secret-note svg { width: 16px; height: 16px; flex: none; }
+.w-secret__t { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; }
+.w-secret-note { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-size: 13px; color: #C2185B; }

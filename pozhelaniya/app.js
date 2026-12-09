@@ -11,7 +11,7 @@ const API = (LOCAL && q.get('api')) || PROD_API;
 const EMBED = q.has('embed');
 const PREVIEW = q.has('preview');
 const ADMIN = q.has('admin') || location.hash === '#admin';
-const TEXT_MAX = 1000, NAME_MAX = 40, GIF_MAX_MB = 6;
+const TEXT_MAX = 1000, SECRET_MAX = 1000, NAME_MAX = 40, GIF_MAX_MB = 6;
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -26,7 +26,8 @@ const ICON = {
   card: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M13 9h5M13 12h5M13 15h3"/><rect x="5.5" y="8" width="5" height="6" rx=".6"/></svg>',
   gif: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M9.6 10.2H7.8a1.6 1.6 0 0 0-1.6 1.6v.4a1.6 1.6 0 0 0 1.6 1.6h.4a1.4 1.4 0 0 0 1.4-1.4v-.4H8.4M12.3 10.2v3.6M15 13.8v-3.6h2.6M15 12h2"/></svg>',
   x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+  plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.3" r="1.2"/></svg>'
 };
 
 class ApiError extends Error { constructor(code, status) { super(code); this.code = code; this.status = status; } }
@@ -165,8 +166,10 @@ function cardHTML(w, extra = {}) {
     <span class="tape tape--${tape}" aria-hidden="true"></span>
     ${extra.badge || ''}
     ${media(w)}
-    <p class="w-text">${esc(w.text)}</p>
+    ${w.text ? `<p class="w-text">${esc(w.text)}</p>` : ''}
     <p class="w-sign">— ${esc(w.name)}</p>
+    ${w.secret ? `<div class="w-secret"><p class="w-secret__k">${ICON.lock}Секретное сообщение — только тебе</p><p class="w-secret__t">${esc(w.secret)}</p></div>` : ''}
+    ${w.hasSecret ? `<p class="w-secret-note">${ICON.lock}и секретное сообщение — его прочитает только ${HER}</p>` : ''}
     ${pc}
     ${extra.actions || ''}
   </article>`;
@@ -180,6 +183,7 @@ function estimate(w, cw) {
   const perLine = Math.max(12, inner / 8.8);
   h += String(w.text || '').split('\n').reduce((n, p) => n + Math.max(1, Math.ceil(p.length / perLine)), 0) * 25.5;
   if (w.card) h += inner * .88 * ar(w.card) + 44;
+  if (w.secret) h += 60 + Math.ceil(String(w.secret).length / perLine) * 24;
   return h;
 }
 let lastLayout = null;
@@ -311,7 +315,11 @@ function openForm() {
       <h2 class="sheet__t" id="f-t">Твоё пожелание</h2>
       <form id="wf" novalidate>
         <div class="fld"><label for="f-name">Подпись</label><input id="f-name" maxlength="${NAME_MAX}" autocomplete="name" placeholder="Как тебя подписать" required value="${esc(lsGet('wishes.name', ''))}"></div>
-        <div class="fld"><label for="f-text">Пожелание</label><textarea id="f-text" maxlength="${TEXT_MAX}" rows="5" placeholder="${HER}, желаю…" required></textarea><span class="fld__count" id="f-count" aria-live="polite">0 / ${TEXT_MAX}</span></div>
+        <div class="fld"><label for="f-text">Пожелание на доску</label><textarea id="f-text" maxlength="${TEXT_MAX}" rows="5" placeholder="${HER}, желаю…"></textarea><span class="fld__count" id="f-count" aria-live="polite">0 / ${TEXT_MAX}</span></div>
+        <button class="secret-tg" type="button" id="s-tg" aria-expanded="false" aria-controls="s-box">${ICON.lock}<span>Добавить секретное сообщение для ${HER_GEN}</span></button>
+        <div class="fld secret-box" id="s-box" hidden><label for="f-secret">Секретное сообщение</label>
+          <textarea id="f-secret" maxlength="${SECRET_MAX}" rows="4" placeholder="Это прочитает только ${HER}…"></textarea>
+          <p class="secret-box__hint">Его увидит только ${HER}. На доску оно не попадёт, даже вместе с пожеланием. Можно оставить только секретное сообщение — тогда на доске не будет ничего.</p></div>
         <fieldset class="att"><legend>Прикрепить, если хочется</legend>
           <div class="att__row" id="tiles"></div>
           <div class="gifbox" id="gifbox" hidden>
@@ -403,17 +411,22 @@ function openForm() {
     if (/gif/i.test(f.type)) takeGifFile(f); else takeImage('card', f);
   });
 
-  const ta = $('#f-text', el), cnt = $('#f-count', el);
+  const ta = $('#f-text', el), cnt = $('#f-count', el), sec = $('#f-secret', el);
+  $('#s-tg', el).addEventListener('click', e => {
+    const box = $('#s-box', el), open = box.hidden;
+    box.hidden = !open; e.currentTarget.setAttribute('aria-expanded', String(open));
+    if (open) sec.focus();
+  });
   ta.addEventListener('input', () => { cnt.textContent = `${ta.value.length} / ${TEXT_MAX}`; });
   setTimeout(() => ($('#f-name', el).value ? ta : $('#f-name', el)).focus(), 60);
 
   $('#wf', el).addEventListener('submit', async e => {
     e.preventDefault();
-    const name = $('#f-name', el).value.trim(), text = ta.value.trim();
+    const name = $('#f-name', el).value.trim(), text = ta.value.trim(), secret = $('#s-box', el).hidden ? '' : sec.value.trim();
     if (!name) { say('Напиши, как тебя подписать.'); $('#f-name', el).focus(); return; }
-    if (text.length < 2) { say('Напиши хотя бы пару слов.'); ta.focus(); return; }
+    if (text.length < 2 && secret.length < 2) { say('Напиши хотя бы пару слов.'); ta.focus(); return; }
     const go = $('#f-go', el); go.disabled = true; go.textContent = 'Отправляю…'; say('');
-    const fields = { name, text, t: S.token || '' };
+    const fields = { name, text: text.length < 2 ? '' : text, secret, t: S.token || '' };
     if (att.photo) fields.photo = att.photo.blob;
     if (att.card) fields.card = att.card.blob;
     if (att.gif && att.gif.file) fields.gif = att.gif.file;
@@ -421,7 +434,9 @@ function openForm() {
     try {
       const r = await api('add', fields);
       lsSet('wishes.name', name);
-      S.mine.unshift({ id: r.id, key: r.key, name, text, created: Date.now(),
+      const onlySecret = r.status === 'private';
+      // своё пожелание гость видит у себя, пока оно ждёт; секретное только отмечаем — его текст не храним
+      if (!onlySecret) S.mine.unshift({ id: r.id, key: r.key, name, text, created: Date.now(), hasSecret: !!secret,
         photo: att.photo && att.photo.thumb, pw: att.photo && att.photo.w, ph: att.photo && att.photo.h,
         card: att.card && att.card.thumb, cw: att.card && att.card.w, ch: att.card && att.card.h,
         gif: att.gif && att.gif.url, gw: att.gif && att.gif.w, gh: att.gif && att.gif.h });
@@ -429,7 +444,8 @@ function openForm() {
       $('.sheet__card', el).innerHTML = `<div class="thanks">
           <p class="thanks__big" aria-hidden="true">♥</p>
           <h2 class="sheet__t">Спасибо!</h2>
-          <p>Пожелание уже у ${HER_GEN}. На доске оно появится, когда ${HER} его прочитает.</p>
+          <p>${onlySecret ? `Секретное сообщение уже у ${HER_GEN}. Его прочитает только она.`
+            : `Пожелание уже у ${HER_GEN}. На доске оно появится, когда ${HER} его прочитает.${secret ? ' Секретное сообщение увидит только она.' : ''}`}</p>
           <button class="btn btn--primary btn--big btn--wide" type="button" data-close>Хорошо</button>
         </div>`;
       $('[data-close]', el).focus();
@@ -477,11 +493,12 @@ async function adminLoad() {
 }
 function adminRender() {
   const all = A.data.wishes;
-  const by = st => all.filter(w => w.status === st);
-  const tabs = [['pending', 'Новые'], ['approved', 'На доске'], ['rejected', 'Отклонённые']];
+  const by = st => all.filter(w => (st === 'secret' ? !!w.secret : w.status === st));
+  const tabs = [['pending', 'Новые'], ['approved', 'На доске'], ['secret', 'Секретные'], ['rejected', 'Отклонённые']];
   const list = by(A.tab).slice().reverse();
   const acts = w => {
     const b = (act, label, cls = '') => `<button class="btn btn--small ${cls}" type="button" data-act="${act}" data-id="${esc(w.id)}">${label}</button>`;
+    if (w.status === 'private') return b('delete', 'Удалить', 'btn--danger');
     if (w.status === 'pending') return b('approved', 'На доску', 'btn--primary') + b('rejected', 'Отклонить');
     if (w.status === 'approved') return b('pending', 'Убрать с доски') + b('delete', 'Удалить', 'btn--danger');
     return b('approved', 'Всё-таки на доску') + b('delete', 'Удалить', 'btn--danger');
@@ -500,7 +517,7 @@ function adminRender() {
     <section class="board board--admin" id="board">
     </section>`;
   const board = $('#board');
-  board.innerHTML = list.length ? layout(board, list.map(w => ({ w, html: cardHTML(w, { badge: `<span class="badge badge--time">${esc(time(w))}${w.test ? ' · тест' : ''}</span>`, actions: `<div class="w-acts">${acts(w)}</div>` }) })), 90)
+  board.innerHTML = list.length ? layout(board, list.map(w => ({ w, html: cardHTML(w, { badge: `<span class="badge badge--time">${esc(time(w))}${w.test ? ' · тест' : ''}${A.tab === 'secret' ? ' · ' + ({ pending: 'ждёт проверки', approved: 'на доске', rejected: 'отклонено', private: 'только секрет' }[w.status] || '') : ''}</span>`, actions: `<div class="w-acts">${acts(w)}</div>` }) })), 90)
     : `<div class="empty"><p class="empty__t">${A.tab === 'pending' ? 'Новых пожеланий нет' : 'Пусто'}</p></div>`;
   bindZoom($('#board'));
   $$('[data-tab]').forEach(b => b.addEventListener('click', () => { A.tab = b.dataset.tab; adminRender(); }));
