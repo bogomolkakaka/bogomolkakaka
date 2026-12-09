@@ -111,7 +111,7 @@ const gifHostOk = src => { try { const u = new URL(src); return u.protocol === '
 
 /* ---------- окна ---------- */
 let lastFocus = null;
-function openLayer(html, cls, label) {
+function openLayer(html, cls, label, onClose) {
   lastFocus = document.activeElement;
   const el = document.createElement('div');
   el.className = 'layer ' + cls;
@@ -123,6 +123,7 @@ function openLayer(html, cls, label) {
   const close = () => {
     if (!el.isConnected) return;
     el.remove();
+    if (onClose) onClose();
     if (!$('.layer')) document.documentElement.classList.remove('is-locked');
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   };
@@ -149,7 +150,7 @@ const TAPES = ['yellow', 'pink', 'sky', 'yellow', 'sky'];
 function media(w) {
   const by = w.name ? ` от ${w.name}` : '';
   let out = '';
-  if (w.photo) out += `<button class="w-photo" type="button" data-zoom="${esc(w.photo.src)}" data-alt="Фото${esc(by)}"><img src="${esc(w.photo.src)}" alt="Фото${esc(by)}" width="${w.photo.w || 4}" height="${w.photo.h || 3}" loading="lazy"></button>`;
+  if (w.photo) out += `<button class="w-photo${w.photo.h / w.photo.w > 1.6 ? ' w-photo--strip' : ''}" type="button" data-zoom="${esc(w.photo.src)}" data-alt="Фото${esc(by)}"><img src="${esc(w.photo.src)}" alt="Фото${esc(by)}" width="${w.photo.w || 4}" height="${w.photo.h || 3}" loading="lazy"></button>`;
   if (w.gif) out += `<button class="w-gif" type="button" data-zoom="${esc(w.gif.src)}" data-alt="Гифка${esc(by)}" data-noref="1"><img src="${esc(w.gif.src)}" alt="Гифка${esc(by)}" width="${w.gif.w || 4}" height="${w.gif.h || 3}" loading="lazy" referrerpolicy="no-referrer"><span class="chip">GIF</span></button>`;
   return out;
 }
@@ -174,7 +175,7 @@ function cardHTML(w, extra = {}) {
 function estimate(w, cw) {
   const inner = cw - 36, ar = m => (m && m.w && m.h ? m.h / m.w : .75);
   let h = 76;
-  if (w.photo) h += inner * ar(w.photo) + 14;
+  if (w.photo) h += inner * (ar(w.photo) > 1.6 ? .64 : 1) * ar(w.photo) + 14;
   if (w.gif) h += inner * ar(w.gif) + 14;
   const perLine = Math.max(12, inner / 8.8);
   h += String(w.text || '').split('\n').reduce((n, p) => n + Math.max(1, Math.ceil(p.length / perLine)), 0) * 25.5;
@@ -239,7 +240,7 @@ function render() {
       <div class="hero__deco" aria-hidden="true"><span class="stamp">С&nbsp;ДР!</span><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i><i class="dot d4"></i></div>
       <p class="kicker"><span class="sticker">${DAY_LABEL}</span><span class="sticker sticker--pink">день рождения ${HER_GEN}</span></p>
       <h1 class="title">Доска пожеланий</h1>
-      <p class="sub">Оставь ${HER_DAT} пару тёплых слов — и, если хочется, фото, открытку или гифку.</p>
+      <p class="sub">Оставь ${HER_DAT} пару тёплых слов — и, если хочется, снимок из фотобудки, открытку или гифку.</p>
       ${can ? `<button class="btn btn--primary btn--big" type="button" data-write>${ICON.plus}Оставить пожелание</button>
       <p class="hint">На доске пожелание появится, когда ${HER} его прочитает.</p>`
       : `<p class="hint hint--big">Пожелания больше не принимаются — спасибо всем, кто написал!</p>`}
@@ -327,24 +328,32 @@ function openForm() {
   const el = l.el, err = $('#f-err', el);
   const say = (t, ok) => { err.textContent = t || ''; err.classList.toggle('is-ok', !!ok); };
   const tilesEl = $('#tiles', el), gifbox = $('#gifbox', el);
-  const LABEL = { photo: 'Фото', card: 'Открытка', gif: 'GIF' };
+  const LABEL = { photo: 'Фотобудка', card: 'Открытка', gif: 'GIF' };
   const drawTiles = () => {
     tilesEl.innerHTML = ['photo', 'card', 'gif'].map(k => {
       const a = att[k];
       if (a) return `<div class="tile is-full"><img src="${esc(a.preview)}" alt="" ${k === 'gif' ? 'referrerpolicy="no-referrer"' : ''}><span class="tile__k">${LABEL[k]}</span>
         <button class="tile__rm round" type="button" data-rm="${k}" aria-label="Убрать: ${LABEL[k].toLowerCase()}">${ICON.x}</button></div>`;
       if (k === 'gif') return `<button class="tile" type="button" id="t-gif" aria-expanded="${!gifbox.hidden}" aria-controls="gifbox">${ICON.gif}<span>GIF</span></button>`;
+      if (k === 'photo') return `<button class="tile" type="button" id="t-booth">${ICON.photo}<span>Фотобудка</span></button>`;
       return `<label class="tile">${ICON[k]}<span>${LABEL[k]}</span><input type="file" accept="image/*" data-file="${k}" hidden></label>`;
     }).join('');
   };
   drawTiles();
   const setAtt = (k, v) => { if (att[k] && att[k].revoke) URL.revokeObjectURL(att[k].preview); att[k] = v; if (k === 'gif') gifbox.hidden = true; drawTiles(); };
 
+  // фото к пожеланию снимается в фотобудке — с фильтрами и рамками, как в студии
+  async function openBooth() {
+    let stop = () => {};
+    let mod;
+    try { mod = await import('./booth.js?v=2'); } catch (e) { say('Фотобудка не открылась. Обнови страницу и попробуй ещё раз.'); return; }
+    const b = openLayer('<div class="sheet__card booth-card"></div>', 'sheet booth', 'Фотобудка', () => stop());
+    stop = mod.mountBooth(b.el, { close: b.close, onDone: r => setAtt('photo', { blob: r.blob, w: r.w, h: r.h, preview: r.preview, thumb: r.preview }) });
+  }
   async function takeImage(k, f) {
     if (!f) return;
-    if (k === 'photo' && /gif/i.test(f.type) && !att.gif) return takeGifFile(f);
     if (f.size > 30 * 1024 * 1024) { say('Картинка слишком большая. Выбери поменьше.'); return; }
-    say(k === 'photo' ? 'Готовлю фото…' : 'Готовлю открытку…', true);
+    say('Готовлю открытку…', true);
     try {
       const img = await fileImg(f);
       const big = await toJpeg(img, 1400, .85);
@@ -382,6 +391,7 @@ function openForm() {
   tilesEl.addEventListener('click', e => {
     const rm = e.target.closest('[data-rm]'); if (rm) { setAtt(rm.dataset.rm, null); return; }
     if (e.target.closest('#t-gif')) { gifbox.hidden = !gifbox.hidden; drawTiles(); if (!gifbox.hidden) $('#g-url', el).focus(); }
+    if (e.target.closest('#t-booth')) openBooth();
   });
   $('#g-go', el).addEventListener('click', takeGifLink);
   $('#g-url', el).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); takeGifLink(); } });
@@ -390,7 +400,7 @@ function openForm() {
     const f = [...((e.clipboardData && e.clipboardData.files) || [])].find(x => x.type.startsWith('image/'));
     if (!f) return;
     e.preventDefault();
-    if (/gif/i.test(f.type)) takeGifFile(f); else takeImage(att.photo ? 'card' : 'photo', f);
+    if (/gif/i.test(f.type)) takeGifFile(f); else takeImage('card', f);
   });
 
   const ta = $('#f-text', el), cnt = $('#f-count', el);

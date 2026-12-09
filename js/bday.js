@@ -22,7 +22,7 @@ function open(preview) {
   layer.setAttribute('role', 'dialog');
   layer.setAttribute('aria-modal', 'true');
   layer.setAttribute('aria-label', 'Доска пожеланий на день рождения');
-  layer.innerHTML = `<iframe src="pozhelaniya/?embed${preview ? '&preview' : ''}" title="Доска пожеланий"></iframe>`;
+  layer.innerHTML = `<iframe src="pozhelaniya/?embed${preview ? '&preview' : ''}" title="Доска пожеланий" allow="camera"></iframe>`;
   document.body.appendChild(layer);
   document.documentElement.classList.add('bday-on');
   const frame = layer.querySelector('iframe');
