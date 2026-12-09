@@ -2,7 +2,9 @@
 // Доска пожеланий: гости оставляют пожелания, хозяйка проверяет их, одобренные видят все.
 //   GET  api.php?a=list      — одобренные пожелания и открыта ли доска (&preview=1 — и до открытия)
 //   GET  api.php?a=state     — задан ли уже пароль хозяйки
-//   POST a=add               — новое пожелание (name, text; по желанию photo, card, gif или gif_url)
+//   POST a=add               — новое пожелание (name, text; по желанию secret, photo, card, gif или gif_url)
+//                              secret — секретное сообщение: его отдаёт только a=admin, на доску оно не попадает;
+//                              пожелание без text (только секрет) получает статус private и на доску не выходит
 //   POST a=mine / a=remove   — гость узнаёт, что с его пожеланиями, или убирает своё (по ключу из ответа add)
 //   POST a=setup / a=login   — хозяйка задаёт пароль (только пока он не задан) или входит
 //   POST a=admin, a=moderate, a=delete, a=settings, a=logout — модерация (нужен t — ключ входа)
@@ -106,7 +108,7 @@ if ($a === 'logout') {
 }
 if ($a === 'admin') {
     need_admin();
-    $list = array_map(fn($w) => w_public($w) + ['status' => $w['status'], 'test' => !empty($w['test'])], w_all());
+    $list = array_map(fn($w) => w_public($w) + ['status' => $w['status'], 'test' => !empty($w['test']), 'secret' => (string)($w['secret'] ?? '')], w_all());
     out(['wishes' => $list, 'accepting' => w_settings()['accepting'], 'open' => $isOpen, 'openAt' => $openAt]);
 }
 if ($a === 'moderate') {
@@ -114,6 +116,7 @@ if ($a === 'moderate') {
     $w = w_load((string)($_POST['id'] ?? ''));
     $st = (string)($_POST['status'] ?? '');
     if (!$w || !in_array($st, ['approved', 'rejected', 'pending'], true)) fail(400, 'id');
+    if ($w['status'] === 'private' || ($st === 'approved' && trim((string)$w['text']) === '')) fail(400, 'private');
     $w['status'] = $st; $w['decided'] = time();
     if (!w_write_json(w_data() . "/w/{$w['id']}.json", $w)) fail(500, 'write');
     w_rebuild();
@@ -170,7 +173,10 @@ if (!$admin && count_of($dayFile) >= W_PER_DAY) fail(429, 'daily limit');
 $name = w_line($_POST['name'] ?? '', W_NAME_MAX);
 $text = w_text($_POST['text'] ?? '', W_TEXT_MAX);
 if ($name === '') fail(400, 'name');
-if (mb_strlen($text, 'UTF-8') < 2) fail(400, 'text');
+$secret = w_text($_POST['secret'] ?? '', W_SECRET_MAX);
+if (mb_strlen($text, 'UTF-8') < 2 && mb_strlen($secret, 'UTF-8') < 2) fail(400, 'text');
+if (mb_strlen($text, 'UTF-8') < 2) $text = '';
+$status = $text === '' ? 'private' : 'pending';
 
 $id = w_new_id();
 
@@ -230,9 +236,9 @@ $card = take_jpeg('card', w_media() . "/$id-c.jpg");
 $gif = take_gif(w_media() . "/$id.gif") ?? gif_link();
 
 $key = bin2hex(random_bytes(16));
-$rec = ['id' => $id, 'name' => $name, 'text' => $text, 'photo' => $photo, 'card' => $card, 'gif' => $gif,
-        'status' => 'pending', 'created' => time(), 'key' => hash('sha256', $key), 'test' => $admin && !$isOpen];
+$rec = ['id' => $id, 'name' => $name, 'text' => $text, 'secret' => $secret, 'photo' => $photo, 'card' => $card, 'gif' => $gif,
+        'status' => $status, 'created' => time(), 'key' => hash('sha256', $key), 'test' => $admin && !$isOpen];
 if (!w_write_json(w_data() . "/w/$id.json", $rec)) fail(500, 'write');
 if (!$admin) { bump($rateFile); bump($dayFile); }
 
-out(['id' => $id, 'key' => $key, 'status' => 'pending']);
+out(['id' => $id, 'key' => $key, 'status' => $status]);
