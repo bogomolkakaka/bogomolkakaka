@@ -1,0 +1,12 @@
+Options -Indexes
+# здесь лежат только фото, открытки и гифки к пожеланиям; никакие скрипты не выполняются
+<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh|html?|shtml|js|svg|json)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  <FilesMatch "\.(jpg|gif)$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Cache-Control "public, max-age=2592000, immutable"
+  </FilesMatch>
+</IfModule>
