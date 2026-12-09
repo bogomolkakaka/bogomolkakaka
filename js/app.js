@@ -3,6 +3,7 @@ import { $, $$, esc, h, ICON, SECTIONS, HIDDEN_SECTIONS, sound, toast, zoned, re
 import { renderMini } from './player.js';
 import { initStore, state } from './store.js';
 import { BUILTIN, stickerURL } from './stickers.js';
+import { initBday } from './bday.js';
 
 const VIEWS = {
   desk: () => import('./views/desk.js'),
@@ -158,4 +159,5 @@ window.addEventListener('hashchange', route);
   renderTaskbar();
   await initStore();
   route();
+  initBday();
 })();
