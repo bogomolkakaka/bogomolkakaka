@@ -42,7 +42,6 @@ export async function mount(root) {
     <button class="thing thing--cd" type="button" data-thing="cd" id="desk-cd" aria-label="Диски: CD-плеер с твоей музыкой">${discHTML}<span class="thing__label">Диски</span></button>
     <button class="note-phrase" type="button" id="phrase" aria-live="polite"><span>${esc(pick(PHRASES))}</span><small>нажми, чтобы сменить</small></button>
     <span class="decor pencil" aria-hidden="true"></span>
-    <span class="decor ring" aria-hidden="true"></span>
     <span class="decor eraser" aria-hidden="true"></span>
     <span class="decor clip" aria-hidden="true"></span>
     <p class="hint-move">пссс: вещи на столе можно двигать</p>
