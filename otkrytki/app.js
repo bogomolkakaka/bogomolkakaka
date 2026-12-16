@@ -32,11 +32,89 @@ const CARDS = {
 for (const k in CARDS) CARDS[k].sky = SKY[k].split(',').map(Number);
 
 /* ---------- вопросы ----------
+   Логика конструктора «Самозванца»: 4 вопроса, у каждого ответа своя фраза (t), фразы идут
+   на открытке по порядку вопросов: 1-й — первое предложение, 2-й — второе, 3-й — третье,
+   4-й — два заключительных. В каждом режиме 16 фраз и 256 вариантов поздравления.
+   l — подпись ответа, s — режим «себе», f — «друллеге». */
+const Q = [
+  { key: 'mood',
+    title: { s: 'Что поднимало настроение в этом году?', f: 'Что в этом году было здорово делать вместе?' },
+    opts: {
+      s: [
+        { l: 'Время с любимыми людьми', t: 'Как здорово, что в этом году было с кем разделить хорошие моменты.' },
+        { l: 'Вкусная еда', t: 'Как здорово, что в этом году было чем себя побаловать.' },
+        { l: 'Новые места и впечатления', t: 'Как здорово, что в этом году было куда выбраться и что потом вспоминать.' },
+        { l: 'Любимые фильмы, сериалы и музыка', t: 'Как здорово, что в этом году было что посмотреть, послушать и посоветовать друзьям.' }
+      ],
+      f: [
+        { l: 'Решать рабочие задачки', t: 'Как здорово, что в этом году мы были заодно.' },
+        { l: 'Обмениваться мемами', t: 'Как здорово, что иногда нам хватало одного мема, чтобы понять друг друга.' },
+        { l: 'Болтать обо всём', t: 'Как здорово, что с тобой можно обсудить и планы на жизнь, и всякую ерунду.' },
+        { l: 'Делиться новостями (хорошими и не очень)', t: 'Как здорово, что в этом году было с кем разделить и большие радости, и маленькие жизненные драмы.' }
+      ]
+    } },
+  { key: 'thanks',
+    title: { s: 'За что хочется сказать себе спасибо?', f: 'За что хочется сказать друллеге спасибо?' },
+    opts: {
+      s: [
+        { l: 'За то, что не забываю о себе', t: 'Спасибо, что среди тысячи дел находишь время и на себя.' },
+        { l: 'За то, что не боюсь пробовать новое', t: 'Спасибо, что не отказываешься от интересных затей только потому, что немного страшно.' },
+        { l: 'За то, что остаюсь собой', t: 'Спасибо, что позволяешь себе быть собой.' },
+        { l: 'За то, что не теряю чувство юмора', t: 'Спасибо за умение находить повод посмеяться, даже когда день пошёл не по плану.' }
+      ],
+      f: [
+        { l: 'За готовность помочь', t: 'Спасибо за то, что тебе всегда можно написать: «слушай, выручай».' },
+        { l: 'За честность и открытость', t: 'Спасибо, что с тобой можно говорить как есть, не подбирая по полчаса слова.' },
+        { l: 'За то, что делишься знаниями', t: 'Спасибо, что с тобой можно чего-то не знать и спокойно об этом спрашивать.' },
+        { l: 'За то, что рядом легко быть собой', t: 'Спасибо, что рядом с тобой не нужно делать вид, что у меня всегда всё под контролем.' }
+      ]
+    } },
+  { key: 'wish',
+    title: { s: 'Под каким девизом хочется провести 2027 год?', f: 'Чего хочется пожелать друллеге в 2027 году?' },
+    opts: {
+      s: [
+        { l: 'Больше гармонии, меньше суеты', t: 'В 2027 году желаю жить в своём темпе и не переживать, что кто-то успевает больше.' },
+        { l: 'Время больших перемен', t: 'В 2027 году желаю перемен, за которые потом захочется поблагодарить себя.' },
+        { l: 'Жить в кайф', t: 'В 2027 году желаю радоваться жизни не только по пятницам и в отпуске.' },
+        { l: 'Поменьше «надо», побольше «хочу»', t: 'В 2027 году желаю почаще заниматься чем-нибудь просто потому, что хочется.' }
+      ],
+      f: [
+        { l: 'Спокойствия и гармонии', t: 'В 2027 году желаю тебе закрывать ноутбук со спокойной душой, даже если ещё не все дела переделаны.' },
+        { l: 'Интересных возможностей', t: 'В 2027 году желаю тебе побольше предложений, на которые хочется сразу ответить: «о, я в деле!»' },
+        { l: 'Времени на любимые дела', t: 'В 2027 году желаю тебе побольше времени на всё то, ради чего обычно ждёшь выходных.' },
+        { l: 'Приятных неожиданностей', t: 'Пусть в 2027 году будет побольше внезапных поводов для радости посреди обычного вторника.' }
+      ]
+    } },
+  { key: 'gift',
+    title: { s: 'Какой безлимит хочется получить от Деда Мороза?', f: 'Какой безлимит хочется подарить друллеге?' },
+    opts: {
+      s: [
+        { l: 'Сон без будильника', t: 'А от Деда Мороза — бесконечный запас утр без будильника. И пусть все твои тревоги уносят в лес единороги.' },
+        { l: 'Мандарины без косточек', t: 'А от Деда Мороза — горы сладких мандаринов без единой косточки. И пусть все твои заботы утащат к себе еноты.' },
+        { l: 'Денежка, найденная в кармане', t: 'А от Деда Мороза — по неожиданной денежке в каждом кармане. И пусть удача ходит за тобой хвостиком, как котик.' },
+        { l: 'Новые серии любимого сериала', t: 'А от Деда Мороза — неиссякаемый запас новых серий любимого сериала. И пусть моль съест все твои переживания, а свитеры не тронет.' }
+      ],
+      f: [
+        { l: 'Кофе, который не успевает остыть', t: 'А от Деда Мороза — бесконечный запас горячего кофе. И пусть все твои тревоги уносят в лес единороги.' },
+        { l: 'Премии без повода', t: 'А от Деда Мороза — премии просто за красивые глаза. И пусть все твои заботы утащат к себе еноты.' },
+        { l: 'Отменённые созвоны', t: 'А от Деда Мороза — отмены всех двухчасовых созвонов. И пусть удача ходит за тобой хвостиком, как котик.' },
+        { l: 'Такси без повышенного тарифа', t: 'А от Деда Мороза — такси без повышенного тарифа даже в снегопад. И пусть моль съест все твои переживания, а свитеры не тронет.' }
+      ]
+    } }
+];
+// картинка открытки — по ответу на 4-й вопрос (в обоих режимах одни и те же звери: единороги,
+// еноты, котик, моль). Пока Настя рисует новые иллюстрации, стоят подходящие из прежних:
+// 4 йети с ёлкой (лес), 2 Дед Мороз с мешком, 1 мишка с козой, 6 снеговик в одёжке
+const CARD_BY_GIFT = [4, 2, 1, 6];
+const TITLE = { s: 'С Новым годом!', n: 'С Новым годом, {n}!' };
+
+/* ---------- вопросы первой версии (до 16.12.2026) ----------
+   Нужны только чтобы открытки по уже разосланным ссылкам «#v1.…» выглядели как раньше.
    s — подпись варианта в режиме «себе», f — «другу / коллеге», t — фраза на открытке.
    c — «очки» картинкам: какая картинка наберёт больше всех, та и будет на открытке
    (1 мишка с козой, 2 Дед Мороз бежит, 3 шарик, 4 йети с ёлкой, 5 звезда, 6 снеговик).
    При равенстве побеждает картинка из первого вопроса. */
-const Q = [
+const Q1 = [
   { key: 'thing',
     title: { s: 'вспомни одну классную штуку за этот год. Что приходит в голову?',
              f: 'вспомни одну классную штуку про этого человека. Что приходит в голову?' },
@@ -99,7 +177,7 @@ const Q = [
     ] }
 ];
 // фраза-пожелание собирается из вопросов «чего пожелаем» и «что положим в мешок»
-const WISH_TPL = 'Желаю в новом году {wish} — и чтобы {bonus}.';
+const WISH_TPL_V1 = 'Желаю в новом году {wish} — и чтобы {bonus}.';
 
 const optsFor = (q, mode) => Array.isArray(q.opts) ? q.opts : q.opts[mode];
 const labelOf = (o, mode) => o[mode] || o.l;
@@ -121,10 +199,11 @@ function cleanWish(s) {
     .slice(0, WISH_LINES).join('\n').slice(0, WISH_MAX);
 }
 
-// какая картинка достанется: суммируем «очки» всех ответов
-function pickCard(m, a) {
+// какая картинка достанется: сейчас — по ответу на 4-й вопрос; в ссылках первой версии — по «очкам» ответов
+function pickCard(m, a, v) {
+  if (v !== 1) return CARD_BY_GIFT[a[3]] || CARD_BY_GIFT[0];
   const score = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
-  const chosen = Q.map((q, i) => optsFor(q, m)[a[i]]);
+  const chosen = Q1.map((q, i) => optsFor(q, m)[a[i]]);
   chosen.forEach(o => { for (const k in (o.c || {})) score[k] += o.c[k]; });
   const best = Math.max(...Object.values(score));
   const tied = Object.keys(score).filter(k => score[k] === best).map(Number);
@@ -136,14 +215,20 @@ function pickCard(m, a) {
 }
 
 function composeCard(st) {
-  const a = st.a, m = st.m;
-  const thing = Q[0].opts[a[0]], thanks = optsFor(Q[1], m)[a[1]];
-  const wish = Q[2].opts[a[2]], bonus = Q[3].opts[a[3]], greet = Q[4].opts[a[4]];
+  const a = st.a, m = st.m, v = st.v === 1 ? 1 : 2;
   const to = m === 'f' ? clean(st.t, 40).replace(/[!.,]+$/, '') : '';
-  const title = to ? greet.n.replace('{n}', to) : greet.t;
-  const body = [thing.t, thanks.t, WISH_TPL.replace('{wish}', wish.t).replace('{bonus}', bonus.t)].join(' ');
+  let title, body;
+  if (v === 1) {   // открытка по старой ссылке
+    const thing = Q1[0].opts[a[0]], thanks = optsFor(Q1[1], m)[a[1]];
+    const wish = Q1[2].opts[a[2]], bonus = Q1[3].opts[a[3]], greet = Q1[4].opts[a[4]];
+    title = to ? greet.n.replace('{n}', to) : greet.t;
+    body = [thing.t, thanks.t, WISH_TPL_V1.replace('{wish}', wish.t).replace('{bonus}', bonus.t)].join(' ');
+  } else {         // фразы четырёх ответов по порядку
+    title = to ? TITLE.n.replace('{n}', to) : TITLE.s;
+    body = Q.map((q, i) => optsFor(q, m)[a[i]].t).join(' ');
+  }
   return {
-    card: pickCard(m, a),
+    card: pickCard(m, a, v),
     title,
     body: typo(body),
     wish: m === 'f' ? cleanWish(st.w).split('\n').map(typo).join('\n') : '',
@@ -422,9 +507,10 @@ function b64d(s) {
   const bin = atob(s);
   return new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0)));
 }
-function validAnswers(m, a) {
-  if (!Array.isArray(a) || a.length !== Q.length) return false;
-  return Q.every((q, i) => Number.isInteger(a[i]) && a[i] >= 0 && a[i] < optsFor(q, m).length);
+function validAnswers(m, a, v) {
+  const qs = v === 1 ? Q1 : Q;
+  if (!Array.isArray(a) || a.length !== qs.length) return false;
+  return qs.every((q, i) => Number.isInteger(a[i]) && a[i] >= 0 && a[i] < optsFor(q, m).length);
 }
 function encodeState(st) {
   const o = { m: st.m, a: st.a.join('') };
@@ -435,20 +521,21 @@ function encodeState(st) {
     if (clean(st.s, 48)) o.s = clean(st.s, 48);
     if (cleanWish(st.w)) o.w = cleanWish(st.w);
   }
-  return 'v1.' + b64e(JSON.stringify(o));
+  return (st.v === 1 ? 'v1.' : 'v2.') + b64e(JSON.stringify(o));
 }
 function decodeState(hash) {
   try {
     const raw = hash.replace(/^#/, '');
-    if (!raw.startsWith('v1.')) return null;
+    const v = raw.startsWith('v2.') ? 2 : raw.startsWith('v1.') ? 1 : 0;   // v1 — ссылки на открытки до 16.12.2026
+    if (!v) return null;
     const o = JSON.parse(b64d(raw.slice(3)));
     const m = o.m === 's' ? 's' : o.m === 'f' ? 'f' : null;
     const a = String(o.a || '').split('').map(Number);
-    if (a.length === 6) a.splice(2, 1); // ссылки первой версии, где был вопрос про настроение
-    if (!m || !validAnswers(m, a)) return null;
+    if (v === 1 && a.length === 6) a.splice(2, 1); // самые первые ссылки, где был вопрос про настроение
+    if (!m || !validAnswers(m, a, v)) return null;
     const p = Array.isArray(o.p) && o.p.length === 4 && o.p.every(Number.isFinite) && Math.abs(o.p[0]) === 1
       ? { side: o.p[0], y: o.p[1], rot: Math.max(-30, Math.min(30, o.p[2])), seed: o.p[3] | 0 } : null;
-    return { m, a, t: o.t || '', s: o.s || '', w: o.w || '', p };
+    return { v, m, a, t: o.t || '', s: o.s || '', w: o.w || '', p };
   } catch (e) { return null; }
 }
 
@@ -544,7 +631,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const coarse = matchMedia('(pointer: coarse)').matches;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const S = { m: 's', a: [], step: 0, t: '', s: '', w: '', photo: null, view: false };
+const S = { m: 's', v: 2, a: [], step: 0, t: '', s: '', w: '', photo: null, view: false };
 
 const scr = {
   intro: $('#s-intro'), quiz: $('#s-quiz'), result: $('#s-result'), view: $('#s-view')
@@ -703,8 +790,8 @@ function playIntro() {
 /* ----- старт ----- */
 $$('[data-mode]').forEach(b => b.addEventListener('click', () => startQuiz(b.dataset.mode)));
 function startQuiz(m) {
-  S.m = m; S.a = []; S.step = 0; S.view = false;
-  $('#q-mode').textContent = m === 'f' ? 'другу / коллеге' : 'себе';
+  S.m = m; S.v = 2; S.a = []; S.step = 0; S.view = false;
+  $('#q-mode').textContent = m === 'f' ? 'для друллеги' : 'для себя';
   [1, 2, 3, 4, 5, 6].forEach(cardImg);
   show('quiz');
   renderQ();
@@ -742,19 +829,9 @@ function renderQ() {
 const qArt = $('.q-art'), qArtImgs = $$('.q-art-card img');
 const ART_BLUR = [26, 21, 17, 14, 11];   // размытие на каждом вопросе (в точках при ширине картинки 470)
 let artCur = 0, artLayer = 0, artTimer = 0;
-// кто лидирует по уже данным ответам (так же, как выбирается итоговая открытка); 0 — ответов ещё нет
+// картинка зависит от последнего вопроса, так что до конца теста открытка «перебирает» варианты
 function leadCard(m, a) {
-  const chosen = a.map((k, i) => k == null ? null : optsFor(Q[i], m)[k]).filter(Boolean);
-  if (!chosen.length) return 0;
-  const score = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
-  chosen.forEach(o => { for (const k in (o.c || {})) score[k] += o.c[k]; });
-  const best = Math.max(...Object.values(score));
-  const tied = Object.keys(score).filter(k => score[k] === best).map(Number);
-  for (const o of chosen) {
-    const keys = Object.keys(o.c || {}).map(Number).sort((x, y) => o.c[y] - o.c[x]);
-    for (const k of keys) if (tied.includes(k)) return k;
-  }
-  return tied[0];
+  return a.length === Q.length && a.every(k => k != null) ? pickCard(m, a, 2) : 0;
 }
 function artShow(n) {
   if (n === artCur) return;
@@ -777,7 +854,7 @@ function updateArt() {
   artShow(k);
   if (reduce) return;
   artTimer = setInterval(() => {
-    if (scr.quiz.hidden || S.step > 0) { clearInterval(artTimer); return; }
+    if (scr.quiz.hidden) { clearInterval(artTimer); return; }
     k = k % 6 + 1; artShow(k);
   }, 2300);
 }

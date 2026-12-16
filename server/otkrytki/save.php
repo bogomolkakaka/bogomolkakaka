@@ -45,7 +45,7 @@ $desc = clean_text($meta['desc'] ?? '', 200);
 $hash = is_string($meta['hash'] ?? null) ? $meta['hash'] : '';
 $card = (int)($meta['card'] ?? 0);
 if ($title === '' || $card < 1 || $card > 6) fail(400, 'meta');
-if ($hash !== '' && (!preg_match('/^v1\.[A-Za-z0-9_\-]{1,2400}$/', $hash))) fail(400, 'hash');
+if ($hash !== '' && (!preg_match('/^v[12]\.[A-Za-z0-9_\-]{1,2400}$/', $hash))) fail(400, 'hash');
 
 // картинки: только JPEG разумного размера; пересохраняем, чтобы внутри не осталось ничего лишнего
 function take_jpeg(string $field, int $maxBytes, callable $sizeOk, string $dest): void {
