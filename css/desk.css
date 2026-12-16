@@ -5,6 +5,9 @@
   touch-action: manipulation;
 }
 .desk > * { position: absolute; }
+/* вся композиция сдвинута на 2 единицы вправо: так поля слева и справа от вещей одинаковые
+   (отступ добавляется к left каждого предмета, перетаскивание и наведение работают как раньше) */
+.desk > :not(.desk-reset) { margin-left: calc(2 * var(--u)); }
 .mat {
   left: calc(50% - 50 * var(--u)); top: calc(50% - 28 * var(--u)); width: calc(96 * var(--u)); height: calc(60 * var(--u));
   transform: rotate(-2deg); border-radius: calc(1.4 * var(--u));
