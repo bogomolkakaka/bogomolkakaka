@@ -5,9 +5,9 @@ DirectoryIndex index.html
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
-# www и http ведут на https://samozvanec.team
-RewriteCond %{HTTP_HOST} ^www\. [NC,OR]
-RewriteCond %{HTTPS} off
+# www ведёт на https://samozvanec.team (http → https включено в настройках сайта в ispmanager:
+# здесь %{HTTPS} всегда off — шифрование снимает nginx перед Apache, и правило по нему зацикливается)
+RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteRule ^(.*)$ https://samozvanec.team/$1 [R=301,L]
 RewriteRule ^k/([A-Za-z0-9]{8})/?$ card.php?id=$1 [L,QSA]
