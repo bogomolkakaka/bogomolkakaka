@@ -259,24 +259,23 @@ body.modal-open{overflow:hidden}
 }
 
 /* ---------- камера: персонаж держит зеркало, в зеркале — видео с камеры (макет Desktop 1455/1456) ----------
-   Сцена — кадр макета 1440×1086 (img/mirror.webp с прозрачным окном зеркала x 378…1090, y 221…926),
-   растянута на весь экран: масштаб и сдвиг считает camLayout() так, чтобы зеркало, облачко и кнопки
-   всегда были видны, а лишнее уходило за край. Под зеркалом — кнопки из макета: ✓ снять, ↻ другая камера.
-   На телефоне вертикально сцена крупнее и шире экрана (как в макете 390), кнопки крупнее и ниже,
-   а под сценой до низа экрана — сиреневое тело персонажа (.cam-fill). */
+   Сцена — кадр макета 1440×1086 с окном зеркала x 378…1090, y 221…926, растянута на весь экран: масштаб и сдвиг
+   считает camLayout() так, чтобы зеркало, облачко и кнопки всегда были видны, а лишнее уходило за край.
+   Персонаж целиком (img/cam-char.webp, прозрачный фон и прозрачное окно зеркала, рисунок Насти от 23.12.2026)
+   больше кадра: стоит от x −518 до 1637 и от y −4 до 1986, ниже тело продолжается его нижней строкой
+   (img/cam-tail.png), поэтому на любом экране по бокам — тёмный фон и края персонажа, а не обрезанный рисунок.
+   Облачко «ну ты глянь…» — отдельной картинкой (img/cam-bubble.webp). Под зеркалом — кнопки из макета:
+   ✓ снять, ↻ другая камера и «из галереи». На телефоне вертикально сцена крупнее и шире экрана (как в макете 390),
+   кнопки крупнее и ниже. */
 .cam{position:fixed;inset:0;z-index:20;overflow:hidden;background:var(--bg);animation:fade .25s ease both;touch-action:none}
 .cam-scene{position:absolute;left:0;top:0;width:1440px;height:1086px;transform-origin:0 0}
-.cam-fill{position:absolute;left:-1000px;top:980px;width:3440px;height:4000px;background:var(--lav);display:none}
-.cam.phone .cam-fill{display:block}
 .cam-hole{position:absolute;left:378px;top:221px;width:712px;height:705px;overflow:hidden;background:#1F1538}
 .cam-hole video{display:block;width:100%;height:100%;object-fit:cover}
 .cam-hole video.mirror{transform:scaleX(-1)}
-.cam-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
-/* на широком экране сцена уже окна: тело персонажа продолжается за края рисунка сплошной лавандой (без размытия) —
-   слева от y 325 до низа, справа от y 290 до 605, как у краёв mirror.webp */
-.cam-ext{position:absolute;top:0;width:3000px;height:1086px;pointer-events:none}
-.cam-ext.l{right:100%;margin-right:-2px;background:linear-gradient(180deg,transparent 323px,var(--lav) 326px)}
-.cam-ext.r{left:100%;margin-left:-2px;background:linear-gradient(180deg,transparent 288px,var(--lav) 291px,var(--lav) 602px,transparent 605px)}
+.cam-art,.cam-bubble{position:absolute;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.cam-art{left:-518px;top:-4px;width:2155px;height:1990px}
+.cam-tail{position:absolute;left:-518px;top:1984px;width:2155px;height:6000px;background:url(img/cam-tail.png) repeat-y;background-size:100% 1px;pointer-events:none}
+.cam-bubble{left:654px;top:98px;width:482px;height:198px}
 .cam-fb{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:26px;text-align:center}
 .cam-msg{margin:0;font-family:var(--hand);font-weight:700;font-size:30px;line-height:1.35;color:rgba(255,255,255,.82)}
 .cam.live .cam-fb{display:none}
@@ -499,7 +498,6 @@ body.cam-open{overflow:hidden}
 
 <div class="cam" id="cam" hidden role="dialog" aria-modal="true" aria-label="Камера">
   <div class="cam-scene" id="cam-scene">
-    <i class="cam-fill"></i><i class="cam-ext l"></i><i class="cam-ext r"></i>
     <div class="cam-hole">
       <video id="cam-video" playsinline muted autoplay></video>
       <div class="cam-fb">
@@ -511,7 +509,8 @@ body.cam-open{overflow:hidden}
       </div>
       <i class="cam-flash"></i>
     </div>
-    <img class="cam-art" id="cam-art" alt="Персонаж держит зеркало: «ну ты глянь, красота какая»" draggable="false">
+    <img class="cam-art" id="cam-art" alt="Персонаж держит зеркало: «ну ты глянь, красота какая»" draggable="false"><i class="cam-tail"></i>
+    <img class="cam-bubble" id="cam-bubble" alt="" draggable="false">
     <button class="cam-ic shot" id="cam-shoot" type="button" aria-label="Сфотографировать"><img src="img/cam-shot.webp" alt="" draggable="false"></button>
     <button class="cam-ic flip" id="cam-flip" type="button" aria-label="Другая камера" hidden><img src="img/cam-flip.webp" alt="" draggable="false"></button>
     <button class="cam-gal" id="cam-gal" type="button">из галереи</button>
@@ -539,6 +538,6 @@ body.cam-open{overflow:hidden}
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js?v=20261223m"></script>
+<script src="app.js?v=20261223n"></script>
 </body>
 </html>

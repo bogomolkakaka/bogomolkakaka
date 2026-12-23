@@ -1582,7 +1582,7 @@ const cam = $('#cam'), camVideo = $('#cam-video'), camArt = $('#cam-art'), camMs
 const camPhone = matchMedia('(max-width: 760px) and (orientation: portrait)');
 // сцена 1440×1086 на весь экран. Компьютер и телефон боком: крупно, насколько позволяет экран, но так,
 // чтобы облачко, зеркало и кнопки (x 340…1170, y 88…1050) поместились; лишнее уходит за край, а если сцена
-// уже экрана — по бокам тело персонажа продолжается лавандой (.cam-ext).
+// уже экрана — по бокам видно персонажа целиком на тёмном фоне (рисунок шире кадра).
 // Телефон вертикально — как в макете 390: сцена в 1,41 ширины экрана, сдвинута влево, под ней сиреневое тело
 function camLayout() {
   const vw = innerWidth, vh = innerHeight, phone = camPhone.matches;
@@ -1604,7 +1604,7 @@ addEventListener('resize', () => { if (!cam.hidden) camLayout(); });
 let camStream = null, camFacing = 'user', camDevice = '', camMirror = true, camTimer = 0;
 // картинку с зеркалом подгружаем заранее, когда открылся экран с открыткой
 function camArtLoad() {
-  if (!camArt.getAttribute('src')) camArt.src = 'img/mirror.webp';
+  if (!camArt.getAttribute('src')) { camArt.src = 'img/cam-char.webp'; $('#cam-bubble').src = 'img/cam-bubble.webp'; }
 }
 function camState(st) { // wait — включаем, live — видео идёт, fail — камера не включилась
   cam.classList.toggle('live', st === 'live');
