@@ -379,6 +379,87 @@ body.cam-open{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<!-- Самозванец · Яндекс Метрика 115393610 -->
+<script>
+(function (w, d) {
+  'use strict';
+  const id = 115393610;
+  const home = 'https://samozvanec.team/';
+  if (location.hostname.replace(/\.$/, '') !== 'samozvanec.team' || w.__smYM115393610) return;
+  w.__smYM115393610 = true;
+
+  // В ссылке на открытку могут быть ключ, имя и поздравление.
+  // Для всех экранов отправляем один просмотр с адресом главной страницы.
+  let source = '';
+  try { if (d.referrer) source = new URL(d.referrer).origin + '/'; } catch (_) {}
+  const ym = w.ym = w.ym || function () { (ym.a = ym.a || []).push(arguments); };
+  ym.l = ym.l || Date.now();
+  const tag = d.createElement('script');
+  tag.async = true;
+  tag.referrerPolicy = 'origin';
+  tag.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + id;
+  d.head.appendChild(tag);
+  ym(id, 'init', {
+    defer: true, url: home, referrer: source, sendTitle: false,
+    accurateTrackBounce: true, clickmap: false, trackHash: false,
+    trackLinks: false, webvisor: false, disableYtm: true
+  });
+  ym(id, 'hit', home, {referer: source, title: 'Новогодние открытки'});
+
+  function goal(code) { w.ym(id, 'reachGoal', code); }
+
+  // Считаем клики и касания по одному событию click, до блокировки кнопок.
+  // В параметрах только фиксированная категория, без текста элементов и полей.
+  d.addEventListener('click', function (e) {
+    if (!e.isTrusted || !(e.target instanceof Element)) return;
+    const b = e.target.closest('button');
+    let kind = 'Остальное';
+    let code = '';
+    if (b) {
+      if (b.disabled) return;
+      if (b.matches('[data-mode="s"],[data-mode="f"]')) {
+        kind = b.dataset.mode === 's' ? 'Себе' : 'Друллеге';
+        code = 'sm_start';
+      } else if (b.matches('#q-opts .opt')) kind = 'Ответы';
+      else if (b.matches('[data-act="save"],#pv-save')) { kind = 'Сохранить'; code = 'sm_save'; }
+      else if (b.matches('[data-act="share"]')) { kind = 'Поделиться'; code = 'sm_share'; }
+      else if (b.matches('[data-act="post"]')) kind = 'Формат для Сетки';
+      else if (b.id === 'r-again') kind = 'Собрать другую';
+      else if (b.id === 'q-back') kind = 'Назад';
+      else kind = 'Другие кнопки';
+    }
+    w.ym(id, 'params', {'Клики': {[kind]: 1}});
+    if (code) goal(code);
+  }, true);
+
+  // После выбора сайт добавляет класс sel. Цифровые клавиши тоже выбирают ответ.
+  let lastGroup = null;
+  d.addEventListener('click', function (e) {
+    const answer = e.target instanceof Element && e.target.closest('#q-opts button.opt.sel');
+    if (!answer) return;
+    const group = answer.parentElement.firstElementChild;
+    if (!group || group === lastGroup) return;
+    lastGroup = group;
+    goal('sm_answer');
+  });
+
+  // Готовый результат теста учитывается отдельно от просмотра чужой открытки.
+  function monitor() {
+    const result = d.getElementById('s-result');
+    if (!result) return;
+    let shown = false;
+    function check() {
+      if (!result.hidden && !shown) goal('sm_ready');
+      shown = !result.hidden;
+    }
+    new MutationObserver(check).observe(result, {attributes: true, attributeFilter: ['hidden']});
+    check();
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', monitor, {once: true});
+  else monitor();
+})(window, document);
+</script>
+<!-- /Самозванец · Яндекс Метрика -->
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="st5" viewBox="0 0 100 100"><path d="M50.0 7.1Q56.2 19.2 61.5 36.1Q80.3 35.6 94.6 37.5Q84.0 47.4 68.3 58.0Q74.6 75.4 77.2 89.4Q64.7 83.2 50.0 72.5Q36.2 82.0 24.5 87.1Q25.4 74.4 30.0 58.5Q17.0 48.3 8.9 38.6Q21.2 35.7 37.8 35.2Q43.4 18.7 50.0 7.1Z"/></symbol><symbol id="st4" viewBox="0 0 100 100"><path d="M47.8 6.6Q59.2 40.8 97.1 49.6Q59.2 59.2 52.0 94.1Q40.8 59.2 2.3 49.3Q40.8 40.8 47.8 6.6Z"/></symbol><symbol id="spark" viewBox="0 0 100 100"><path d="M51 3C55 30 60 41 97 49C61 56 56 64 50 97C45 66 38 57 3 51C37 44 45 36 51 3Z"/></symbol></svg>
