@@ -648,25 +648,14 @@ function layoutCardH(c, ph, img) {
   // фото и подпись под ним — в координатах фото (центр, наклон), подпись слева от его нижнего края
   let photo = null;
   if (ph && ph.img) {
-    const half = PH_F * HZ_PH / 2, phSig = [];
-    let n = 0, sz = 48, lines = [];
+    let sz = 48, lines = [], w = 0;
     if (c.sig) {
       const sg = fitBlock(ctx, c.sig, hand, 48, 36, 500); sz = sg.size; ctx.font = hand(sz);
-      lines = wrapEven(ctx, c.sig, 500); n = lines.length;
+      lines = wrapEven(ctx, c.sig, 500);
+      w = Math.max(...lines.map(l => ctx.measureText(l).width));
     }
-    const py = Math.min(HZ_PHY, HH - 26 - (n ? half + 56 + (n - 1) * sz * 0.95 : half + 20));
-    if (n) {
-      ctx.font = hand(sz);
-      const w = Math.max(...lines.map(l => ctx.measureText(l).width)), cos = Math.cos(ph.rot * Math.PI / 180);
-      let lx = -half;
-      const over = HZ_PHX + (lx + w + sz * 0.45) * cos - (HW - 24);
-      if (over > 0) lx -= over / cos;
-      lines.forEach((ln, i) => {
-        const b = half + 40 + i * sz * 0.95;
-        phSig.push({ text: ln, font: hand(sz), size: sz, baseline: b, align: 'left', x: lx, x0: lx, x1: lx + ctx.measureText(ln).width, sig: true });
-      });
-    }
-    photo = { x: HZ_PHX, y: py, sig: phSig };
+    const g = { sz, lines, ws: lines.map(l => ctx.measureText(l).width), w };
+    photo = hzPhotoAt(g, ph);
   }
   // персонаж: наклон и отражение, правый край у HZ_RIGHT, середина по высоте; самый крупный, при котором
   // силуэт не заходит на строки текста (с запасом 14) и не дальше edge − 125 в белое поле
@@ -695,6 +684,48 @@ function layoutCardH(c, ph, img) {
   const [pcx, pcy] = place(lo);
   const pic = { cx: pcx, cy: pcy, w: iw * lo, h: ih * lo, mir, ang };
   return { items, edge, pic, photo, W: HW, H: HH };
+}
+// фото на горизонтальной открытке. g — подпись при фото (строки, кегль, ширины), ph — фото.
+// Само по себе фото справа внизу (HZ_PHX, HZ_PHY). Если его перетащили в окне «формат для Сетки» (ph.hx, ph.hy),
+// оно там, где оставили, но целиком внутри открытки вместе со скотчем и подписью. Подпись слева от нижнего края
+// фото; у правого края открытки она съезжает влево под фото.
+const HZ_M = 14;   // отступ фото от края открытки
+function hzPhotoAt(g, ph) {
+  const half = PH_F * HZ_PH / 2, { sz, lines, ws, w } = g, n = lines.length;
+  const rad = ph.rot * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad);
+  // точки контура в координатах фото (до наклона): фото с рваным краем, полоска скотча на правом верхнем углу
+  // (как в drawPhotoGroup, в масштабе HZ_PH) и плашка подписи; right = false — без правого края подписи
+  const h0 = PH_F / 2;
+  const tape = [[62, 28], [62, -28], [-62, 28], [-62, -28]].map(([u, v]) =>
+    [(h0 - 48 + u * 0.5 + v * 0.866) * HZ_PH, (-h0 - 8 - u * 0.866 + v * 0.5) * HZ_PH]);
+  const box = (lx, right = true) => {
+    const pts = [[-half - 4, -half - 4], [half + 4, -half - 4], [half + 4, half + 4], [-half - 4, half + 4], ...tape];
+    if (n) {
+      const top = half + 40 - sz * 0.93, bot = half + 40 + (n - 1) * sz * 0.95 + sz * 0.33;
+      pts.push([lx - sz * 0.45, top], [lx - sz * 0.45, bot]);
+      if (right) pts.push([lx + w + sz * 0.45, top], [lx + w + sz * 0.45, bot]);
+    }
+    return pts.map(([u, v]) => [u * cos - v * sin, u * sin + v * cos]);
+  };
+  const ext = pts => [Math.min(...pts.map(q => q[0])), Math.min(...pts.map(q => q[1])), Math.max(...pts.map(q => q[0])), Math.max(...pts.map(q => q[1]))];
+  let x, y, lx = -half;
+  const moved = ph.hx != null && ph.hy != null;
+  if (!moved) {
+    x = HZ_PHX;
+    y = Math.min(HZ_PHY, HH - 26 - (n ? half + 56 + (n - 1) * sz * 0.95 : half + 20));
+  } else {
+    // по горизонтали: фото со скотчем и левый край подписи — внутри; правый край подписи догоняем сдвигом ниже
+    const own = ext(box(lx, false));
+    x = clamp(ph.hx, HZ_M - own[0], HW - HZ_M - own[2]);
+  }
+  if (n) {
+    const over = x + (lx + w + sz * 0.45) * Math.cos(rad) - (HW - 24);
+    if (over > 0) lx -= over / Math.cos(rad);
+  }
+  const all = ext(box(lx));
+  if (moved) y = clamp(ph.hy, HZ_M - all[1], HH - HZ_M - all[3]);
+  const sig = lines.map((ln, i) => ({ text: ln, font: `400 ${sz}px ${F_TITLE}`, size: sz, baseline: half + 40 + i * sz * 0.95, align: 'left', x: lx, x0: lx, x1: lx + ws[i], sig: true }));
+  return { x, y, sig, box: all, moved, g };
 }
 function paintCardH(ctx, L, img, ph, k) {
   ctx.save();
@@ -725,17 +756,20 @@ function paintCardH(ctx, L, img, ph, k) {
     ctx.fillText(it.text, it.x, it.baseline);
   }
   paintSig(ctx, L.items, false);
-  if (L.photo && ph && ph.img) {
-    ctx.save();
-    ctx.translate(L.photo.x, L.photo.y);
-    ctx.rotate(ph.rot * Math.PI / 180);
-    ctx.save();
-    ctx.scale(HZ_PH, HZ_PH);
-    drawPhotoGroup(ctx, k * HZ_PH, Object.assign({}, ph, { side: 1 }));
-    ctx.restore();
-    paintSig(ctx, L.photo.sig, true, false);
-    ctx.restore();
-  }
+  ctx.restore();
+  paintPhotoH(ctx, L, ph, k);
+}
+// фото со скотчем и подписью под ним — отдельно, чтобы в окне «формат для Сетки» двигать его поверх готового фона
+function paintPhotoH(ctx, L, ph, k) {
+  if (!L.photo || !ph || !ph.img) return;
+  ctx.save();
+  ctx.translate(L.photo.x, L.photo.y);
+  ctx.rotate(ph.rot * Math.PI / 180);
+  ctx.save();
+  ctx.scale(HZ_PH, HZ_PH);
+  drawPhotoGroup(ctx, k * HZ_PH, Object.assign({}, ph, { side: 1 }));
+  ctx.restore();
+  paintSig(ctx, L.photo.sig, true, false);
   ctx.restore();
 }
 
@@ -1291,7 +1325,7 @@ function resetPhotoPos() {   // справа, посередине свобод�
 function setPhoto(canvas) {
   const keep = S.photo;
   S.photo = { img: canvas, seed: (Math.random() * 1e9) | 0, side: 1, y: 0 };
-  if (keep) { S.photo.side = keep.side; S.photo.y = keep.y; S.photo.rot = keep.rot; } else resetPhotoPos();
+  if (keep) { S.photo.side = keep.side; S.photo.y = keep.y; S.photo.rot = keep.rot; S.photo.hx = keep.hx; S.photo.hy = keep.hy; } else resetPhotoPos();
   updatePhotoUi();
   redraw();
 }
@@ -1724,18 +1758,148 @@ async function savePng(btn) {
   } finally { btn.disabled = false; }
 }
 $$('[data-act=save]').forEach(b => b.addEventListener('click', e => savePng(e.currentTarget)));
-// «формат для Сетки»: горизонтальная картинка с полученной открыткой
-async function savePost(btn) {
+// «формат для Сетки»: окно с горизонтальной открыткой. Фото на ней можно перетащить (мышкой, пальцем или стрелками),
+// потом «скачать». Картинку для скачивания готовим заранее и после каждого перемещения, чтобы на телефоне
+// меню «поделиться» открывалось сразу по нажатию.
+const pv = $('#pv'), pvCv = $('#pv-cv'), pvSave = $('#pv-save'), pvReset = $('#pv-reset'), pvHint = $('#pv-hint');
+const pvS = { L: null, img: null, base: null, k: 1, blob: null, job: 0, wait: null, from: null, own: false, raf: 0, drag: null };
+async function openPost(btn) {
   btn.disabled = true;
   try {
-    const cv = await renderPost();
-    const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92));
+    await fontsReady();
+    pvS.img = await imgReady(cardImg(composeCard(S).card));
+  } catch (e) { pvS.img = null; }
+  btn.disabled = false;
+  pvS.from = btn;
+  pvS.own = !document.body.classList.contains('modal-open');
+  document.body.classList.add('modal-open');
+  pv.hidden = false;
+  pv.classList.remove('enter'); void pv.offsetWidth; pv.classList.add('enter');
+  pvLayout();
+  pvPrepare();
+  pvSave.focus({ preventScroll: true });
+}
+function closePost() {
+  if (pv.hidden) return;
+  pv.hidden = true;
+  pvS.drag = null;
+  if (pvS.own) document.body.classList.remove('modal-open');
+  if (pvS.from && !pvS.from.closest('[hidden]')) pvS.from.focus({ preventScroll: true });
+}
+// размер холста по месту в окне; фон (всё, кроме фото) рисуем один раз, фото — поверх при каждом движении
+function pvLayout() {
+  if (pv.hidden) return;
+  const has = !!(S.photo && S.photo.img);
+  pvHint.hidden = !has;
+  pvCv.classList.toggle('movable', has);
+  pvCv.tabIndex = has ? 0 : -1;
+  pvCv.setAttribute('aria-label', has ? 'Открытка для Сетки. Фото можно двигать стрелками' : 'Открытка для Сетки');
+  pvS.L = layoutCardH(composeCard(S), S.photo, pvS.img);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const px = Math.max(1, Math.round(pvCv.clientWidth * dpr));
+  pvS.k = px / HW;
+  pvCv.width = px; pvCv.height = Math.round(HH * pvS.k);
+  const base = pvS.base || (pvS.base = document.createElement('canvas'));
+  base.width = pvCv.width; base.height = pvCv.height;
+  const bx = base.getContext('2d');
+  bx.setTransform(pvS.k, 0, 0, pvS.k, 0, 0);
+  paintCardH(bx, pvS.L, pvS.img, null, pvS.k);
+  pvPaint();
+}
+function pvPaint() {
+  const L = pvS.L;
+  if (!L) return;
+  if (L.photo && S.photo) L.photo = hzPhotoAt(L.photo.g, S.photo);
+  const x = pvCv.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.drawImage(pvS.base, 0, 0);
+  x.setTransform(pvS.k, 0, 0, pvS.k, 0, 0);
+  paintPhotoH(x, L, S.photo, pvS.k);
+  pvReset.hidden = !(S.photo && S.photo.hx != null);
+}
+function pvPrepare() {
+  const id = ++pvS.job;
+  pvS.blob = null;
+  pvS.wait = renderPost().then(cv => toJpeg(cv, 0.92)).then(b => { if (id === pvS.job) pvS.blob = b; return b; });
+  pvS.wait.catch(() => {});
+  return pvS.wait;
+}
+function pvMoved() { pvS.job++; pvS.blob = null; pvS.wait = null; }
+// перетаскивание: попали в фото (вместе со скотчем и подписью) — тянем; отпустили — запоминаем место
+const pvAt = e => {
+  const r = pvCv.getBoundingClientRect();
+  return [(e.clientX - r.left) * HW / r.width, (e.clientY - r.top) * HH / r.height];
+};
+const pvOnPhoto = ([x, y]) => {
+  const P = pvS.L && pvS.L.photo;
+  return !!(P && S.photo && x > P.x + P.box[0] - 8 && x < P.x + P.box[2] + 8 && y > P.y + P.box[1] - 8 && y < P.y + P.box[3] + 8);
+};
+pvCv.addEventListener('pointerdown', e => {
+  const at = pvAt(e);
+  if (!pvOnPhoto(at)) return;
+  e.preventDefault();
+  pvCv.setPointerCapture(e.pointerId);
+  pvCv.classList.add('drag');
+  const P = pvS.L.photo;
+  pvS.drag = { id: e.pointerId, x: at[0], y: at[1], px: P.x, py: P.y };
+  pvMoved();
+});
+pvCv.addEventListener('pointermove', e => {
+  const d = pvS.drag;
+  if (!d) { pvCv.classList.toggle('over', pvOnPhoto(pvAt(e))); return; }
+  if (e.pointerId !== d.id) return;
+  const [x, y] = pvAt(e);
+  S.photo.hx = d.px + x - d.x;
+  S.photo.hy = d.py + y - d.y;
+  cancelAnimationFrame(pvS.raf);
+  pvS.raf = requestAnimationFrame(pvPaint);
+});
+const pvDrop = e => {
+  if (!pvS.drag || e.pointerId !== pvS.drag.id) return;
+  pvS.drag = null;
+  pvCv.classList.remove('drag');
+  cancelAnimationFrame(pvS.raf);
+  pvPaint();
+  const P = pvS.L.photo;
+  if (S.photo && P) { S.photo.hx = P.x; S.photo.hy = P.y; }   // запоминаем уже поставленное в границы место
+  pvPrepare();
+};
+pvCv.addEventListener('pointerup', pvDrop);
+pvCv.addEventListener('pointercancel', pvDrop);
+pvCv.addEventListener('pointerleave', () => { if (!pvS.drag) pvCv.classList.remove('over'); });
+let pvKeyT = 0;
+pvCv.addEventListener('keydown', e => {
+  const P = pvS.L && pvS.L.photo;
+  if (!P || !S.photo) return;
+  const st = e.shiftKey ? 60 : 16;
+  const d = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
+  if (!d) return;
+  e.preventDefault();
+  S.photo.hx = P.x + d[0]; S.photo.hy = P.y + d[1];
+  pvMoved();
+  pvPaint();
+  S.photo.hx = pvS.L.photo.x; S.photo.hy = pvS.L.photo.y;
+  clearTimeout(pvKeyT);
+  pvKeyT = setTimeout(pvPrepare, 250);
+});
+pvReset.addEventListener('click', () => {
+  if (!S.photo) return;
+  delete S.photo.hx; delete S.photo.hy;
+  pvMoved();
+  pvPaint();
+  pvPrepare();
+  pvCv.focus({ preventScroll: true });
+});
+pvSave.addEventListener('click', async () => {
+  pvSave.disabled = true;
+  try {
+    const blob = pvS.blob || await (pvS.wait || pvPrepare());
     const file = new File([blob], 'otkrytka-dlya-setki.jpg', { type: 'image/jpeg' });
     if (coarse && navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: 'Новогодняя открытка' }); return; }
       catch (e) {
         if (e && e.name === 'AbortError') return;
-        if (e && e.name === 'NotAllowedError') { toast('Картинка готова — нажми «формат для Сетки» ещё раз'); return; }
+        if (e && e.name === 'NotAllowedError') { toast('Картинка готова — нажми «скачать» ещё раз'); return; }
       }
     }
     const a = document.createElement('a');
@@ -1746,12 +1910,19 @@ async function savePost(btn) {
     toast('Картинка для Сетки сохранена');
   } catch (e) {
     toast('Не получилось сохранить, попробуй ещё раз');
-  } finally { btn.disabled = false; }
-}
-$$('[data-act=post]').forEach(b => b.addEventListener('click', e => savePost(e.currentTarget)));
+  } finally { pvSave.disabled = false; }
+});
+$$('[data-act=pv-close]').forEach(b => b.addEventListener('click', closePost));
+pv.addEventListener('click', e => { if (e.target === pv) closePost(); });
+window.addEventListener('resize', () => { if (!pv.hidden) pvLayout(); });
+$$('[data-act=post]').forEach(b => b.addEventListener('click', e => openPost(e.currentTarget)));
 // окно с открыткой закрывается по клику мимо него и по Esc — дальше человек видит стартовый экран
 scr.view.addEventListener('click', e => { if (e.target === scr.view) $('#s-view .vm-own').click(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !scr.view.hidden && cam.hidden) $('#s-view .vm-own').click(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!pv.hidden) { closePost(); return; }
+  if (!scr.view.hidden && cam.hidden) $('#s-view .vm-own').click();
+});
 $$('[data-act=own]').forEach(b => b.addEventListener('click', () => {
   history.replaceState(null, '', location.pathname);
   S.view = false; S.viewImg = ''; S.photo = null; S.t = S.s = S.w = '';
