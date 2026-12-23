@@ -44,7 +44,7 @@ $title = clean_text($meta['title'] ?? '', 120);
 $desc = clean_text($meta['desc'] ?? '', 200);
 $hash = is_string($meta['hash'] ?? null) ? $meta['hash'] : '';
 $card = (int)($meta['card'] ?? 0);
-if ($title === '' || $card < 1 || $card > 6) fail(400, 'meta');
+if ($title === '' || $card < 1 || $card > 20) fail(400, 'meta');   // номер персонажа: 1–20 (до 23.12.2026 — картинки 1–6)
 if ($hash !== '' && (!preg_match('/^v[12]\.[A-Za-z0-9_\-]{1,2400}$/', $hash))) fail(400, 'hash');
 
 // картинки: только JPEG разумного размера; пересохраняем, чтобы внутри не осталось ничего лишнего
