@@ -335,6 +335,15 @@ function layoutCard(c, ph) {
   }
   y += 40 + bs * 0.72;
   bl.forEach((ln, i) => { if (i) y += bs * 1.263; add(ln, bFont(bs), bs, y, 'center', W / 2, C_BODY); });
+  let letterSig = null;
+  if (c.sig && SIG_POS === 'letter') {   // подпись под текстом справа, как в письме
+    const sg = fitBlock(ctx, c.sig, hand, 61, 42, MAXW * 0.62), first = items.length;
+    let by = y + bs * 0.23 + 14 + sg.size * 0.7;
+    sg.lines.forEach((ln, i) => { if (i) by += sg.size * 0.95; add(ln, hand(sg.size), sg.size, by, 'right', W - PADX, C_HAND, true, 0.1); });
+    items.slice(first).forEach(it => { it.sig = true; });
+    y = by + sg.size * 0.1 - bs * 0.23 + 6;
+    letterSig = true;
+  }
   const crest = Math.round(y + bs * 0.23 + 44);   // верх полукругов фестона
   const base = crest + SC_D;                       // отсюда сиреневое поле сплошное
   let top = crest + 8, bottom = H - 48;            // куда помещается персонаж
@@ -361,10 +370,18 @@ function layoutCard(c, ph) {
   const phDef = Math.round((phMin + phMax) / 2);
   const phY = ph ? clamp(ph.y, phMin, phMax) : 0;
   // подпись: при фото — под ним, при пожелании — справа под ним, иначе — внизу по центру
-  if (c.sig) {
-    const sg = fitBlock(ctx, c.sig, hand, 61, 42, MAXW * 0.62);
+  if (c.sig && !letterSig) {
+    const sg = fitBlock(ctx, c.sig, hand, 61, 42, MAXW * 0.62), first = items.length;
     const lh = sg.size * 0.95, n = sg.lines.length, f = hand(sg.size), asc = sg.size * 0.7;
-    if (ph) {
+    if (SIG_POS === 'corner') {   // всегда внизу справа
+      const by = H - 46 - (n - 1) * lh;
+      sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, 'right', W - PADX, C_HAND, false, HD));
+      bottom = by - asc - 16;
+    } else if (SIG_POS === 'stack') {   // по центру под пожеланием (или сразу под фестоном)
+      const by = (c.wish ? wishBottom + 26 : crest + 59) + asc;
+      sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, 'center', W / 2, C_HAND, true, HD));
+      top = by + (n - 1) * lh + sg.size * HD + 24;
+    } else if (ph) {
       const edge = photoX(ph) + ph.side * (PH_F / 2 - 24);
       const by = Math.min(phY + PH_F / 2 + 22 + asc, H - 36 - (n - 1) * lh);
       sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, ph.side > 0 ? 'right' : 'left', edge, C_HAND, false, HD));
@@ -375,8 +392,9 @@ function layoutCard(c, ph) {
     } else {
       const by = H - 46 - (n - 1) * lh;
       sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, 'center', W / 2, C_HAND, false, HD));
-      bottom = by - asc - 16;
+      bottom = by - asc - 16 - SIG_PAD[SIG_STYLE];
     }
+    items.slice(first).forEach(it => { it.sig = true; });
   }
   // персонаж: стоит внизу и растёт, пока силуэт не подойдёт к тексту (чуть задеть хвостики букв можно,
   // читаться всё должно); чем короче текст, тем он крупнее. Если места мало — не меньше MIN_H, тогда
@@ -439,10 +457,78 @@ function paintCard(ctx, L, img, round = true) {
   if (img && img.complete && img.naturalWidth) ctx.drawImage(img, L.pic.x, L.pic.y, L.pic.w, L.pic.h);
   ctx.textBaseline = 'alphabetic';
   for (const it of L.items) {
+    if (it.sig) continue;
     ctx.font = it.font;
     ctx.fillStyle = it.color;
     ctx.textAlign = it.align;
     ctx.fillText(it.text, it.x, it.baseline);
+  }
+  paintSig(ctx, L);
+  ctx.restore();
+}
+
+/* ---------- подпись «от кого» ----------
+   Подпись чуть наклонена и украшена: swash — росчерк снизу, pill — на розовой плашке,
+   paper — на бумажке со скотчем, heart — с сердечком, plain — просто текст. */
+let SIG_STYLE = 'pillw', SIG_POS = 'now';
+const SIG_PAD = { plain: 0, swash: 18, pill: 14, pillw: 14, paper: 18, heart: 0 };   // сколько места занимает украшение снизу
+function heartPath(ctx, x, y, r) {
+  ctx.beginPath();
+  ctx.moveTo(x, y + r * 0.9);
+  ctx.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.75, y - r * 1.2, x, y - r * 0.45);
+  ctx.bezierCurveTo(x + r * 0.75, y - r * 1.2, x + r * 1.5, y - r * 0.1, x, y + r * 0.9);
+  ctx.closePath();
+}
+function paintSig(ctx, L) {
+  const sig = L.items.filter(it => it.sig);
+  if (!sig.length) return;
+  const size = sig[0].size, st = SIG_STYLE;
+  const x0 = Math.min(...sig.map(i => i.x0)), x1 = Math.max(...sig.map(i => i.x1));
+  const top = sig[0].baseline - size * 0.72, bot = sig[sig.length - 1].baseline + size * 0.12;
+  const cx = (x0 + x1) / 2, cy = (top + bot) / 2, w = x1 - x0, h = bot - top;
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (st !== 'plain') ctx.rotate((sig[0].align === 'left' ? 3 : -3) * Math.PI / 180);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (st === 'pill' || st === 'pillw') {
+    const pw = w + size * 0.9, ph = h + size * 0.42;
+    ctx.save();
+    if (st === 'pillw') { ctx.shadowColor = 'rgba(40, 12, 70, .16)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; }
+    ctx.fillStyle = st === 'pillw' ? '#FFFFFF' : '#F7DEFB';
+    roundRect(ctx, -pw / 2, -ph / 2, pw, ph, ph / 2);
+    ctx.fill();
+    ctx.restore();
+  } else if (st === 'paper') {
+    const pw = w + size * 0.8, ph = h + size * 0.5, rand = rng(Math.round(w * 7));
+    ctx.save();
+    ctx.shadowColor = 'rgba(40, 12, 70, .18)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.rect(-pw / 2, -ph / 2, pw, ph); ctx.fill();
+    ctx.restore();
+    ctx.save();   // полоска скотча на левом краю
+    ctx.translate(-pw / 2 + 4, -ph / 2 + 6); ctx.rotate(-38 * Math.PI / 180);
+    ctx.fillStyle = TAPE; ctx.fillRect(-34, -15, 68, 30);
+    ctx.restore();
+    void rand;
+  } else if (st === 'swash') {   // росчерк: волна под подписью и петелька вверх на конце
+    const y = h / 2 + size * 0.12;
+    ctx.strokeStyle = C_HAND; ctx.lineWidth = size * 0.065;
+    ctx.beginPath();
+    ctx.moveTo(-w / 2 - size * 0.1, y + size * 0.05);
+    ctx.bezierCurveTo(-w / 6, y + size * 0.22, w / 5, y - size * 0.08, w / 2 + size * 0.25, y);
+    ctx.bezierCurveTo(w / 2 + size * 0.55, y + size * 0.05, w / 2 + size * 0.55, y - size * 0.35, w / 2 + size * 0.3, y - size * 0.32);
+    ctx.stroke();
+  } else if (st === 'heart') {
+    const hx = w / 2 + size * 0.22, hy = -size * 0.14, hr = size * 0.3;
+    ctx.fillStyle = '#F25C8E'; heartPath(ctx, hx, hy, hr); ctx.fill();
+    ctx.strokeStyle = C_HAND; ctx.lineWidth = size * 0.055; heartPath(ctx, hx, hy, hr); ctx.stroke();
+  }
+  ctx.fillStyle = C_HAND; ctx.textBaseline = 'alphabetic';
+  const shift = st === 'heart' ? -size * 0.32 : 0;   // текст чуть влево, чтобы сердечко поместилось
+  for (const it of sig) {
+    ctx.font = it.font;
+    ctx.textAlign = it.align;
+    ctx.fillText(it.text, it.x - cx + shift, it.baseline - cy);
   }
   ctx.restore();
 }
@@ -632,7 +718,7 @@ function drawOgScene(x, card, pad, opts) {
   }
 }
 
-window.OTK = { Q, PICS, composeCard, layoutCard, paintCard, paintPhoto, cardImg, imgReady, fontsReady, encodeState, drawOgScene, renderCard, W, H };
+window.OTK = { setSig: v => { SIG_STYLE = v; }, setSigPos: v => { SIG_POS = v; }, Q, PICS, composeCard, layoutCard, paintCard, paintPhoto, cardImg, imgReady, fontsReady, encodeState, drawOgScene, renderCard, W, H };
 
 /* ================= интерфейс ================= */
 const app = document.getElementById('app');
