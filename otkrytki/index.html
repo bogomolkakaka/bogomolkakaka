@@ -259,20 +259,23 @@ body.modal-open{overflow:hidden}
 }
 
 /* ---------- камера: персонаж держит зеркало, в зеркале — видео с камеры (макет Desktop 1455/1456) ----------
-   Сцена — кадр макета 1440×1086 (img/mirror.webp с прозрачным окном зеркала x 378…1090, y 221…926),
-   растянута на весь экран: масштаб и сдвиг считает camLayout() так, чтобы зеркало, облачко и кнопки
-   всегда были видны, а лишнее уходило за край. Под зеркалом — кнопки из макета: ✓ снять, ↻ другая камера.
-   На телефоне вертикально сцена крупнее и шире экрана (как в макете 390), кнопки крупнее и ниже,
-   а под сценой до низа экрана — сиреневое тело персонажа (.cam-fill). */
+   Сцена — кадр макета 1440×1086 с окном зеркала x 378…1090, y 221…926, растянута на весь экран: масштаб и сдвиг
+   считает camLayout() так, чтобы зеркало, облачко и кнопки всегда были видны, а лишнее уходило за край.
+   Персонаж целиком (img/cam-char.webp, прозрачный фон и прозрачное окно зеркала, рисунок Насти от 23.12.2026)
+   больше кадра: стоит от x −518 до 1637 и от y −4 до 1986, ниже тело продолжается его нижней строкой
+   (img/cam-tail.png), поэтому на любом экране по бокам — тёмный фон и края персонажа, а не обрезанный рисунок.
+   Облачко «ну ты глянь…» — отдельной картинкой (img/cam-bubble.webp). Под зеркалом — кнопки из макета:
+   ✓ снять, ↻ другая камера и «из галереи». На телефоне вертикально сцена крупнее и шире экрана (как в макете 390),
+   кнопки крупнее и ниже. */
 .cam{position:fixed;inset:0;z-index:20;overflow:hidden;background:var(--bg);animation:fade .25s ease both;touch-action:none}
 .cam-scene{position:absolute;left:0;top:0;width:1440px;height:1086px;transform-origin:0 0}
-.cam-fill{position:absolute;left:-1000px;top:980px;width:3440px;height:4000px;background:var(--lav);display:none}
-.cam.phone .cam-fill{display:block}
 .cam-hole{position:absolute;left:378px;top:221px;width:712px;height:705px;overflow:hidden;background:#1F1538}
 .cam-hole video{display:block;width:100%;height:100%;object-fit:cover}
 .cam-hole video.mirror{transform:scaleX(-1)}
-.cam-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
-.cam.fade-x .cam-art{-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.cam-art,.cam-bubble{position:absolute;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.cam-art{left:-518px;top:-4px;width:2155px;height:1990px}
+.cam-tail{position:absolute;left:-518px;top:1984px;width:2155px;height:6000px;background:url(img/cam-tail.png) repeat-y;background-size:100% 1px;pointer-events:none}
+.cam-bubble{left:654px;top:98px;width:482px;height:198px}
 .cam-fb{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:26px;text-align:center}
 .cam-msg{margin:0;font-family:var(--hand);font-weight:700;font-size:30px;line-height:1.35;color:rgba(255,255,255,.82)}
 .cam.live .cam-fb{display:none}
@@ -292,10 +295,15 @@ body.modal-open{overflow:hidden}
 .cam.phone .cam-ic.flip{--x:878px;--y:1094px;--d:238px}
 .cam:not(.live) .cam-ic.shot{opacity:.45;pointer-events:none}
 .cam.fail .cam-ic.shot{display:none}
-.cam-gal{position:absolute;left:max(20px, env(safe-area-inset-left));bottom:max(20px, env(safe-area-inset-bottom));padding:12px 22px;border:0;border-radius:999px;background:rgba(42,28,74,.86);color:#fff;font-size:16px;line-height:1.2}
-.cam.phone .cam-gal{left:50%;transform:translateX(-50%);white-space:nowrap}
+/* «из галереи» — рядом с кнопками камеры, в той же сцене и с тем же наклоном; если второй камеры нет — на месте ↻.
+   На телефоне вертикально — под кнопками */
+.cam-gal{position:absolute;left:var(--x);top:var(--y);height:var(--h);padding:0 var(--p);border:var(--bw) solid #fff;border-radius:999px;background:var(--ink);color:#fff;font-family:var(--hand);font-weight:700;font-size:var(--f);line-height:1;white-space:nowrap;transform:translate(-50%,-50%) rotate(-9deg);transition:transform .15s;-webkit-tap-highlight-color:transparent;--x:935px;--y:994px;--h:72px;--p:30px;--f:30px;--bw:4px}
+.cam-ic.flip[hidden] + .cam-gal{--x:805px;--y:985px}
+.cam.phone .cam-gal{--x:735px;--y:1290px;--h:150px;--p:62px;--f:62px;--bw:7px}
+.cam.phone .cam-ic.flip[hidden] + .cam-gal{--x:930px;--y:1095px}
+@media (hover:hover){.cam-gal:hover{transform:translate(-50%,-50%) rotate(-9deg) scale(1.06)}}
+.cam-gal:active{transform:translate(-50%,-50%) rotate(-9deg) scale(.94)}
 .cam.fail .cam-gal{display:none}
-@media (hover:hover){.cam-gal:hover{background:var(--bg)}}
 .cam-x{position:absolute;top:max(16px, env(safe-area-inset-top));right:max(16px, env(safe-area-inset-right));display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:rgba(42,28,74,.78);color:#fff}
 .cam-x svg{width:20px;height:20px}
 @media (hover:hover){.cam-x:hover{background:var(--bg)}}
@@ -490,7 +498,6 @@ body.cam-open{overflow:hidden}
 
 <div class="cam" id="cam" hidden role="dialog" aria-modal="true" aria-label="Камера">
   <div class="cam-scene" id="cam-scene">
-    <i class="cam-fill"></i>
     <div class="cam-hole">
       <video id="cam-video" playsinline muted autoplay></video>
       <div class="cam-fb">
@@ -502,11 +509,12 @@ body.cam-open{overflow:hidden}
       </div>
       <i class="cam-flash"></i>
     </div>
-    <img class="cam-art" id="cam-art" alt="Персонаж держит зеркало: «ну ты глянь, красота какая»" draggable="false">
+    <img class="cam-art" id="cam-art" alt="Персонаж держит зеркало: «ну ты глянь, красота какая»" draggable="false"><i class="cam-tail"></i>
+    <img class="cam-bubble" id="cam-bubble" alt="" draggable="false">
     <button class="cam-ic shot" id="cam-shoot" type="button" aria-label="Сфотографировать"><img src="img/cam-shot.webp" alt="" draggable="false"></button>
     <button class="cam-ic flip" id="cam-flip" type="button" aria-label="Другая камера" hidden><img src="img/cam-flip.webp" alt="" draggable="false"></button>
+    <button class="cam-gal" id="cam-gal" type="button">из галереи</button>
   </div>
-  <button class="cam-gal" id="cam-gal" type="button">выбрать из галереи</button>
   <button class="cam-x" id="cam-cancel" type="button" aria-label="Закрыть камеру"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
 <!-- «формат для Сетки»: предпросмотр горизонтальной открытки 1280×890, фото можно передвинуть, потом скачать -->
@@ -530,6 +538,6 @@ body.cam-open{overflow:hidden}
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js?v=20261223l"></script>
+<script src="app.js?v=20261223n"></script>
 </body>
 </html>
