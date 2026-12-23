@@ -1581,7 +1581,8 @@ $$('#s-result .sg-hit').forEach(hit => {
 const cam = $('#cam'), camVideo = $('#cam-video'), camArt = $('#cam-art'), camMsg = $('#cam-msg'), camScene = $('#cam-scene');
 const camPhone = matchMedia('(max-width: 760px) and (orientation: portrait)');
 // сцена 1440×1086 на весь экран. Компьютер и телефон боком: крупно, насколько позволяет экран, но так,
-// чтобы облачко, зеркало и кнопки (x 340…1170, y 88…1050) поместились; лишнее уходит за край.
+// чтобы облачко, зеркало и кнопки (x 340…1170, y 88…1050) поместились; лишнее уходит за край, а если сцена
+// уже экрана — по бокам тело персонажа продолжается лавандой (.cam-ext).
 // Телефон вертикально — как в макете 390: сцена в 1,41 ширины экрана, сдвинута влево, под ней сиреневое тело
 function camLayout() {
   const vw = innerWidth, vh = innerHeight, phone = camPhone.matches;
@@ -1596,7 +1597,6 @@ function camLayout() {
     const sw = 1440 * s, sh = 1086 * s;
     x = sw >= vw ? clamp(vw / 2 - 755 * s, vw - sw, 0) : (vw - sw) / 2;
     y = sh >= vh ? clamp(vh / 2 - 569 * s, vh - sh, 0) : (vh - sh) / 2;
-    cam.classList.toggle('fade-x', sw < vw - 1);
   }
   camScene.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
 }
