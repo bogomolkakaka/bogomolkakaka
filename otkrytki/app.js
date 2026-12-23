@@ -219,12 +219,23 @@ const optsFor = (q, mode) => Array.isArray(q.opts) ? q.opts : q.opts[mode];
 const labelOf = (o, mode) => o[mode] || o.l;
 
 /* ---------- текст открытки ---------- */
-const SMALL = 'в|и|с|а|к|у|о|не|на|за|по|до|от|из|что|это|я|ты|же|ли|бы|без|для|при|над|под';
-const reSmall = new RegExp('(^|[\\s\\u00A0(«])(' + SMALL + ')\\s', 'giu');
+// висячие предлоги: короткие предлоги, союзы и местоимения привязываем неразрывным пробелом к следующему слову,
+// частицы же, ли, бы — к предыдущему, тире — к предыдущему слову
+const SMALL = 'в|во|и|с|со|а|к|ко|у|о|об|обо|не|ни|но|на|за|по|до|от|из|изо|что|это|я|ты|мы|вы|он|их|да|как|или|без|для|при|над|под|про|через';
+const reSmall = new RegExp('(^|[\\s\\u00A0(«„"])(' + SMALL + ') +', 'giu');
+const rePart = / +(же|ли|бы)(?=[\s\u00A0.,!?…»)]|$)/giu;
 function typo(s) {
-  s = s.replace(/\s+([—–])/g, ' $1');
-  for (let i = 0; i < 2; i++) s = s.replace(reSmall, '$1$2 ');
-  return s;
+  s = s.replace(/\s+([—–])/g, '\u00a0$1');
+  // цепочки коротких слов («что я в деле»): повторяем, пока есть что привязать
+  for (let i = 0, prev = ''; i < 8 && prev !== s; i++) { prev = s; s = s.replace(reSmall, '$1$2\u00a0'); }
+  s = s.replace(/(^|[\s\u00A0(«])([а-яё]), +/giu, '$1$2,\u00a0');   // «о, я в деле» — «о,» не остаётся в конце строки
+  return s.replace(rePart, '\u00a0$1');
+}
+// то же для текстов на странице: проходим по текстовым узлам (кроме полей ввода и скриптов)
+function typoNodes(root) {
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
+    n.parentElement && !n.parentElement.closest('script,style,textarea,input,svg') && /\S/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) { const t = typo(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
 }
 const clean = (s, max) => String(s || '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 // личное пожелание: до 100 знаков и до 3 строк, переносы строк сохраняются
@@ -273,7 +284,7 @@ function composeCard(st) {
     title,
     body: typo(body),
     wish: m === 'f' ? cleanWish(st.w).split('\n').map(typo).join('\n') : '',
-    sig: m === 'f' ? clean(st.s, 48) : ''
+    sig: m === 'f' ? typo(clean(st.s, 48)) : ''
   };
 }
 
@@ -1167,7 +1178,7 @@ function renderQ() {
   const i = S.step, q = Q[i];
   qCount.textContent = `вопрос ${i + 1} из ${Q.length}`;
   qSegs.forEach((s, k) => s.classList.toggle('on', k <= i));
-  qTitle.textContent = q.title[S.m];
+  qTitle.textContent = typo(q.title[S.m]);
   qOpts.className = 'q-opts';
   qOpts.innerHTML = '';
   optsFor(q, S.m).forEach((o, k) => {
@@ -1175,7 +1186,7 @@ function renderQ() {
     b.type = 'button';
     b.className = 'opt';
     b.style.setProperty('--d', (k * 45) + 'ms');
-    b.textContent = labelOf(o, S.m);
+    b.textContent = typo(labelOf(o, S.m));
     if (S.a[i] === k) b.classList.add('sel');
     b.addEventListener('click', () => choose(k, b));
     qOpts.appendChild(b);
@@ -1386,9 +1397,9 @@ const inTo = $('#f-to'), inFrom = $('#f-from'), inWish = $('#f-wish');
 function showResult() {
   S.view = false;
   scr.result.classList.toggle('self', S.m === 's');
-  $('#r-sub').innerHTML = S.m === 'f'
+  $('#r-sub').innerHTML = typo(S.m === 'f'
     ? 'Можно подписать открытку<br class="br-d"> и добавить пару слов от себя.'
-    : 'Можно вписать имя и добавить фото — оно приклеится к открытке скотчем.';
+    : 'Можно вписать имя и добавить фото — оно приклеится к открытке скотчем.');
   if (S.photo) resetPhotoPos();
   show('result');
   fontsReady().then(redraw);
@@ -1643,9 +1654,9 @@ function camArtLoad() {
 function camState(st) { // wait — включаем, live — видео идёт, fail — камера не включилась
   cam.classList.toggle('live', st === 'live');
   cam.classList.toggle('fail', st === 'fail');
-  camMsg.textContent = st === 'fail'
+  camMsg.textContent = typo(st === 'fail'
     ? (coarse ? 'камера здесь не включилась — сфоткай обычной камерой или выбери готовое фото' : 'камера не включилась — можно выбрать готовое фото')
-    : 'включаю камеру…';
+    : 'включаю камеру…');
   $('#cam-pick').hidden = st !== 'fail';
   $('#cam-native').hidden = !(st === 'fail' && coarse);
   if (st !== 'live') $('#cam-flip').hidden = true;
@@ -1989,7 +2000,7 @@ function closePost() {
 function pvLayout() {
   if (pv.hidden) return;
   const c = composeCard(S), hasPh = !!(S.photo && S.photo.img), hasSg = !!c.sig;
-  pvHint.firstChild.textContent = (hasPh && hasSg ? 'Фото и подпись можно перетащить' : hasPh ? 'Фото можно перетащить' : 'Подпись можно перетащить') + ' в любое место. ';
+  pvHint.firstChild.textContent = typo((hasPh && hasSg ? 'Фото и подпись можно перетащить' : hasPh ? 'Фото можно перетащить' : 'Подпись можно перетащить') + ' в любое место.') + ' ';
   pvHint.hidden = !(hasPh || hasSg);
   pvCv.classList.toggle('movable', hasPh || hasSg);
   pvCv.tabIndex = hasPh || hasSg ? 0 : -1;
@@ -2179,7 +2190,7 @@ $$('[data-act=own]').forEach(b => b.addEventListener('click', () => {
 let toastT = 0;
 function toast(msg) {
   const t = $('#toast');
-  t.textContent = msg; t.hidden = false;
+  t.textContent = typo(msg); t.hidden = false;
   t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
   clearTimeout(toastT);
   toastT = setTimeout(() => { t.hidden = true; }, 2800);
@@ -2226,6 +2237,7 @@ function boot() {
     show('intro');
   }
 }
+typoNodes(document.body);   // висячие предлоги в текстах страницы
 boot();
 window.addEventListener('hashchange', boot);
 fontsReady();
