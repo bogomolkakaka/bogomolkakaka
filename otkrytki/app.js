@@ -555,7 +555,7 @@ function paintPhoto(ctx, L, ph, k) {
 /* ---------- горизонтальная открытка 1280 × 890 — «формат для Сетки» (макеты Насти от 23.12.2026) ----------
    Слева белое поле, текст по центру колонки и по центру высоты; справа сиреневое поле, его левый край —
    полукруги, выступающие в белое. Персонаж наклонён, стоит у правого края и растёт до высоты 768,
-   пока силуэт не подойдёт к строкам текста. Фото на скотче — справа внизу, подпись при фото — под ним
+   пока силуэт не подойдёт к строкам текста (с фото — от верхнего края). Фото на скотче — справа внизу, подпись при фото — под ним
    (на розовой плашке), без фото — слева под текстом. Без пожелания колонка шире (как в Frame_21). */
 const HW = 1280, HH = 890;
 const HS_P = 75.28, HS_R = 31.5, HS_Y0 = 38.3;   // полукруги края: шаг, радиус, центр первого
@@ -666,7 +666,9 @@ function layoutCardH(c, ph, img) {
   const R = inkPts(n, img).map(([u, v]) => { const qx = (u - 0.5) * iw * (mir ? -1 : 1), qy = (v - 0.5) * ih; return [qx * ca - qy * sa, qx * sa + qy * ca]; });
   let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
   for (const [x, yy] of R) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, yy); maxY = Math.max(maxY, yy); }
-  const place = s => [HZ_RIGHT - maxX * s, HH / 2 - (minY + maxY) / 2 * s];
+  // с фото персонаж встаёт от верхнего края (28, как в макетах с фото), чтобы фото его не закрывало; без фото — по центру
+  const top = !!(ph && ph.img);
+  const place = s => [HZ_RIGHT - maxX * s, top ? 28 - minY * s : HH / 2 - (minY + maxY) / 2 * s];
   const obst = items.filter(it => it.avoid), leftMin = edge - 125;
   const fits = s => {
     const [cx, cy] = place(s);
