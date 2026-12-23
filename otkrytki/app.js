@@ -271,6 +271,20 @@ function measureCtx() {
   if (!mctx) mctx = document.createElement('canvas').getContext('2d');
   return mctx;
 }
+// как wrap, но строки примерно равной длины (без короткого хвоста на второй строке)
+function wrapEven(ctx, text, maxW) {
+  const lines = wrap(ctx, text, maxW);
+  if (lines.length < 2) return lines;
+  let lo = maxW * 0.3, hi = maxW;
+  for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (wrap(ctx, text, m).length > lines.length) lo = m; else hi = m; }
+  return wrap(ctx, text, hi);
+}
+function fitSig(ctx, text) {
+  const sg = fitBlock(ctx, text, s => `400 ${s}px ${F_TITLE}`, 61, 42, MAXW * 0.62);
+  sg.lines = wrapEven(ctx, text, MAXW * 0.62);
+  return sg;
+}
+
 function wrap(ctx, text, maxW) {
   const words = text.split(' ').filter(Boolean);
   const lines = [];
@@ -366,12 +380,13 @@ function layoutCard(c, ph) {
   }
   // где может лежать фото: ниже пожелания, над подписью
   const phMin = (c.wish ? wishBottom + 20 : base + 10) + PH_F / 2;
-  const phMax = Math.max(phMin, H - PH_F / 2 - (c.sig ? 92 : 36));
+  const sgAll = c.sig && !letterSig ? fitSig(ctx, c.sig) : null;   // подпись нужна заранее: под фото оставляем ей место
+  const phMax = Math.max(phMin, H - PH_F / 2 - (sgAll ? 128 + (sgAll.lines.length - 1) * sgAll.size * 0.95 : 36));
   const phDef = Math.round((phMin + phMax) / 2);
   const phY = ph ? clamp(ph.y, phMin, phMax) : 0;
   // подпись: при фото — под ним, при пожелании — справа под ним, иначе — внизу по центру
-  if (c.sig && !letterSig) {
-    const sg = fitBlock(ctx, c.sig, hand, 61, 42, MAXW * 0.62), first = items.length;
+  if (sgAll) {
+    const sg = sgAll, first = items.length;
     const lh = sg.size * 0.95, n = sg.lines.length, f = hand(sg.size), asc = sg.size * 0.7;
     if (SIG_POS === 'corner') {   // всегда внизу справа
       const by = H - 46 - (n - 1) * lh;
@@ -383,7 +398,7 @@ function layoutCard(c, ph) {
       top = by + (n - 1) * lh + sg.size * HD + 24;
     } else if (ph) {
       const edge = photoX(ph) + ph.side * (PH_F / 2 - 24);
-      const by = Math.min(phY + PH_F / 2 + 22 + asc, H - 36 - (n - 1) * lh);
+      const by = Math.min(phY + PH_F / 2 + 30 + asc, H - 46 - (n - 1) * lh);
       sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, ph.side > 0 ? 'right' : 'left', edge, C_HAND, false, HD));
     } else if (c.wish) {
       const by = wishBottom + 30 + asc;
@@ -495,7 +510,7 @@ function paintSig(ctx, L) {
     ctx.save();
     if (st === 'pillw') { ctx.shadowColor = 'rgba(40, 12, 70, .16)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; }
     ctx.fillStyle = st === 'pillw' ? '#FFFFFF' : '#F7DEFB';
-    roundRect(ctx, -pw / 2, -ph / 2, pw, ph, ph / 2);
+    roundRect(ctx, -pw / 2, -ph / 2, pw, ph, Math.min(ph / 2, size * 0.63));   // в две строки — скруглённый прямоугольник, а не пузырь
     ctx.fill();
     ctx.restore();
   } else if (st === 'paper') {
