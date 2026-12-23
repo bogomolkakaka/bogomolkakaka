@@ -559,7 +559,8 @@ function paintPhoto(ctx, L, ph, k) {
    (на розовой плашке), без фото — слева под текстом. Без пожелания колонка шире (как в Frame_21). */
 const HW = 1280, HH = 890;
 const HS_P = 75.28, HS_R = 31.5, HS_Y0 = 38.3;   // полукруги края: шаг, радиус, центр первого
-const HZ_POSE = { 2: [true, 6.98] };               // [отразить, наклон в градусах]; Дед Мороз с мешком смотрит на текст
+const HZ_POSE = { 2: [true, 6.98], 10: [true, -9.56] };   // [отразить, наклон в градусах]: Дед Мороз с мешком смотрит на текст,
+                                                          // у бутерброда икра уходит влево из-под фото, и он крупнее
 const HZ_POSE_DEF = [false, -9.56];
 const HZ_PH = 0.8, HZ_PHX = 1053, HZ_PHY = 641;   // фото: 0,8 от вертикальной открытки, центр
 const HZ_RIGHT = 1266, HZ_CHAR_H = 768;            // персонаж: правый край и высота
@@ -857,7 +858,7 @@ function drawOgScene(x, card, pad, opts) {
   }
 }
 
-window.OTK = { layoutCardH, paintCardH, HW, HH, Q, PICS, composeCard, layoutCard, paintCard, paintPhoto, cardImg, imgReady, fontsReady, encodeState, drawOgScene, renderCard, W, H };
+window.OTK = { layoutCardH, paintCardH, HW, HH, HZ_POSE, Q, PICS, composeCard, layoutCard, paintCard, paintPhoto, cardImg, imgReady, fontsReady, encodeState, drawOgScene, renderCard, W, H };
 
 /* ================= интерфейс ================= */
 const app = document.getElementById('app');
