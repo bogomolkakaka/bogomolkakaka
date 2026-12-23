@@ -1592,11 +1592,30 @@ function camLayout() {
     s = vw / 1021.2;
     x = -0.1723 * vw;
     y = Math.max(8, (vh - 1190 * s) / 2 + 10 * s);
+    // «из галереи» — над персонажем, посередине тёмного поля сверху (если поле есть), иначе под кнопками
+    const top = y >= 96;
+    cam.classList.toggle('gal-top', top);
+    cam.classList.remove('gal-corner');
+    if (top) {
+      camScene.style.setProperty('--gal-x', ((vw / 2 - x) / s).toFixed(1) + 'px');
+      camScene.style.setProperty('--gal-y', ((Math.max(y / 2, 44) - y) / s).toFixed(1) + 'px');
+    }
   } else {
     s = Math.min(Math.max(vw / 1440, vh / 1086), vw / 830, vh / 962);
     const sw = 1440 * s, sh = 1086 * s;
     x = sw >= vw ? clamp(vw / 2 - 755 * s, vw - sw, 0) : (vw - sw) / 2;
     y = sh >= vh ? clamp(vh / 2 - 569 * s, vh - sh, 0) : (vh - sh) / 2;
+    // «из галереи» — в правом нижнем углу экрана (там тёмный фон справа от персонажа), если там хватает места
+    // правее зеркала и руки; иначе рядом с кнопками камеры
+    const g = $('#cam-gal'), gw = g.offsetWidth * s, gh = g.offsetHeight * s;
+    const gx = vw - 30 - gw / 2, gy = vh - 30 - gh / 2;
+    const corner = gw > 0 && gx - gw / 2 > x + 1110 * s;
+    cam.classList.remove('gal-top');
+    cam.classList.toggle('gal-corner', corner);
+    if (corner) {
+      camScene.style.setProperty('--gal-x', ((gx - x) / s).toFixed(1) + 'px');
+      camScene.style.setProperty('--gal-y', ((gy - y) / s).toFixed(1) + 'px');
+    }
   }
   camScene.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
 }
