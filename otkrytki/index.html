@@ -32,7 +32,7 @@
 @font-face{font-family:"Shantell OTK";src:url(fonts/shantell-700.woff) format("woff");font-weight:700;font-display:swap}
 @font-face{font-family:"Hand OTK";src:url(fonts/hand.woff) format("woff");font-weight:400;font-display:swap}
 :root{
-  --bg:#2A1C4A;--lav:#C77BFF;--pink:#F7DEFB;--ink:#2A1C4A;--line:#89829E;--muted:#8C85A3;--track:#422C74;
+  --bg:#2A1C4A;--lav:#C77BFF;--pink:#F7DEFB;--ink:#2A1C4A;--line:#89829E;--muted:#8C85A3;--track:#422C74;--opt:#352164;--opt-h:#40297A;--deep:#311F58;
   /* 1u = 1px макета 1440: по ширине экрана, но не крупнее, чем помещается по высоте (стартовый экран занимает ~930u) */
   --u:min(calc(100vw / 1440), calc(100vh / 930));
   --display:"Unbounded OTK","Arial Black",sans-serif;
@@ -58,6 +58,7 @@ button:disabled{opacity:.6;cursor:progress}
 .btn-pink{background:var(--pink);color:var(--ink)}
 .btn-lav{background:var(--lav);color:var(--ink)}
 .btn-line{background:transparent;color:#fff;border:1.5px solid var(--line)}
+.btn-deep{background:var(--deep);color:#fff}
 @media (hover:hover){.btn-line:hover{border-color:var(--lav);filter:none}}
 .btn svg{width:1.05em;height:1.05em;flex:none}
 
@@ -66,14 +67,15 @@ button:disabled{opacity:.6;cursor:progress}
 /* стартовый экран. Макет 1440×1086: текст слева (отступ 100), герой справа, его левый край на 565 правее текста.
    --s — масштаб героя: на экранах шире макета герой крупнее и заполняет ширину до текста, но не больше чем в 1,25 раза; всё это × 0,9 — герой на 10% меньше макета
    (иначе картинка теряет чёткость); если экран ещё шире — остаток делится поровну между левым полем и промежутком */
-#s-intro{--s:calc(min(calc(var(--u) * 1.25), calc((100vw - var(--u) * 665) / 775)) * .9);display:flex;flex-direction:column;overflow:hidden;padding-top:calc(var(--u)*98);padding-left:calc(var(--u) * 100 + (100vw - var(--s) * 775 - var(--u) * 665) / 2)}
+#s-intro{--s:calc(min(calc(var(--u) * 1.25), calc((100vw - var(--u) * 665) / 775)) * .9);display:flex;flex-direction:column;overflow:hidden;padding-top:calc(var(--u)*64);padding-left:calc(var(--u) * 100 + (100vw - var(--s) * 775 - var(--u) * 665) / 2)}
 .intro-copy{position:relative;z-index:1;display:flex;flex-direction:column;flex:1}
 .h1{position:relative;display:inline-block;align-self:flex-start;margin:0;font-family:var(--display);font-weight:700;font-size:calc(var(--u)*106);line-height:1;letter-spacing:-.005em;text-transform:lowercase}
-.pill{position:absolute;left:7.15em;top:3.92em;font-family:var(--hand);font-weight:700;font-size:.44em;letter-spacing:0;line-height:1;text-transform:none;white-space:nowrap;color:var(--ink);background:var(--lav);padding:.17em .42em .27em;border-radius:999px;transform:rotate(-2.5deg)}
+.pill{position:absolute;left:7.26em;top:3.88em;font-family:"Hand OTK",var(--hand);font-weight:400;font-size:.5em;letter-spacing:0;line-height:1;text-transform:none;white-space:nowrap;color:var(--ink);background:var(--lav);padding:.2em .43em .3em;border-radius:999px;transform:rotate(-2.5deg)}
 .lead{margin:calc(var(--u)*92) 0 0;max-width:calc(var(--u)*640);font-size:calc(var(--u)*31.5);line-height:1.36}
-.who{margin-top:auto;padding-top:calc(var(--u)*48)}
+.who{margin-top:calc(var(--u)*50);padding-top:calc(var(--u)*48)}
 .who p{margin:0 0 calc(var(--u)*26);font-weight:700}
-.who-btns{display:flex;gap:calc(var(--u)*36);flex-wrap:wrap}
+.who-btns{display:flex;gap:calc(var(--u)*20);flex-wrap:wrap}
+.who-btns .btn{min-width:calc(var(--u)*210)}
 /* герой: видео-заставка, а под ним та же картинка — она видна, если видео не запустилось.
    Кадр видео 1106×830 повторяет макет, герой занимает его правые нижние 54% × 89% */
 /* рамка = весь кадр макета; колпак героя на высоте 116 от верха, как в макете, а низ уходит под край экрана */
@@ -99,29 +101,30 @@ button:disabled{opacity:.6;cursor:progress}
 /* экран вопросов (макет 1440×1086): заголовок во всю ширину, ответы слева, справа «колдуется» открытка.
    Свой масштаб: экран уменьшается по высоте окна, чтобы все ответы и «назад» помещались без прокрутки */
 #s-quiz{--u:max(min(calc(100vw / 1440), calc(100vh / 1090)), min(calc(100vw / 1440), .5px));--u:max(min(calc(100vw / 1440), calc(100svh / 1090)), min(calc(100vw / 1440), .5px))}
-.q-head{display:flex;justify-content:space-between;gap:1em;font-size:calc(var(--u)*30);font-weight:700;line-height:1.2}
-.q-prog{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:calc(var(--u)*9);margin-top:calc(var(--u)*22)}
-.q-prog i{display:block;height:max(6px, calc(var(--u)*13));border-radius:99px;background:var(--track);transition:background .3s}
+.q-head{display:flex;justify-content:space-between;gap:1em;font-size:calc(var(--u)*30);font-weight:400;line-height:1.3}
+.q-prog{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:calc(var(--u)*21);margin-top:calc(var(--u)*18)}
+.q-prog i{display:block;height:max(6px, calc(var(--u)*14));border-radius:99px;background:var(--track);transition:background .3s}
 .q-prog i.on{background:var(--lav)}
-.q-title{margin:calc(var(--u)*40) 0 calc(var(--u)*52);font-family:var(--display);font-weight:700;font-size:calc(var(--u)*46);line-height:1.06;outline:none}
+.q-title{margin:calc(var(--u)*66) 0 calc(var(--u)*73);font-family:var(--display);font-weight:700;font-size:calc(var(--u)*36);line-height:1.15;outline:none}
 .q-title::first-letter{text-transform:lowercase}
-.q-opts{display:grid;gap:calc(var(--u)*31);align-content:start}
-.opt{min-height:calc(var(--u)*94);padding:calc(var(--u)*16) calc(var(--u)*40);border:1.5px solid rgba(255,255,255,.8);border-radius:999px;background:transparent;font-size:calc(var(--u)*30);line-height:1.25;text-align:center;transition:background .18s, color .18s, border-color .18s;animation:pop .4s var(--d,0ms) both}
-@media (hover:hover){.opt:hover{background:rgba(199,123,255,.14);border-color:var(--lav)}}
-.opt.sel{background:var(--lav);border-color:var(--lav);color:var(--ink)}
-.q-back{margin-top:calc(var(--u)*26);padding:.3em 0;border:0;background:none;font-size:max(14px, calc(var(--u)*24));color:rgba(255,255,255,.6)}
+.q-opts{display:grid;gap:calc(var(--u)*29);align-content:start}
+.opt{min-height:calc(var(--u)*116);padding:calc(var(--u)*16) calc(var(--u)*36);border:0;border-radius:999px;background:var(--opt);font-size:calc(var(--u)*30);line-height:1.25;text-align:center;transition:background .18s, color .18s;animation:pop .4s var(--d,0ms) both}
+@media (hover:hover){.opt:hover{background:var(--opt-h)}}
+.opt.sel{background:var(--lav);color:var(--ink)}
+.q-back{margin-top:calc(var(--u)*49);padding:.3em 0;border:0;background:none;font-size:max(14px, calc(var(--u)*24));color:rgba(255,255,255,.6)}
 .q-back:hover{color:#fff}
 @media (min-width:761px){
-  #s-quiz{display:grid;grid-template-columns:minmax(0,calc(var(--u)*1000)) calc(var(--u)*470);justify-content:center;column-gap:calc(var(--u)*34);grid-template-areas:"head head" "prog prog" "title title" "opts art" "back art";grid-template-rows:auto auto auto auto 1fr;align-content:start;padding-top:calc(var(--u)*58);padding-bottom:calc(var(--u)*40);padding-left:max(calc(var(--u)*100), calc((100vw - var(--u)*1504) / 2));padding-right:max(calc(var(--u)*100), calc((100vw - var(--u)*1504) / 2))}
-  .q-head{grid-area:head}.q-prog{grid-area:prog}.q-title{grid-area:title}.q-opts{grid-area:opts}.q-back{grid-area:back;justify-self:start;align-self:start}.q-art{grid-area:art;align-self:start;margin-top:calc(var(--u)*-4)}
+  #s-quiz{display:grid;grid-template-columns:calc(var(--u)*610) calc(var(--u)*573);justify-content:space-between;grid-template-areas:"head head" "prog prog" "title art" "opts art" "back art";grid-template-rows:auto auto auto auto 1fr;align-content:start;padding-top:calc(var(--u)*50);padding-bottom:calc(var(--u)*40);padding-left:max(calc(var(--u)*100), calc((100vw - var(--u)*1240) / 2));padding-right:max(calc(var(--u)*100), calc((100vw - var(--u)*1240) / 2))}
+  .q-head{grid-area:head}.q-prog{grid-area:prog}.q-title{grid-area:title}.q-opts{grid-area:opts}.q-back{grid-area:back;justify-self:start;align-self:start}.q-art{grid-area:art;align-self:start;margin-top:calc(var(--u)*90)}
+  .q-star.m{display:none}
 }
 
-/* «волшебная» открытка: размытая иллюстрация той открытки, что пока лидирует по ответам,
-   переливается и с каждым вопросом становится чуть чётче; вокруг мерцают звёздочки */
-.q-art-box{position:relative;width:100%;aspect-ratio:470/640;container-type:inline-size}
-.q-art-card{position:absolute;inset:0;overflow:hidden;border-radius:5.5cqw;background:linear-gradient(180deg,#C784FF 0%,#CB8DFF 30%,#E2CDF7 62%,#F1E7FB 100%);box-shadow:0 2cqw 7cqw rgba(10,4,30,.35);isolation:isolate;transform:translateZ(0)}
-.q-art-card img{position:absolute;left:-6%;top:2%;width:112%;height:auto;opacity:0;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse 58% 52% at 50% 64%, #000 35%, transparent 78%);mask-image:radial-gradient(ellipse 58% 52% at 50% 64%, #000 35%, transparent 78%);filter:blur(16px) saturate(1.2);filter:blur(calc(var(--blur, 24) * .2128cqw)) saturate(1.2);transition:opacity 1.1s ease, filter 1s ease;animation:artBreath 7s ease-in-out infinite alternate}
-.q-art-card img.on{opacity:.62}
+/* «волшебная» открытка: та самая открытка, что получится (canvas), под сильным размытием —
+   переливается и с каждым вопросом становится чуть чётче; вокруг мерцают звёздочки (как в макете) */
+.q-art-box{position:relative;width:100%;aspect-ratio:3/4;container-type:inline-size}
+.q-art-card{position:absolute;inset:0;overflow:hidden;border-radius:4.1cqw;background:linear-gradient(180deg,#F1E7FB 0%,#E2CDF7 40%,#CB8DFF 62%,#C784FF 100%);box-shadow:0 2cqw 7cqw rgba(10,4,30,.35);isolation:isolate;transform:translateZ(0)}
+.q-card{position:absolute;inset:-6%;width:112%;height:112%;opacity:0;filter:blur(calc(var(--blur, 24) * .2128cqw)) saturate(1.15);transition:opacity .9s ease, filter 1s ease;animation:artBreath 7s ease-in-out infinite alternate}
+.q-card.on{opacity:1}
 .q-irid{position:absolute;inset:-35%;z-index:1;background:conic-gradient(from 0deg, rgba(255,160,225,.55), rgba(160,140,255,.45), rgba(255,214,170,.5), rgba(255,255,255,.35), rgba(190,150,255,.5), rgba(255,160,225,.55));filter:blur(9cqw);mix-blend-mode:soft-light;animation:artSpin 12s linear infinite}
 .q-sheen{position:absolute;inset:0;z-index:2;background:linear-gradient(112deg, transparent 32%, rgba(255,255,255,.55) 46%, rgba(255,240,252,.2) 53%, transparent 66%);background-size:320% 100%;background-position:120% 0;mix-blend-mode:screen;animation:artSheen 4.6s ease-in-out infinite}
 .q-art.pulse .q-art-card{animation:artPulse .7s ease-out}
@@ -134,39 +137,42 @@ button:disabled{opacity:.6;cursor:progress}
 @keyframes twinkle{0%,100%{transform:translate(-50%,-50%) scale(.78) rotate(-10deg);opacity:.78}50%{transform:translate(-50%,-50%) scale(1.06) rotate(6deg);opacity:1}}
 
 /* ---------- готовая открытка ---------- */
-#s-result{padding-top:calc(var(--u)*72);display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*600);column-gap:calc(var(--u)*58);grid-template-areas:"head card" "fields card" "photo card" "again card";grid-template-rows:auto auto auto 1fr;align-items:start}
+#s-result{padding-top:calc(var(--u)*64);display:grid;grid-template-columns:calc(var(--u)*610) calc(var(--u)*576);justify-content:space-between;padding-left:max(calc(var(--u)*100), calc((100vw - var(--u)*1240) / 2));padding-right:max(calc(var(--u)*100), calc((100vw - var(--u)*1240) / 2));grid-template-areas:"head card" "fields card" "photo card" "again card";grid-template-rows:auto auto auto 1fr;align-items:start}
 .r-head{grid-area:head}
-.h2{margin:0;font-family:var(--display);font-weight:700;font-size:calc(var(--u)*54);line-height:1.05;text-transform:lowercase;white-space:nowrap}
-.r-sub{margin:calc(var(--u)*30) 0 calc(var(--u)*56);max-width:calc(var(--u)*560)}
-.r-fields{grid-area:fields;display:grid;gap:calc(var(--u)*30);max-width:calc(var(--u)*575)}
+.h2{margin:0;font-family:var(--display);font-weight:700;font-size:calc(var(--u)*54);line-height:1.04;text-transform:lowercase;white-space:nowrap}
+.h2 .t-m{display:none}
+.r-sub .br-d{display:inline}
+.r-sub{margin:calc(var(--u)*24) 0 calc(var(--u)*48);max-width:calc(var(--u)*560);line-height:1.4}
+.r-fields{grid-area:fields;display:grid;gap:calc(var(--u)*24)}
 #s-result.self .r-fields{display:none}
-.field{display:block;width:100%;min-height:max(52px, calc(var(--u)*84));padding:0 calc(var(--u)*22);border:1.5px solid var(--line);border-radius:max(12px, calc(var(--u)*16));background:transparent;color:#fff;font:inherit;font-size:max(16px, calc(var(--u)*30));transition:border-color .15s}
+.field{display:block;width:100%;min-height:max(52px, calc(var(--u)*84));padding:0 calc(var(--u)*23);border:1.5px solid var(--line);border-radius:max(12px, calc(var(--u)*16));background:transparent;color:#fff;font:inherit;font-size:max(16px, calc(var(--u)*24));transition:border-color .15s}
 textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*18) calc(var(--u)*22) calc(var(--u)*44);resize:none;line-height:1.3}
 .wish-box{position:relative}
 .wish-count{position:absolute;right:calc(var(--u)*20);bottom:calc(var(--u)*14);font-size:max(13px, calc(var(--u)*20));color:var(--muted);pointer-events:none}
 .wish-count.full{color:var(--lav)}
 .field::placeholder{color:var(--muted);opacity:1}
 .field:focus{outline:none;border-color:var(--lav)}
-.r-photo{grid-area:photo;max-width:calc(var(--u)*575);margin-top:calc(var(--u)*30)}
+.r-photo{grid-area:photo;margin-top:calc(var(--u)*24)}
 #s-result.self .r-photo{margin-top:0}
 .ph-btns{display:flex;gap:calc(var(--u)*20);flex-wrap:wrap}
-.ph-btns .btn{min-height:max(48px, calc(var(--u)*76));font-size:max(15px, calc(var(--u)*26));padding:0 calc(var(--u)*28)}
+.ph-btns .btn{min-height:max(48px, calc(var(--u)*76));font-size:max(15px, calc(var(--u)*24));padding:0 calc(var(--u)*28)}
+#ph-add{flex:1 1 100%}
 .ph-del{border:0;background:none;padding:.4em .2em;align-self:center;color:rgba(255,255,255,.6);font-size:max(15px, calc(var(--u)*24))}
 .ph-del:hover{color:#fff}
 .ph-hint{margin:calc(var(--u)*12) 0 0;font-size:max(14px, calc(var(--u)*22));color:rgba(255,255,255,.65)}
-.r-again{grid-area:again;justify-self:start;align-self:start;margin-top:calc(var(--u)*40);border:0;background:none;padding:.4em 0;font-size:max(15px, calc(var(--u)*24));color:rgba(255,255,255,.6);text-decoration:underline;text-underline-offset:.2em}
+.r-again{grid-area:again;justify-self:start;align-self:end;margin-top:calc(var(--u)*40);border:0;background:none;padding:.4em 0;font-size:max(15px, calc(var(--u)*24));color:rgba(255,255,255,.6);text-decoration:underline;text-underline-offset:.2em}
 .r-again:hover{color:#fff}
 .r-card{grid-area:card;width:100%}
-.card-wrap{position:relative;width:var(--cw,100%);max-width:100%;margin-left:auto;touch-action:pan-y;border-radius:calc(var(--cw-r,36px));box-shadow:0 0 0 1.5px rgba(199,123,255,.28)}
+.card-wrap{position:relative;width:var(--cw,100%);max-width:100%;margin-left:auto;touch-action:pan-y;border-radius:calc(var(--cw-r,36px))}
 .card-wrap canvas{display:block;width:100%;height:auto}
 /* открытка по короткой ссылке: готовая картинка с сервера, с полями 46 из 852 по краям */
 .card-img{display:block;width:110.798%;height:auto;margin:-5.399%}
 .card-wrap.has-img canvas{display:none}
 .card-wrap.has-img{box-shadow:none}
-.r-actions{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*24);margin-top:calc(var(--u)*34);margin-left:auto;width:var(--cw,100%);max-width:100%}
+.r-actions{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*20);margin-top:calc(var(--u)*17);margin-left:auto;width:var(--cw,100%);max-width:100%}
 .r-actions.mob{display:none}
-.r-actions .btn.btn-post{grid-column:1/-1;min-height:max(46px, calc(var(--u)*60));margin-top:calc(var(--u)*-10)}
-.r-actions .btn{min-height:max(52px, calc(var(--u)*82));padding:0 .5em;font-size:max(15px, calc(var(--u)*24));white-space:nowrap}
+.r-actions .btn.btn-post{grid-column:1/-1}
+.r-actions .btn{min-height:max(52px, calc(var(--u)*82));padding:0 .5em;font-size:max(15px, min(calc(var(--u)*24), calc(var(--cw, 576px) / 24)));font-weight:600;white-space:nowrap}
 .r-note{grid-column:1/-1;margin:0;font-size:max(13px, calc(var(--u)*20));line-height:1.35;color:rgba(255,255,255,.6)}
 
 /* фото на скотче: рисуется на canvas, здесь только положение и область, за которую тянуть */
@@ -204,43 +210,48 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 @media (hover:hover){.vm-save:hover{color:#fff}}
 body.modal-open{overflow:hidden}
 
-/* ---------- камера: персонаж держит зеркало, в зеркале — видео с камеры ----------
-   Картинка img/mirror.webp — макет 1440×1086 с прозрачным окном зеркала (x 378…1090, y 221…926);
-   видео лежит под картинкой ровно в этом окне. На телефоне — img/mirror-m.webp: тот же рисунок,
-   обрезанный ближе к зеркалу (x 130…1170, y 40…1086), чтобы зеркало было крупнее. */
-.cam{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:rgba(20,12,40,.9);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .25s ease both}
-.cam-scene{position:relative;flex:none;width:min(100%, calc((100vh - 122px) * 1440 / 1086), 1240px);width:min(100%, calc((100svh - 122px) * 1440 / 1086), 1240px);aspect-ratio:1440/1086;border-radius:28px;overflow:hidden;background:var(--bg);box-shadow:0 30px 80px rgba(8,4,20,.55);animation:popin .4s cubic-bezier(.2,.8,.2,1) both}
-.cam-hole{position:absolute;left:26.25%;top:20.35%;width:49.44%;height:64.92%;overflow:hidden;background:#1F1538}
+/* ---------- камера: персонаж держит зеркало, в зеркале — видео с камеры (макет Desktop 1455/1456) ----------
+   Сцена — кадр макета 1440×1086 (img/mirror.webp с прозрачным окном зеркала x 378…1090, y 221…926),
+   растянута на весь экран: масштаб и сдвиг считает camLayout() так, чтобы зеркало, облачко и кнопки
+   всегда были видны, а лишнее уходило за край. Под зеркалом — кнопки из макета: ✓ снять, ↻ другая камера.
+   На телефоне вертикально сцена крупнее и шире экрана (как в макете 390), кнопки крупнее и ниже,
+   а под сценой до низа экрана — сиреневое тело персонажа (.cam-fill). */
+.cam{position:fixed;inset:0;z-index:20;overflow:hidden;background:var(--bg);animation:fade .25s ease both;touch-action:none}
+.cam-scene{position:absolute;left:0;top:0;width:1440px;height:1086px;transform-origin:0 0}
+.cam-fill{position:absolute;left:-1000px;top:980px;width:3440px;height:4000px;background:var(--lav);display:none}
+.cam.phone .cam-fill{display:block}
+.cam-hole{position:absolute;left:378px;top:221px;width:712px;height:705px;overflow:hidden;background:#1F1538}
 .cam-hole video{display:block;width:100%;height:100%;object-fit:cover}
 .cam-hole video.mirror{transform:scaleX(-1)}
 .cam-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
-.cam-msg{position:absolute;left:10%;right:10%;top:54%;transform:translateY(-50%);margin:0;text-align:center;font-family:var(--hand);font-weight:700;font-size:clamp(15px, 1.7vw, 22px);line-height:1.35;color:rgba(255,255,255,.82)}
-.cam.live .cam-msg{display:none}
+.cam.fade-x .cam-art{-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.cam-fb{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:26px;text-align:center}
+.cam-msg{margin:0;font-family:var(--hand);font-weight:700;font-size:30px;line-height:1.35;color:rgba(255,255,255,.82)}
+.cam.live .cam-fb{display:none}
+.cam-fb-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.cam-fb-btns .btn{min-height:64px;padding:0 34px;font-size:26px}
 .cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .cam.flash .cam-flash{animation:flash .42s ease-out}
 @keyframes flash{from{opacity:.95}to{opacity:0}}
-.cam-btns{position:relative;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.cam .btn{min-height:52px;font-size:17px;padding:0 26px}
-#cam-shoot{min-width:170px}
-.cam .btn-pink.main{min-width:170px}
+.cam-ic{position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);padding:0;border:0;background:none;transform:translate(-50%,-50%) rotate(-9deg);transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.cam-ic img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+@media (hover:hover){.cam-ic:hover{transform:translate(-50%,-50%) rotate(-9deg) scale(1.08)}}
+.cam-ic:active{transform:translate(-50%,-50%) rotate(-9deg) scale(.92)}
+.cam-ic:focus-visible{outline-offset:6px;border-radius:50%}
+.cam-ic.shot{--x:634px;--y:972px;--d:96px}
+.cam-ic.flip{--x:758px;--y:981px;--d:106px}
+.cam.phone .cam-ic.shot{--x:587px;--y:1073px;--d:215px}
+.cam.phone .cam-ic.flip{--x:878px;--y:1094px;--d:238px}
+.cam:not(.live) .cam-ic.shot{opacity:.45;pointer-events:none}
+.cam.fail .cam-ic.shot{display:none}
+.cam-gal{position:absolute;left:max(20px, env(safe-area-inset-left));bottom:max(20px, env(safe-area-inset-bottom));padding:12px 22px;border:0;border-radius:999px;background:rgba(42,28,74,.86);color:#fff;font-size:16px;line-height:1.2}
+.cam.phone .cam-gal{left:50%;transform:translateX(-50%);white-space:nowrap}
+.cam.fail .cam-gal{display:none}
+@media (hover:hover){.cam-gal:hover{background:var(--bg)}}
+.cam-x{position:absolute;top:max(16px, env(safe-area-inset-top));right:max(16px, env(safe-area-inset-right));display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:rgba(42,28,74,.78);color:#fff}
+.cam-x svg{width:20px;height:20px}
+@media (hover:hover){.cam-x:hover{background:var(--bg)}}
 body.cam-open{overflow:hidden}
-/* телефон вертикально: кадр крупнее (без лишнего фона по краям), кнопки под ним */
-@media (max-width:760px) and (orientation:portrait){
-  .cam{gap:20px;padding:max(16px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom));background:rgba(20,12,40,.94)}
-  .cam-scene{width:min(100%, calc((100vh - 190px) * 1040 / 1046));width:min(100%, calc((100svh - 190px) * 1040 / 1046));aspect-ratio:1040/1046;border-radius:24px}
-  .cam-hole{left:23.85%;top:17.3%;width:68.46%;height:67.4%}
-  .cam-msg{font-size:16px}
-  .cam-btns{align-self:stretch;gap:12px}
-  .cam-btns .main{flex:0 0 100%;max-width:320px;min-height:58px;font-size:19px}
-  .cam .btn-line{min-height:48px;padding:0 20px;font-size:16px}
-}
-/* телефон боком: кадр по высоте, кнопки справа столбиком */
-@media (max-height:520px) and (orientation:landscape){
-  .cam{flex-direction:row;gap:18px;padding:12px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left))}
-  .cam-scene{width:auto;height:calc(100vh - 24px);height:calc(100svh - 24px);border-radius:20px}
-  .cam-btns{flex-direction:column;flex-wrap:nowrap}
-  .cam .btn{min-height:46px;padding:0 20px;font-size:16px}
-}
 
 .toast{position:fixed;left:50%;bottom:max(24px, env(safe-area-inset-bottom));z-index:30;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 22px;border-radius:999px;background:var(--pink);color:var(--ink);font-size:16px;line-height:1.3;text-align:center;box-shadow:0 10px 30px rgba(10,5,25,.35)}
 .toast.show{animation:toast .3s cubic-bezier(.2,.7,.2,1)}
@@ -249,7 +260,7 @@ body.cam-open{overflow:hidden}
 
 /* ---------- планшет ---------- */
 @media (max-width:1100px) and (min-width:761px){
-  #s-result{grid-template-columns:minmax(0,1fr) minmax(0,46%)}
+  #s-result{grid-template-columns:minmax(0,1fr) minmax(0,46%);column-gap:40px}
 }
 /* ---------- телефон ---------- */
 @media (max-width:760px){
@@ -257,39 +268,43 @@ body.cam-open{overflow:hidden}
   .scr{padding:28px 20px calc(28px + env(safe-area-inset-bottom))}
   #s-intro{padding-top:40px;padding-bottom:0;padding-left:20px}
   .h1{font-size:clamp(34px, 11.2vw, 60px)}
-  .pill{left:5.4em;top:4.3em}
+  .pill{left:6.3em;top:3.3em;font-size:.55em}
   .lead{margin-top:54px;font-size:17px;max-width:none}
-  .who{padding-top:30px}
+  .who{margin-top:0;padding-top:30px}
   .who p{margin-bottom:14px;font-size:17px}
   .who-btns{gap:12px}
   .who-btns .btn{flex:1 1 auto;padding:0 20px}
   .hero-box{position:relative;right:auto;top:auto;align-self:flex-end;flex:none;width:min(135vw, 702px);height:auto;aspect-ratio:1106/830;margin:18px -20px 0 0}
-  .q-head{font-size:15px}
-  .q-prog{gap:5px;margin-top:14px}
-  .q-title{margin:30px 0 20px;font-size:clamp(21px, 6.4vw, 30px);line-height:1.12}
-  .q-opts{gap:11px}
-  .opt{min-height:56px;padding:12px 22px;font-size:16px;line-height:1.25}
-  .q-back{margin-top:18px;font-size:15px;align-self:flex-start}
-  #s-quiz{display:flex;flex-direction:column}
-  .q-art{order:9;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;margin:18px 0 6px;container-type:size}
-  .q-art-box{width:auto;height:min(100%, 250px)}
-  @container (max-height:118px){.q-art-box{display:none}}
+  #s-quiz{display:flex;flex-direction:column;padding-top:24px}
+  .q-head{font-size:15px;line-height:1.2}
+  .q-prog{gap:6px;margin-top:11px}
+  .q-prog i{height:6px}
+  .q-title{margin:37px 0 39px;font-size:clamp(19px, 5.4vw, 26px);line-height:1.12}
+  .q-opts{gap:18px}
+  .opt{min-height:56px;padding:10px 20px;font-size:16px;line-height:1.25}
+  .q-back{margin-top:14px;font-size:15px;align-self:flex-start}
+  .q-art{order:9;margin:22px auto 30px;width:100%;max-width:420px}
+  .q-star.d{display:none}
   #s-result{display:flex;flex-direction:column;align-items:stretch}
   .r-head{order:1}
   .r-card{order:2;max-width:480px;margin:0 auto}
-  .r-fields{order:3;max-width:none;margin-top:24px;gap:12px}
+  .r-fields{order:3;max-width:none;margin-top:31px;gap:12px}
   .field{padding:0 16px}
   textarea.field{padding:12px 16px 30px}
   .wish-count{right:14px;bottom:9px}
   .r-photo{order:4;max-width:none;margin-top:16px}
+  .ph-btns .btn{min-height:48px;font-size:15px}
   .r-actions.desk{display:none}
-  .r-actions.mob{display:grid;order:5;margin-top:22px;gap:10px}
-  .r-again{order:6;margin-top:18px;align-self:flex-start}
+  .r-actions.mob{display:grid;order:5;margin-top:16px;gap:12px 10px}
+  .r-actions.mob .btn{min-height:52px;font-size:15px}
+  .r-actions.mob .btn.btn-post{min-height:48px}
+  .r-again{order:6;margin-top:30px;align-self:center}
   .h2{font-size:clamp(24px, 7.4vw, 40px)}
-  .r-sub{margin:14px 0 22px;font-size:17px;max-width:none}
+  .h2 .t-d{display:none}.h2 .t-m{display:inline}
+  .r-sub .br-d{display:none}
+  .r-sub{margin:16px 0 16px;font-size:17px;max-width:none}
   #s-result.self .r-photo{margin-top:20px}
   .ph-btns{gap:10px}
-  .ph-btns .btn{flex:1 1 0;padding:0 12px;white-space:nowrap}
   .ph-del{flex-basis:100%;text-align:left;padding:4px 0}
   .ph-hint{font-size:14px;margin-top:10px}
   .r-actions{max-width:480px;width:100%;margin-left:auto;margin-right:auto}
@@ -310,14 +325,14 @@ body.cam-open{overflow:hidden}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="spark" viewBox="0 0 100 100"><path d="M51 3C55 30 60 41 97 49C61 56 56 64 50 97C45 66 38 57 3 51C37 44 45 36 51 3Z"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="st5" viewBox="0 0 100 100"><path d="M50.0 7.1Q56.2 19.2 61.5 36.1Q80.3 35.6 94.6 37.5Q84.0 47.4 68.3 58.0Q74.6 75.4 77.2 89.4Q64.7 83.2 50.0 72.5Q36.2 82.0 24.5 87.1Q25.4 74.4 30.0 58.5Q17.0 48.3 8.9 38.6Q21.2 35.7 37.8 35.2Q43.4 18.7 50.0 7.1Z"/></symbol><symbol id="st4" viewBox="0 0 100 100"><path d="M47.8 6.6Q59.2 40.8 97.1 49.6Q59.2 59.2 52.0 94.1Q40.8 59.2 2.3 49.3Q40.8 40.8 47.8 6.6Z"/></symbol><symbol id="spark" viewBox="0 0 100 100"><path d="M51 3C55 30 60 41 97 49C61 56 56 64 50 97C45 66 38 57 3 51C37 44 45 36 51 3Z"/></symbol></svg>
 <main id="app">
 
   <!-- 1. старт -->
   <section class="scr" id="s-intro" hidden>
     <div class="intro-copy">
-      <h1 class="h1 rv">новогодние<br>открытки <span class="pill">для себя и своих</span></h1>
-      <p class="lead rv" style="--rd:.14s">Вспомни одну классную штуку за этот год, поймай настроение и выбери, чего хочется в новом. Пять быстрых вопросов —&nbsp;и&nbsp;у&nbsp;тебя открытка, которая звучит по&#8209;твоему</p>
+      <h1 class="h1 rv">новогодние<br>открытки <span class="pill">для себя и друллеги</span></h1>
+      <p class="lead rv" style="--rd:.14s">Вспомни одну классную штуку за этот год, поймай настроение и выбери, чего хочется в новом. Четыре быстрых вопроса —&nbsp;и&nbsp;у&nbsp;тебя открытка, которая звучит по&#8209;твоему</p>
       <div class="who rv" style="--rd:.28s">
         <p>кому делаем открытку</p>
         <div class="who-btns">
@@ -341,13 +356,19 @@ body.cam-open{overflow:hidden}
     <button class="q-back" id="q-back" type="button">← назад</button>
     <div class="q-art" aria-hidden="true">
       <div class="q-art-box">
-        <div class="q-art-card"><img alt="" decoding="async"><img alt="" decoding="async"><i class="q-irid"></i><i class="q-sheen"></i></div>
-        <svg class="q-star" style="--x:6.8%;--y:-.9%;--sz:13.5%;--c:#fff;--t:2.4s;--dl:-.3s"><use href="#spark"/></svg>
-        <svg class="q-star" style="--x:102.6%;--y:3%;--sz:21%;--c:#FFB44B;--t:3.1s;--dl:-1.6s"><use href="#spark"/></svg>
-        <svg class="q-star" style="--x:38.7%;--y:36.1%;--sz:11%;--c:#fff;--t:2s;--dl:-.9s"><use href="#spark"/></svg>
-        <svg class="q-star" style="--x:100.9%;--y:35.8%;--sz:12.6%;--c:#FFB44B;--t:2.7s;--dl:-2.1s"><use href="#spark"/></svg>
-        <svg class="q-star" style="--x:4.7%;--y:99.1%;--sz:22%;--c:#FFB44B;--t:3.4s;--dl:-.6s"><use href="#spark"/></svg>
-        <svg class="q-star" style="--x:76.6%;--y:100.6%;--sz:11%;--c:#fff;--t:2.2s;--dl:-1.3s"><use href="#spark"/></svg>
+        <div class="q-art-card"><canvas class="q-card"></canvas><i class="q-irid"></i><i class="q-sheen"></i></div>
+        <svg class="q-star d" style="--x:1.9%;--y:3.6%;--sz:12.8%;--c:#fff;--t:2.4s;--dl:-.3s"><use href="#st4"/></svg>
+        <svg class="q-star d" style="--x:96.6%;--y:10.2%;--sz:21.4%;--c:#F5B142;--t:3.1s;--dl:-1.6s"><use href="#st5"/></svg>
+        <svg class="q-star d" style="--x:46.6%;--y:15.5%;--sz:14.3%;--c:#F5B142;--t:2.7s;--dl:-2.1s"><use href="#st5"/></svg>
+        <svg class="q-star d" style="--x:102.4%;--y:53%;--sz:11.6%;--c:#fff;--t:2s;--dl:-.9s"><use href="#st4"/></svg>
+        <svg class="q-star d" style="--x:56.2%;--y:80.4%;--sz:13.1%;--c:#fff;--t:2.2s;--dl:-1.3s"><use href="#st4"/></svg>
+        <svg class="q-star d" style="--x:.8%;--y:97.5%;--sz:21.5%;--c:#F5B142;--t:3.4s;--dl:-.6s"><use href="#st5"/></svg>
+        <svg class="q-star d" style="--x:93.9%;--y:101.5%;--sz:20.7%;--c:#C77BFF;--t:2.9s;--dl:-1.1s"><use href="#st5"/></svg>
+        <svg class="q-star m" style="--x:95.4%;--y:7%;--sz:16.4%;--c:#F5B142;--t:3.1s;--dl:-1.6s"><use href="#st5"/></svg>
+        <svg class="q-star m" style="--x:6.2%;--y:24.4%;--sz:21%;--c:#fff;--t:2.4s;--dl:-.3s"><use href="#st4"/></svg>
+        <svg class="q-star m" style="--x:94.2%;--y:37%;--sz:10.7%;--c:#fff;--t:2s;--dl:-.9s"><use href="#st4"/></svg>
+        <svg class="q-star m" style="--x:29.5%;--y:72.2%;--sz:16.1%;--c:#F5B142;--t:2.7s;--dl:-2.1s"><use href="#st5"/></svg>
+        <svg class="q-star m" style="--x:89%;--y:101.8%;--sz:21.9%;--c:#C77BFF;--t:2.9s;--dl:-1.1s"><use href="#st5"/></svg>
       </div>
     </div>
   </section>
@@ -355,7 +376,7 @@ body.cam-open{overflow:hidden}
   <!-- 3. открытка готова -->
   <section class="scr" id="s-result" hidden>
     <div class="r-head">
-      <h2 class="h2">открытка готова</h2>
+      <h2 class="h2"><span class="t-d">ваша открытка</span><span class="t-m">открытка готова</span></h2>
       <p class="r-sub" id="r-sub"></p>
     </div>
     <div class="r-fields">
@@ -371,8 +392,7 @@ body.cam-open{overflow:hidden}
     </div>
     <div class="r-photo">
       <div class="ph-btns">
-        <button class="btn btn-line" id="ph-add" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="t">добавить фото</span></button>
-        <button class="btn btn-line" id="ph-shot" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>сделать фото</span></button>
+        <button class="btn btn-line" id="ph-add" type="button"><span class="t">добавить фото</span></button>
         <button class="ph-del" id="ph-del" type="button" hidden>убрать фото</button>
       </div>
       <p class="ph-hint" id="ph-hint" hidden>Фото приклеено к открытке скотчем — его можно двигать вверх-вниз, перетащить на другую сторону и повернуть за кружок в углу.</p>
@@ -386,14 +406,14 @@ body.cam-open{overflow:hidden}
       <div class="r-actions desk">
         <button class="btn btn-lav" type="button" data-act="share">поделиться ссылкой</button>
         <button class="btn btn-pink" type="button" data-act="save">сохранить</button>
-        <button class="btn btn-line btn-post" type="button" data-act="post">формат для Сетки</button>
+        <button class="btn btn-deep btn-post" type="button" data-act="post">формат для Сетки</button>
         <p class="r-note" hidden>По ссылке открытка откроется вместе с фото, а в соцсетях у неё будет превью с этой открыткой.</p>
       </div>
     </div>
     <div class="r-actions mob">
       <button class="btn btn-lav" type="button" data-act="share">поделиться ссылкой</button>
       <button class="btn btn-pink" type="button" data-act="save">сохранить</button>
-      <button class="btn btn-line btn-post" type="button" data-act="post">формат для Сетки</button>
+      <button class="btn btn-deep btn-post" type="button" data-act="post">формат для Сетки</button>
       <p class="r-note" hidden>По ссылке открытка откроется вместе с фото, а в соцсетях у неё будет превью с этой открыткой.</p>
     </div>
   </section>
@@ -419,26 +439,30 @@ body.cam-open{overflow:hidden}
 </main>
 
 <div class="cam" id="cam" hidden role="dialog" aria-modal="true" aria-label="Камера">
-  <div class="cam-scene">
+  <div class="cam-scene" id="cam-scene">
+    <i class="cam-fill"></i>
     <div class="cam-hole">
       <video id="cam-video" playsinline muted autoplay></video>
-      <p class="cam-msg" id="cam-msg" aria-live="polite">включаю камеру…</p>
+      <div class="cam-fb">
+        <p class="cam-msg" id="cam-msg" aria-live="polite">включаю камеру…</p>
+        <div class="cam-fb-btns">
+          <button class="btn btn-pink" id="cam-native" type="button" hidden>сфоткать</button>
+          <button class="btn btn-pink" id="cam-pick" type="button" hidden>выбрать фото</button>
+        </div>
+      </div>
       <i class="cam-flash"></i>
     </div>
     <img class="cam-art" id="cam-art" alt="Персонаж держит зеркало: «ну ты глянь, красота какая»" draggable="false">
+    <button class="cam-ic shot" id="cam-shoot" type="button" aria-label="Сфотографировать"><img src="img/cam-shot.webp" alt="" draggable="false"></button>
+    <button class="cam-ic flip" id="cam-flip" type="button" aria-label="Другая камера" hidden><img src="img/cam-flip.webp" alt="" draggable="false"></button>
   </div>
-  <div class="cam-btns">
-    <button class="btn btn-pink main" id="cam-shoot" type="button">щёлк</button>
-    <button class="btn btn-pink main" id="cam-native" type="button" hidden>сфоткать</button>
-    <button class="btn btn-pink main" id="cam-pick" type="button" hidden>выбрать фото</button>
-    <button class="btn btn-line" id="cam-flip" type="button" hidden>другая камера</button>
-    <button class="btn btn-line" id="cam-cancel" type="button">отмена</button>
-  </div>
+  <button class="cam-gal" id="cam-gal" type="button">выбрать из галереи</button>
+  <button class="cam-x" id="cam-cancel" type="button" aria-label="Закрыть камеру"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
 <input type="file" id="file-gallery" accept="image/*" hidden>
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js?v=20261223i"></script>
+<script src="app.js?v=20261223j"></script>
 </body>
 </html>
