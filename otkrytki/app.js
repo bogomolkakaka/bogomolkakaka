@@ -114,9 +114,17 @@ const Q = [
       ]
     } }
 ];
-// какой персонаж на открытке: одинаковые ответы — всегда один и тот же, а все 20 рисунков
-// достаются сочетаниям ответов поровну (256 сочетаний в каждом режиме, шаг 7 взаимно прост с 20).
-// Если захочется подбирать по смыслу — заменить эту функцию таблицей.
+// какой персонаж на открытке: с 23.12.2026 — случайный из 20 при каждом прохождении теста (randomPic),
+// номер записан в ссылке (поле c), так что получатель видит того же. picFor — как было раньше
+// (по ответам) — нужен только ссылкам, разосланным до этого, чтобы их открытки не поменялись.
+function randomPic() {
+  let last = 0;
+  try { last = +localStorage.getItem('otk-pic') || 0; } catch (e) { /* нет хранилища — не страшно */ }
+  let n;
+  do { n = 1 + Math.floor(Math.random() * PICS); } while (n === last);   // два раза подряд одного не даём
+  try { localStorage.setItem('otk-pic', n); } catch (e) { /* ничего */ }
+  return n;
+}
 function picFor(m, a) {
   const n = ((a[0] * 4 + a[1]) * 4 + a[2]) * 4 + a[3];
   return (n * 7 + (m === 'f' ? 3 : 0)) % PICS + 1;
@@ -246,7 +254,7 @@ function composeCard(st) {
     body = Q.map((q, i) => optsFor(q, m)[a[i]].t).join(' ');
   }
   return {
-    card: pickCard(m, a, v),
+    card: v === 2 && st.pic >= 1 && st.pic <= PICS ? st.pic : pickCard(m, a, v),
     title,
     body: typo(body),
     wish: m === 'f' ? cleanWish(st.w).split('\n').map(typo).join('\n') : '',
@@ -751,6 +759,7 @@ function validAnswers(m, a, v) {
 }
 function encodeState(st) {
   const o = { m: st.m, a: st.a.join('') };
+  if (st.v !== 1 && st.pic) o.c = st.pic;   // какой персонаж выпал
   // где висит фото (сторона, высота, наклон, рисунок рамки) — само фото лежит на сервере
   if (st.photo) o.p = [st.photo.side, Math.round(st.photo.y), Math.round(st.photo.rot * 10) / 10, st.photo.seed];
   if (st.m === 'f') {
@@ -772,7 +781,8 @@ function decodeState(hash) {
     if (!m || !validAnswers(m, a, v)) return null;
     const p = Array.isArray(o.p) && o.p.length === 4 && o.p.every(Number.isFinite) && Math.abs(o.p[0]) === 1
       ? { side: o.p[0], y: o.p[1], rot: Math.max(-30, Math.min(30, o.p[2])), seed: o.p[3] | 0 } : null;
-    return { v, m, a, t: o.t || '', s: o.s || '', w: o.w || '', p };
+    const pic = v === 2 && Number.isInteger(o.c) && o.c >= 1 && o.c <= PICS ? o.c : 0;   // нет — ссылка до 23.12.2026, персонаж по ответам
+    return { v, m, a, t: o.t || '', s: o.s || '', w: o.w || '', p, pic };
   } catch (e) { return null; }
 }
 
@@ -869,7 +879,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const coarse = matchMedia('(pointer: coarse)').matches;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const S = { m: 's', v: 2, a: [], step: 0, t: '', s: '', w: '', photo: null, view: false };
+const S = { m: 's', v: 2, a: [], step: 0, t: '', s: '', w: '', photo: null, view: false, pic: 0 };
 
 const scr = {
   intro: $('#s-intro'), quiz: $('#s-quiz'), result: $('#s-result'), view: $('#s-view')
@@ -1028,7 +1038,7 @@ function playIntro() {
 /* ----- старт ----- */
 $$('[data-mode]').forEach(b => b.addEventListener('click', () => startQuiz(b.dataset.mode)));
 function startQuiz(m) {
-  S.m = m; S.v = 2; S.a = []; S.step = 0; S.view = false;
+  S.m = m; S.v = 2; S.a = []; S.step = 0; S.view = false; S.pic = randomPic();
   $('#q-mode').textContent = m === 'f' ? 'для друллеги' : 'для себя';
   show('quiz');
   renderQ();
@@ -1066,9 +1076,9 @@ function renderQ() {
 const qArt = $('.q-art'), qArtImgs = $$('.q-art-card img');
 const ART_BLUR = [26, 21, 17, 14, 11];   // размытие на каждом вопросе (в точках при ширине картинки 470)
 let artCur = 0, artLayer = 0, artTimer = 0;
-// картинка зависит от последнего вопроса, так что до конца теста открытка «перебирает» варианты
+// персонаж выпадает случайно, так что до конца теста открытка «перебирает» варианты
 function leadCard(m, a) {
-  return a.length === Q.length && a.every(k => k != null) ? pickCard(m, a, 2) : 0;
+  return a.length === Q.length && a.every(k => k != null) ? (S.pic || pickCard(m, a, 2)) : 0;
 }
 function artShow(n) {
   if (n === artCur) return;
