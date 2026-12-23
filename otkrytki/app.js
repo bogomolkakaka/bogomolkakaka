@@ -470,7 +470,7 @@ function paintCard(ctx, L, img, round = true) {
 /* ---------- подпись «от кого» ----------
    Подпись чуть наклонена и украшена: swash — росчерк снизу, pill — на розовой плашке,
    paper — на бумажке со скотчем, heart — с сердечком, plain — просто текст. */
-let SIG_STYLE = 'pillw', SIG_POS = 'now';
+let SIG_STYLE = 'pill', SIG_POS = 'now';
 const SIG_PAD = { plain: 0, swash: 18, pill: 14, pillw: 14, paper: 18, heart: 0 };   // сколько места занимает украшение снизу
 function heartPath(ctx, x, y, r) {
   ctx.beginPath();
