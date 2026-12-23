@@ -1047,26 +1047,49 @@ function playIntro() {
     zoomed = true;
   };
   // телефон: герой входит крупно — кадр в центре экрана, низом к низу экрана (герой ≈ 60 % высоты экрана),
-  // потом вместе с ним кадр уезжает вправо, и герой встаёт в угол; когда появляется текст, он плавно
-  // уменьшается вниз, на своё место под кнопками
+  // потом кадр уезжает вправо, и герой встаёт в угол; когда появляется текст, он плавно уменьшается вниз,
+  // на своё место под кнопками. Кадр двигаем по кадрам самого видео (requestVideoFrameCallback), а не CSS-переходом:
+  // герой в видео идёт вправо 30 раз в секунду, а кадр едет влево — если двигать кадр 60 раз в секунду,
+  // между кадрами видео герой отъезжает назад и дрожит.
   const phone = innerWidth <= 760 && innerWidth < innerHeight;
-  let phoneCorner = '', panned = false;
+  let phoneP = null;
+  const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  const P_PAN = 1.75, P_DOWN = 2.85, P_DUR = 1.1;
+  const phoneAt = t => {
+    const P = phoneP;
+    let tx = P.a, ty = P.ty, k = P.k;
+    if (t >= P_DOWN) {
+      const e = ease((t - P_DOWN) / P_DUR);
+      if (e >= 1) { heroVid.style.transform = 'none'; return true; }
+      tx = P.b * (1 - e); ty = P.ty * (1 - e); k = P.k + (1 - P.k) * e;
+    } else if (t >= P_PAN) tx = P.a + (P.b - P.a) * ease((t - P_PAN) / P_DUR);
+    heroVid.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`;
+    return false;
+  };
   const phoneZoom = () => {
     const r = heroVid.parentElement.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
     if (!r.height) return;
     const k = Math.max(1.05, Math.min(2.4, 0.6 * vh / (0.893 * r.height)));
-    const ty = vh - r.top - k * r.height;
-    const at = tx => `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`;
-    phoneCorner = at(vw - r.left - k * r.width);
+    phoneP = { a: vw / 2 - r.left - k * r.width / 2, b: vw - r.left - k * r.width, ty: vh - r.top - k * r.height, k };
     heroVid.style.transformOrigin = '0 0';
     heroVid.style.transition = 'none';
-    heroVid.style.transform = at(vw / 2 - r.left - k * r.width / 2);
+    phoneAt(0);
     zoomed = true;
+  };
+  const phoneNext = () => {
+    if (heroVid.requestVideoFrameCallback) heroVid.requestVideoFrameCallback((now, meta) => phoneDrive(meta.mediaTime));
+    else requestAnimationFrame(() => phoneDrive(heroVid.currentTime));
+  };
+  const phoneDrive = t => {
+    if (!zoomed) return;
+    if (t >= P_DOWN) reveal();
+    if (phoneAt(t)) { zoomed = false; return; }
+    phoneNext();
   };
   const zoomOut = instant => {
     if (!zoomed) return;
     zoomed = false;
-    heroVid.style.transition = instant ? 'none' : phone ? 'transform 1.1s cubic-bezier(.4,0,.2,1)' : 'transform 1.05s cubic-bezier(.45,0,.2,1)';
+    heroVid.style.transition = instant ? 'none' : 'transform 1.05s cubic-bezier(.45,0,.2,1)';
     heroVid.style.transform = 'none';
   };
   const fallback = () => {
@@ -1078,20 +1101,11 @@ function playIntro() {
   const tick = () => {
     if (shown) return;
     const t = heroVid.currentTime;
-    if (phone) {
-      if (t >= 1.75 && !panned && zoomed) {
-        panned = true;
-        heroVid.style.transition = 'transform 1.1s cubic-bezier(.45,0,.3,1)';
-        heroVid.style.transform = phoneCorner;
-      }
-      if (t >= 2.85) { zoomOut(false); reveal(); } else requestAnimationFrame(tick);
-      return;
-    }
     if (t >= 2.0) zoomOut(false);
     if (t >= 2.3) reveal(); else requestAnimationFrame(tick);
   };
   if (phone) phoneZoom(); else zoomIn();
-  heroVid.addEventListener('playing', () => { ok = true; requestAnimationFrame(tick); }, { once: true });
+  heroVid.addEventListener('playing', () => { ok = true; if (phone && phoneP) phoneNext(); else requestAnimationFrame(tick); }, { once: true });
   heroVid.addEventListener('ended', () => { zoomOut(false); reveal(); box.classList.add('done'); }, { once: true });
   heroVid.addEventListener('error', fallback, { once: true });
   // если видео не стартовало (экономия заряда на iPhone, медленная сеть) — сразу обычный экран
