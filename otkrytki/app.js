@@ -17,6 +17,28 @@ const PICS = 20;
 const PIC_SIZE = [null, [877, 960], [801, 960], [856, 960], [812, 960], [845, 960], [960, 869], [960, 871], [943, 960], [691, 960], [960, 870],
   [897, 960], [960, 878], [827, 960], [960, 903], [724, 960], [960, 916], [960, 727], [922, 960], [655, 960], [789, 960]];
 const picSrc = n => 'img/p/' + String(n).padStart(2, '0') + '.webp';
+// верхний край рисунка: для 48 полос по ширине — где начинается рисунок, в сотых долях высоты (99 — пусто).
+// Нужен, чтобы персонаж подходил к тексту вплотную силуэтом, а не прямоугольником картинки
+const PIC_TOP = [null, '444139382116141210090807060605050504030202020305060201000000010100000000000101020305072627282931',
+  '282422201916131109080808060402010100000000010101020306060606060708091012141620253245458080808081',
+  '443024201816151413040100000000000101000000000000010203040404040505060608091013151721262835363839',
+  '939988474442403933292813120201000000010103050301010000000001060709162227303031323539404142444650',
+  '272625252424232321191919202122222221171310070502000000010305051216212525252526262626272626273134',
+  '140807040507070808090910111214151714110908070707070809111213111009080707060504030201010000000407',
+  '787472424245403735333129282625242322222624232221201918171716141414070709050200000108091012171820',
+  '312927262524242322222121202019191818100400001616151515141414131313121211111111131620263238465580',
+  '433936333224232118202222242424191615141313131314030202010100000000000000000101020203040506070913',
+  '060400000102040507080911121315151414141414141412111008070504020202040610636365656565666667707072',
+  '513633312823171112131516161616151414141210080706050505050201000000010204090909101112141721284378',
+  '262119161513120503020202030405030201010000000000000001020203040506050505050706050505080912181923',
+  '494440373431302826252422212117141212110301000000011010111315161717181920212223242627303234374146',
+  '817371692320202125262624222019181210090401000000000001030606070809141515161618202019191816131317',
+  '484339373534313029171512111010101107060606040302010000000605040404121110101020191818181930303154',
+  '302318151210080705040302020101030609121519232423232325181207020000000101020304050608091114606161',
+  '312319161412111106030100000000010405040303030303030303040404050606070810111418192022232527293236',
+  '181819181514131109080605040403020201010100000000000000000001010102020304040507081007081213131313',
+  '222222221913080810080605030302010100000000000001020406070910101122222222232323232334353537414343',
+  '494440373533312928262524141212111110010000000109090909091019211722222324252627283032343638414550'].map(t => t && t.match(/../g).map(v => +v / 100));
 // по старым ссылкам (до 23.12.2026) — те же герои, что были на открытке:
 // 1 мишка с козой, 2 Дед Мороз бежит, 3 шарик, 4 йети с ёлкой, 5 звезда, 6 снеговик
 const PIC_BY_OLD = { 1: 3, 2: 2, 3: 13, 4: 15, 5: 5, 6: 14 };
@@ -289,24 +311,24 @@ const photoX = ph => W / 2 + ph.side * PH_DX;
 function layoutCard(c, ph) {
   const ctx = measureCtx();
   const items = [];
-  const add = (text, font, size, baseline, align, x, color) => {
+  const add = (text, font, size, baseline, align, x, color, avoid = true) => {
     ctx.font = font;
     const w = ctx.measureText(text).width;
     const x0 = align === 'right' ? x - w : align === 'left' ? x : x - w / 2;
-    items.push({ text, font, size, baseline, align, x, color, x0, x1: x0 + w });
+    items.push({ text, font, size, baseline, align, x, color, x0, x1: x0 + w, bottom: baseline + size * 0.27, avoid });
   };
   const hand = s => `700 ${s}px ${F_TITLE}`;
   // заголовок
   const t = fitBlock(ctx, c.title, hand, 44, 32, MAXW);
   let y = 56 + t.size * 0.76;
   t.lines.forEach((ln, i) => { if (i) y += t.size * 1.16; add(ln, hand(t.size), t.size, y, 'center', W / 2, C_HAND); });
-  // основной текст; если строк слишком много — буквы чуть мельче
+  // основной текст: самый длинный — 8 строк, как в первом макете; не влезает — буквы чуть мельче
   const bFont = s => `400 ${s}px ${F_BODY}`;
   let bs = 38, bl;
   for (;;) {
     ctx.font = bFont(bs); bl = wrap(ctx, c.body, MAXW);
-    if (bl.length <= 9 || bs <= 32) break;
-    bs -= 1;
+    if (bl.length <= 8 || bs <= 32) break;
+    bs -= 0.5;
   }
   y += t.size * 0.18 + 40 + bs * 0.72;
   bl.forEach((ln, i) => { if (i) y += bs * 1.263; add(ln, bFont(bs), bs, y, 'center', W / 2, C_BODY); });
@@ -342,25 +364,42 @@ function layoutCard(c, ph) {
     if (ph) {
       const edge = photoX(ph) + ph.side * (PH_F / 2 - 24);
       const by = Math.min(phY + PH_F / 2 + 24 + sg.size * 0.76, H - 40 - (n - 1) * lh);
-      sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, ph.side > 0 ? 'right' : 'left', edge, C_HAND));
+      sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, ph.side > 0 ? 'right' : 'left', edge, C_HAND, false));
     } else if (c.wish) {
       const by = wishBottom + 30 + sg.size * 0.76;
       sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, 'right', W - PADX, C_HAND));
       top = by + (n - 1) * lh + sg.size * 0.25 + 24;
     } else {
       const by = H - 48 - (n - 1) * lh;
-      sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, 'center', W / 2, C_HAND));
+      sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, 'center', W / 2, C_HAND, false));
       bottom = by - sg.size * 0.76 - 16;
     }
   }
-  // персонаж: крупно, как в макете; влезает целиком — стоит внизу, не влезает — уходит за нижний край.
-  // При фото отходит в другую сторону и может прятаться под фото краем
+  // персонаж: стоит внизу и растёт, пока силуэт не подойдёт к тексту (чуть задеть хвостики букв можно,
+  // читаться всё должно); чем короче текст, тем он крупнее. Если места мало — не меньше MIN_H, тогда
+  // встаёт под текстом и уходит за нижний край. При фото отходит в другую сторону, краем прячется под фото
   const [iw, ih] = PIC_SIZE[c.card] || [900, 960];
-  const side = ph ? ph.side : 0, maxW = side ? 760 : 860, MAX_H = 840, MIN_H = 760;
-  let s = Math.min(maxW / iw, MAX_H / ih, (bottom - top) / ih);
-  if (ih * s < MIN_H) s = Math.max(s, Math.min(maxW / iw, MIN_H / ih));
-  const pw = iw * s, phh = ih * s, cx = W / 2 - side * 175;
-  const pic = { x: cx - pw / 2, y: phh <= bottom - top ? bottom - phh : top, w: pw, h: phh };
+  const prof = PIC_TOP[c.card] || [0];
+  const side = ph ? ph.side : 0, maxW = side ? 800 : 960, MIN_H = 840, cx = W / 2 - side * 175;
+  const obst = items.filter(it => it.avoid), roof = crest - 14;
+  const minTop = s => {   // выше этого верх картинки не поднять: силуэт упрётся в текст
+    const pw = iw * s, x0 = cx - pw / 2, n = prof.length;
+    let y = -1e9;
+    for (let i = 0; i < n; i++) {
+      if (prof[i] > 0.98) continue;
+      const a = x0 + pw * i / n, b = a + pw / n;
+      let lim = roof;
+      for (const o of obst) if (o.x1 + 8 > a && o.x0 - 8 < b) lim = Math.max(lim, o.bottom - 3);
+      y = Math.max(y, lim - prof[i] * ih * s);
+    }
+    return y;
+  };
+  let lo = 0, hi = Math.min(maxW / iw, 1120 / ih);
+  if (bottom - ih * hi >= minTop(hi)) lo = hi;
+  else for (let k = 0; k < 22; k++) { const m = (lo + hi) / 2; if (bottom - ih * m >= minTop(m)) lo = m; else hi = m; }
+  let s = lo, y0 = bottom - ih * s;
+  if (ih * s < MIN_H && s < maxW / iw) { s = Math.min(maxW / iw, MIN_H / ih); y0 = Math.max(top - 40, minTop(s)); }
+  const pic = { x: cx - iw * s / 2, y: y0, w: iw * s, h: ih * s };
   return { items, crest, base, pic, phMin, phMax, phDef, phY, H };
 }
 
