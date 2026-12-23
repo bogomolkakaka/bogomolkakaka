@@ -168,7 +168,7 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 .r-actions .btn{min-height:max(52px, calc(var(--u)*82));padding:0 .5em;font-size:max(15px, calc(var(--u)*24));white-space:nowrap}
 .r-note{grid-column:1/-1;margin:0;font-size:max(13px, calc(var(--u)*20));line-height:1.35;color:rgba(255,255,255,.6)}
 
-/* фото на скрепке: рисуется на canvas, здесь только положение и область, за которую тянуть */
+/* фото на скотче: рисуется на canvas, здесь только положение и область, за которую тянуть */
 .ph{position:absolute;z-index:2;aspect-ratio:1;pointer-events:none}
 /* прозрачные поля вокруг фото не должны раздвигать страницу вбок */
 #s-result,#s-view{overflow-x:clip}
@@ -374,13 +374,13 @@ body.cam-open{overflow:hidden}
         <button class="btn btn-line" id="ph-shot" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>сделать фото</span></button>
         <button class="ph-del" id="ph-del" type="button" hidden>убрать фото</button>
       </div>
-      <p class="ph-hint" id="ph-hint" hidden>Фото пристёгнуто скрепкой к краю открытки — его можно двигать вдоль края, перетащить на другую сторону и повернуть за кружок в углу.</p>
+      <p class="ph-hint" id="ph-hint" hidden>Фото приклеено к открытке скотчем — его можно двигать вверх-вниз, перетащить на другую сторону и повернуть за кружок в углу.</p>
     </div>
     <button class="r-again" id="r-again" type="button">собрать другую открытку</button>
     <div class="r-card">
       <div class="card-wrap">
         <canvas role="img" aria-label="Открытка"></canvas>
-        <div class="ph" hidden><canvas class="ph-cv" role="img" aria-label="Фото, пристёгнутое к открытке скрепкой"></canvas><div class="ph-hit" title="Перетащи фото"></div><button class="ph-rot" type="button" aria-label="Повернуть фото (тяни или стрелками)" title="Повернуть фото"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button></div>
+        <div class="ph" hidden><canvas class="ph-cv" role="img" aria-label="Фото, приклеенное к открытке скотчем"></canvas><div class="ph-hit" title="Перетащи фото"></div><button class="ph-rot" type="button" aria-label="Повернуть фото (тяни или стрелками)" title="Повернуть фото"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button></div>
       </div>
       <div class="r-actions desk">
         <button class="btn btn-lav" type="button" data-act="share">поделиться ссылкой</button>
@@ -438,6 +438,6 @@ body.cam-open{overflow:hidden}
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js?v=20261222a"></script>
+<script src="app.js?v=20261223a"></script>
 </body>
 </html>
