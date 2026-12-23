@@ -1,0 +1,35 @@
+# samozvanec.team: страница открыток (index.html) и сервер коротких ссылок
+Options -Indexes
+AddDefaultCharset utf-8
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# www ведёт на https://samozvanec.team (http → https включено в настройках сайта в ispmanager:
+# здесь %{HTTPS} всегда off — шифрование снимает nginx перед Apache, и правило по нему зацикливается)
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^(.*)$ https://samozvanec.team/$1 [R=301,L]
+RewriteRule ^k/([A-Za-z0-9]{8})/?$ card.php?id=$1 [L,QSA]
+RewriteRule ^api/save/?$ save.php [L]
+</IfModule>
+
+# служебные файлы наружу не отдаём
+<FilesMatch "^(config|lib)\.php$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  # картинки открыток можно скачивать со страницы сайта
+  <FilesMatch "\.jpg$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Cache-Control "public, max-age=2592000, immutable"
+  </FilesMatch>
+  # сама страница всегда свежая, скрипт и картинки кэшируются (у скрипта в ссылке версия)
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(js|webp|woff|mp4)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>

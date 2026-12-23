@@ -1,22 +1,17 @@
+# otkrytki.bogomolka.art: открытки переехали на samozvanec.team (22.12.2026).
+# Все адреса, включая короткие ссылки /k/…, ведут туда же на новом домене;
+# доска пожеланий (/wishes/) и проверка сертификата остаются здесь.
 Options -Indexes
 AddDefaultCharset utf-8
-DirectoryIndex index.php
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteRule ^k/([A-Za-z0-9]{8})/?$ card.php?id=$1 [L,QSA]
-RewriteRule ^api/save/?$ save.php [L]
+RewriteCond %{REQUEST_URI} !^/wishes(/|$)
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^(.*)$ https://samozvanec.team/$1 [R=301,L]
 </IfModule>
 
-# служебные файлы наружу не отдаём
+# служебные файлы наружу не отдаём (config.php нужен доске пожеланий)
 <FilesMatch "^(config|lib)\.php$">
   Require all denied
 </FilesMatch>
-
-# картинки открыток можно скачивать со страницы сайта
-<IfModule mod_headers.c>
-  <FilesMatch "\.jpg$">
-    Header set Access-Control-Allow-Origin "*"
-    Header set Cache-Control "public, max-age=2592000, immutable"
-  </FilesMatch>
-</IfModule>
