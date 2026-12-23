@@ -295,15 +295,15 @@ body.modal-open{overflow:hidden}
 .cam.phone .cam-ic.flip{--x:878px;--y:1094px;--d:238px}
 .cam:not(.live) .cam-ic.shot{opacity:.45;pointer-events:none}
 .cam.fail .cam-ic.shot{display:none}
-/* «из галереи» — рядом с кнопками камеры, в той же сцене и с тем же наклоном; если второй камеры нет — на месте ↻.
+/* «из галереи» — ровная плашка (без наклона) рядом с кнопками камеры, в той же сцене; если второй камеры нет — на месте ↻.
    На телефоне вертикально — под кнопками */
-.cam-gal{position:absolute;left:var(--x);top:var(--y);height:var(--h);padding:0 var(--p);border:var(--bw) solid #fff;border-radius:999px;background:var(--ink);color:#fff;font-family:var(--hand);font-weight:700;font-size:var(--f);line-height:1;white-space:nowrap;transform:translate(-50%,-50%) rotate(-9deg);transition:transform .15s;-webkit-tap-highlight-color:transparent;--x:935px;--y:994px;--h:72px;--p:30px;--f:30px;--bw:4px}
+.cam-gal{position:absolute;left:var(--x);top:var(--y);height:var(--h);padding:0 var(--p);border:var(--bw) solid #fff;border-radius:999px;background:var(--ink);color:#fff;font-family:var(--hand);font-weight:700;font-size:var(--f);line-height:1;white-space:nowrap;transform:translate(-50%,-50%);transition:transform .15s;-webkit-tap-highlight-color:transparent;--x:935px;--y:994px;--h:72px;--p:30px;--f:30px;--bw:4px}
 .cam-ic.flip[hidden] + .cam-gal{--x:805px;--y:985px}
 .cam.phone .cam-gal{--x:735px;--y:1290px;--h:150px;--p:62px;--f:62px;--bw:7px}
 .cam.phone .cam-ic.flip[hidden] + .cam-gal{--x:930px;--y:1095px}
 .cam.phone.gal-top .cam-gal,.cam.phone.gal-top .cam-ic.flip[hidden] + .cam-gal,.cam.gal-corner .cam-gal,.cam.gal-corner .cam-ic.flip[hidden] + .cam-gal{--x:var(--gal-x);--y:var(--gal-y)}   /* телефон — над персонажем, компьютер — в правом нижнем углу (считает camLayout) */
-@media (hover:hover){.cam-gal:hover{transform:translate(-50%,-50%) rotate(-9deg) scale(1.06)}}
-.cam-gal:active{transform:translate(-50%,-50%) rotate(-9deg) scale(.94)}
+@media (hover:hover){.cam-gal:hover{transform:translate(-50%,-50%) scale(1.06)}}
+.cam-gal:active{transform:translate(-50%,-50%) scale(.94)}
 .cam.fail .cam-gal{display:none}
 .cam-x{position:absolute;top:max(16px, env(safe-area-inset-top));right:max(16px, env(safe-area-inset-right));display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:rgba(42,28,74,.78);color:#fff}
 .cam-x svg{width:20px;height:20px}
@@ -539,6 +539,6 @@ body.cam-open{overflow:hidden}
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js?v=20261223p"></script>
+<script src="app.js?v=20261223q"></script>
 </body>
 </html>
