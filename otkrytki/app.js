@@ -259,7 +259,9 @@ function composeCard(st) {
    ниже сиреневое поле с фестоном — на нём личное пожелание, подпись и персонаж. Высота всегда одна,
    персонаж подстраивается под оставшееся место, а если места мало — уходит за нижний край. */
 const W = 1080, H = 1440, PADX = 60, MAXW = W - PADX * 2, RADIUS = 44;
-const F_TITLE = '"Shantell OTK", "Comic Sans MS", cursive';   // от руки: заголовок, пожелание, подпись
+// от руки: заголовок, пожелание, подпись — шрифт Насти из макета (fonts/hand.woff); в нём нет Ъ, Ь, «–» и
+// прямых кавычек — их браузер берёт из Shantell
+const F_TITLE = '"Hand OTK", "Shantell OTK", "Comic Sans MS", cursive';
 const F_BODY = '"Onest OTK", "Helvetica Neue", Arial, sans-serif';
 const C_TOP = '#FFFFFF', C_LAV = '#C77BFF', C_HAND = '#2A1C4A', C_BODY = '#000000';
 // фестон: сиреневые полукруги поднимаются в белое поле; шаг, глубина и сдвиг — из макета
@@ -311,17 +313,18 @@ const photoX = ph => W / 2 + ph.side * PH_DX;
 function layoutCard(c, ph) {
   const ctx = measureCtx();
   const items = [];
-  const add = (text, font, size, baseline, align, x, color, avoid = true) => {
+  // desc — насколько буквы уходят под строку (у рукописного шрифта хвостики короткие)
+  const add = (text, font, size, baseline, align, x, color, avoid = true, desc = 0.27) => {
     ctx.font = font;
     const w = ctx.measureText(text).width;
     const x0 = align === 'right' ? x - w : align === 'left' ? x : x - w / 2;
-    items.push({ text, font, size, baseline, align, x, color, x0, x1: x0 + w, bottom: baseline + size * 0.27, avoid });
+    items.push({ text, font, size, baseline, align, x, color, x0, x1: x0 + w, bottom: baseline + size * desc, avoid });
   };
-  const hand = s => `700 ${s}px ${F_TITLE}`;
+  const hand = s => `400 ${s}px ${F_TITLE}`, HD = 0.1;
   // заголовок
-  const t = fitBlock(ctx, c.title, hand, 44, 32, MAXW);
-  let y = 56 + t.size * 0.76;
-  t.lines.forEach((ln, i) => { if (i) y += t.size * 1.16; add(ln, hand(t.size), t.size, y, 'center', W / 2, C_HAND); });
+  const t = fitBlock(ctx, c.title, hand, 62, 44, MAXW);
+  let y = 56 + t.size * 0.66;
+  t.lines.forEach((ln, i) => { if (i) y += t.size * 1.02; add(ln, hand(t.size), t.size, y, 'center', W / 2, C_HAND, true, HD); });
   // основной текст: самый длинный — 8 строк, как в первом макете; не влезает — буквы чуть мельче
   const bFont = s => `400 ${s}px ${F_BODY}`;
   let bs = 38, bl;
@@ -330,7 +333,7 @@ function layoutCard(c, ph) {
     if (bl.length <= 8 || bs <= 32) break;
     bs -= 0.5;
   }
-  y += t.size * 0.18 + 40 + bs * 0.72;
+  y += 40 + bs * 0.72;
   bl.forEach((ln, i) => { if (i) y += bs * 1.263; add(ln, bFont(bs), bs, y, 'center', W / 2, C_BODY); });
   const crest = Math.round(y + bs * 0.23 + 44);   // верх полукругов фестона
   const base = crest + SC_D;                       // отсюда сиреневое поле сплошное
@@ -339,17 +342,17 @@ function layoutCard(c, ph) {
   let wishBottom = 0;
   if (c.wish) {
     const paras = c.wish.split('\n');
-    let ws = 37, lines;
+    let ws = 58, lines;
     for (;;) {
       ctx.font = hand(ws);
       lines = paras.flatMap(p => wrap(ctx, p, MAXW));
       const longest = Math.max(...paras.join(' ').split(' ').map(x => ctx.measureText(x).width));
-      if ((lines.length <= WISH_LINES && longest <= MAXW) || ws <= 26) break;
+      if ((lines.length <= WISH_LINES && longest <= MAXW) || ws <= 40) break;
       ws -= 1;
     }
-    let wy = crest + 59 + ws * 0.76;
-    lines.forEach((ln, i) => { if (i) wy += ws * 1.35; add(ln, hand(ws), ws, wy, 'center', W / 2, C_HAND); });
-    wishBottom = wy + ws * 0.27;
+    let wy = crest + 59 + ws * 0.73;
+    lines.forEach((ln, i) => { if (i) wy += ws * 0.9; add(ln, hand(ws), ws, wy, 'center', W / 2, C_HAND, true, HD); });
+    wishBottom = wy + ws * HD;
     top = wishBottom + 36;
   }
   // где может лежать фото: ниже пожелания, над подписью
@@ -359,20 +362,20 @@ function layoutCard(c, ph) {
   const phY = ph ? clamp(ph.y, phMin, phMax) : 0;
   // подпись: при фото — под ним, при пожелании — справа под ним, иначе — внизу по центру
   if (c.sig) {
-    const sg = fitBlock(ctx, c.sig, hand, 40, 28, MAXW * 0.62);
-    const lh = sg.size * 1.15, n = sg.lines.length, f = hand(sg.size);
+    const sg = fitBlock(ctx, c.sig, hand, 61, 42, MAXW * 0.62);
+    const lh = sg.size * 0.95, n = sg.lines.length, f = hand(sg.size), asc = sg.size * 0.7;
     if (ph) {
       const edge = photoX(ph) + ph.side * (PH_F / 2 - 24);
-      const by = Math.min(phY + PH_F / 2 + 24 + sg.size * 0.76, H - 40 - (n - 1) * lh);
-      sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, ph.side > 0 ? 'right' : 'left', edge, C_HAND, false));
+      const by = Math.min(phY + PH_F / 2 + 22 + asc, H - 36 - (n - 1) * lh);
+      sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, ph.side > 0 ? 'right' : 'left', edge, C_HAND, false, HD));
     } else if (c.wish) {
-      const by = wishBottom + 30 + sg.size * 0.76;
-      sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, 'right', W - PADX, C_HAND));
-      top = by + (n - 1) * lh + sg.size * 0.25 + 24;
+      const by = wishBottom + 30 + asc;
+      sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, 'right', W - PADX, C_HAND, true, HD));
+      top = by + (n - 1) * lh + sg.size * HD + 24;
     } else {
-      const by = H - 48 - (n - 1) * lh;
-      sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, 'center', W / 2, C_HAND, false));
-      bottom = by - sg.size * 0.76 - 16;
+      const by = H - 46 - (n - 1) * lh;
+      sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, 'center', W / 2, C_HAND, false, HD));
+      bottom = by - asc - 16;
     }
   }
   // персонаж: стоит внизу и растёт, пока силуэт не подойдёт к тексту (чуть задеть хвостики букв можно,
@@ -562,7 +565,8 @@ const imgReady = im => im.complete && im.naturalWidth ? Promise.resolve(im)
   : new Promise(res => { im.addEventListener('load', () => res(im), { once: true }); im.addEventListener('error', () => res(im), { once: true }); });
 
 const fontsReady = () => Promise.all([
-  document.fonts.load(`700 52px ${F_TITLE}`, 'С Новым годом'),
+  document.fonts.load(`400 52px ${F_TITLE}`, 'С Новым годом'),
+  document.fonts.load('700 52px "Shantell OTK"', 'С Новым годом'),
   document.fonts.load(`400 30px ${F_BODY}`, 'Как здорово'),
   document.fonts.load('700 40px "Unbounded OTK"', 'открытка')
 ]).catch(() => {});
