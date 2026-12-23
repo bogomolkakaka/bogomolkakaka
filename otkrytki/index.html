@@ -210,6 +210,44 @@ textarea.field{min-height:max(110px, calc(var(--u)*156));padding:calc(var(--u)*1
 @media (hover:hover){.vm-save:hover{color:#fff}}
 body.modal-open{overflow:hidden}
 
+/* ---------- «формат для Сетки»: окно с горизонтальной открыткой, фото на ней можно перетащить ----------
+   Открытка — по ширине окна, но так, чтобы с заголовком и кнопками помещалась по высоте экрана.
+   Телефон боком: открытка слева, подсказка и кнопки — колонкой справа. */
+.pv{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));background:rgba(20,12,40,.78);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);overflow-y:auto}
+.pv[hidden]{display:none}
+.pv.enter{animation:fade .3s ease both}
+.pv.enter .pv-box{animation:popin .45s cubic-bezier(.2,.9,.3,1.15) both}
+.pv-box{--pw:min(1000px, 100%, calc((100svh - 230px) * 1280 / 890));display:flex;flex-direction:column;align-items:center;width:100%;margin:auto}
+.pv-head{display:flex;align-items:center;justify-content:space-between;gap:16px;width:var(--pw);margin-bottom:18px}
+.pv-t{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(20px, 2.2vw, 30px);line-height:1.1}
+.pv-x{position:static;flex:none}
+.pv-card{width:var(--pw);aspect-ratio:1280/890;border-radius:clamp(8px, 1.2vw, 16px);overflow:hidden;box-shadow:0 24px 60px rgba(8,4,20,.55);background:#fff}
+.pv-cv{display:block;width:100%;height:100%;outline:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pv-cv.movable{touch-action:none}
+.pv-cv.over{cursor:grab}
+.pv-cv.drag{cursor:grabbing}
+.pv-cv:focus-visible{box-shadow:inset 0 0 0 3px var(--lav)}
+.pv-side{display:flex;flex-direction:column;align-items:center;width:var(--pw)}
+.pv-hint{margin:14px 0 0;font-size:15px;line-height:1.4;color:rgba(255,255,255,.72);text-align:center}
+.pv-reset{padding:0;border:0;background:none;color:#fff;font:inherit;text-decoration:underline;text-underline-offset:.2em;white-space:nowrap}
+.pv-btns{display:flex;gap:12px;margin-top:18px}
+.pv-btns .btn{min-width:200px;min-height:56px;font-size:18px}
+@media (max-width:560px){
+  .pv-btns{width:100%;flex-direction:column;gap:8px}
+  .pv-btns .btn{width:100%;min-width:0;min-height:52px;font-size:17px}
+  .pv-btns .btn-line{border:0;min-height:44px;color:rgba(255,255,255,.75);text-decoration:underline;text-underline-offset:.2em}
+}
+@media (max-height:540px) and (orientation:landscape){
+  .pv-box{--pw:min(100%, calc((100svh - 40px) * 1280 / 890), calc(100vw - 32px - 220px));display:grid;grid-template-columns:var(--pw) 200px;grid-template-areas:"card head" "card side";grid-template-rows:auto 1fr;column-gap:20px;width:auto}
+  .pv-head{grid-area:head;width:auto;align-items:flex-start;margin:0}
+  .pv-t{font-size:18px}
+  .pv-card{grid-area:card}
+  .pv-side{grid-area:side;width:auto;justify-content:flex-end}
+  .pv-hint{margin:0 0 auto;padding-top:12px;font-size:14px;text-align:left}
+  .pv-btns{flex-direction:column;width:100%;gap:8px}
+  .pv-btns .btn{width:100%;min-width:0;min-height:48px;font-size:16px}
+}
+
 /* ---------- камера: персонаж держит зеркало, в зеркале — видео с камеры (макет Desktop 1455/1456) ----------
    Сцена — кадр макета 1440×1086 (img/mirror.webp с прозрачным окном зеркала x 378…1090, y 221…926),
    растянута на весь экран: масштаб и сдвиг считает camLayout() так, чтобы зеркало, облачко и кнопки
@@ -253,7 +291,7 @@ body.modal-open{overflow:hidden}
 @media (hover:hover){.cam-x:hover{background:var(--bg)}}
 body.cam-open{overflow:hidden}
 
-.toast{position:fixed;left:50%;bottom:max(24px, env(safe-area-inset-bottom));z-index:30;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 22px;border-radius:999px;background:var(--pink);color:var(--ink);font-size:16px;line-height:1.3;text-align:center;box-shadow:0 10px 30px rgba(10,5,25,.35)}
+.toast{position:fixed;left:50%;bottom:max(24px, env(safe-area-inset-bottom));z-index:60;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 22px;border-radius:999px;background:var(--pink);color:var(--ink);font-size:16px;line-height:1.3;text-align:center;box-shadow:0 10px 30px rgba(10,5,25,.35)}
 .toast.show{animation:toast .3s cubic-bezier(.2,.7,.2,1)}
 @keyframes toast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -459,10 +497,27 @@ body.cam-open{overflow:hidden}
   <button class="cam-gal" id="cam-gal" type="button">выбрать из галереи</button>
   <button class="cam-x" id="cam-cancel" type="button" aria-label="Закрыть камеру"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
+<!-- «формат для Сетки»: предпросмотр горизонтальной открытки 1280×890, фото можно передвинуть, потом скачать -->
+<div class="pv" id="pv" hidden role="dialog" aria-modal="true" aria-labelledby="pv-t">
+  <div class="pv-box">
+    <div class="pv-head">
+      <h2 class="pv-t" id="pv-t">формат для Сетки</h2>
+      <button class="vm-close pv-x" type="button" data-act="pv-close" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="pv-card"><canvas class="pv-cv" id="pv-cv" role="img" aria-label="Открытка для Сетки"></canvas></div>
+    <div class="pv-side">
+      <p class="pv-hint" id="pv-hint" hidden>Фото можно перетащить в любое место. <button class="pv-reset" id="pv-reset" type="button" hidden>вернуть на место</button></p>
+      <div class="pv-btns">
+        <button class="btn btn-pink" id="pv-save" type="button">скачать</button>
+        <button class="btn btn-line" type="button" data-act="pv-close">назад</button>
+      </div>
+    </div>
+  </div>
+</div>
 <input type="file" id="file-gallery" accept="image/*" hidden>
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js?v=20261223j"></script>
+<script src="app.js?v=20261223k"></script>
 </body>
 </html>
