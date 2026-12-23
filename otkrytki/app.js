@@ -1073,37 +1073,29 @@ function renderQ() {
 }
 
 /* ----- справа «колдуется» открытка ----- */
-const qArt = $('.q-art'), qArtImgs = $$('.q-art-card img');
-const ART_BLUR = [26, 21, 17, 14, 11];   // размытие на каждом вопросе (в точках при ширине картинки 470)
-let artCur = 0, artLayer = 0, artTimer = 0;
-// персонаж выпадает случайно, так что до конца теста открытка «перебирает» варианты
-function leadCard(m, a) {
-  return a.length === Q.length && a.every(k => k != null) ? (S.pic || pickCard(m, a, 2)) : 0;
-}
-function artShow(n) {
-  if (n === artCur) return;
-  artCur = n;
-  const next = qArtImgs[artLayer ^ 1], prev = qArtImgs[artLayer];
-  let done = false;
-  const go = () => { if (done || artCur !== n) return; done = true; next.classList.add('on'); prev.classList.remove('on'); artLayer ^= 1; };
-  next.onload = go;
-  next.src = picSrc(n);
-  if (next.complete && next.naturalWidth) go();
-}
-function updateArt() {
+// это та самая открытка, что получится: выпавший персонаж и фразы уже выбранных ответов (остальные — пока
+// первые варианты), под сильным размытием; с каждым вопросом она чуть чётче
+const qArt = $('.q-art'), qCard = $('.q-card');
+const ART_BLUR = [42, 34, 27, 22, 17];   // размытие на каждом вопросе (в точках при ширине открытки 470)
+let artKey = '';
+async function updateArt() {
   if (!qArt) return;
   qArt.style.setProperty('--blur', ART_BLUR[Math.min(S.step, ART_BLUR.length - 1)]);
-  clearInterval(artTimer);
-  const lead = leadCard(S.m, S.a.slice(0, S.step));
-  if (lead) { artShow(lead); return; }
-  // ответов ещё нет — открытка «перебирает» варианты
-  let k = artCur || 1 + Math.floor(Math.random() * PICS);
-  artShow(k);
-  if (reduce) return;
-  artTimer = setInterval(() => {
-    if (scr.quiz.hidden) { clearInterval(artTimer); return; }
-    k = k % PICS + 1; artShow(k);
-  }, 2300);
+  const a = Q.map((q, i) => S.a[i] != null && i < S.step ? S.a[i] : 0);
+  const key = S.m + S.pic + a.join('');
+  if (key === artKey) return;
+  artKey = key;
+  const c = composeCard({ m: S.m, v: 2, a, t: '', s: '', w: '', pic: S.pic });
+  await fontsReady();
+  const img = await imgReady(cardImg(c.card));
+  if (artKey !== key) return;
+  const box = qCard.parentElement.getBoundingClientRect();
+  const k = Math.min(2, Math.max(0.3, (box.width || 470) * 1.12 * Math.min(devicePixelRatio || 1, 1.5) / W));
+  qCard.width = Math.round(W * k); qCard.height = Math.round(H * k);
+  const ctx = qCard.getContext('2d');
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  paintCard(ctx, layoutCard(c, null), img, false);
+  qCard.classList.add('on');
 }
 function choose(k, btn) {
   if (locked) return;
@@ -1171,7 +1163,7 @@ function fitWidth(h, L) {
   }
   const col = h.wrap.parentElement.clientWidth;
   const u = Math.min(innerWidth / 1440, innerHeight / 930);
-  const extra = host.id === 's-result' ? u * (72 + 90 + 82 + 34 + 14 + 60) : u * 190;   // два ряда кнопок: ссылка и сохранить, формат для Сетки
+  const extra = host.id === 's-result' ? u * (64 + 17 + 82 + 20 + 82 + 40) : u * 190;   // над открыткой 64, под ней два ряда кнопок (как в макете)
   const maxH = innerHeight - extra;
   const w = Math.round(Math.min(col, Math.max(col * (host.id === 's-result' ? 0.72 : 0.82), maxH * W / L.H)));
   host.style.setProperty('--cw', w + 'px');
@@ -1224,8 +1216,8 @@ const inTo = $('#f-to'), inFrom = $('#f-from'), inWish = $('#f-wish');
 function showResult() {
   S.view = false;
   scr.result.classList.toggle('self', S.m === 's');
-  $('#r-sub').textContent = S.m === 'f'
-    ? 'Можно подписать открытку и добавить пару слов от себя.'
+  $('#r-sub').innerHTML = S.m === 'f'
+    ? 'Можно подписать открытку<br class="br-d"> и добавить пару слов от себя.'
     : 'Можно добавить фото — оно приклеится к открытке скотчем.';
   if (S.photo) resetPhotoPos();
   show('result');
@@ -1262,12 +1254,11 @@ $('#r-again').addEventListener('click', () => {
 
 /* ----- фото ----- */
 const fileGal = $('#file-gallery'), fileCam = $('#file-camera');
-$('#ph-add').addEventListener('click', () => fileGal.click());
-// камера открывается в зеркале у персонажа — и на компьютере, и на телефоне;
-// если браузер не умеет показывать камеру на странице, сразу открываем системную
-$('#ph-shot').addEventListener('click', () => {
+// «добавить фото» открывает камеру в зеркале у персонажа (там же можно выбрать фото из галереи);
+// если браузер не умеет показывать камеру на странице — системная камера на телефоне, выбор файла на компьютере
+$('#ph-add').addEventListener('click', () => {
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) openCamera();
-  else fileCam.click();
+  else (coarse ? fileCam : fileGal).click();
 });
 $('#ph-del').addEventListener('click', () => { S.photo = null; updatePhotoUi(); redraw(); });
 [fileGal, fileCam].forEach(inp => inp.addEventListener('change', () => {
@@ -1389,25 +1380,42 @@ $$('.ph-rot').forEach(rh => {
 });
 
 /* ----- камера: персонаж держит зеркало, в зеркале — видео ----- */
-const cam = $('#cam'), camVideo = $('#cam-video'), camArt = $('#cam-art'), camMsg = $('#cam-msg');
+const cam = $('#cam'), camVideo = $('#cam-video'), camArt = $('#cam-art'), camMsg = $('#cam-msg'), camScene = $('#cam-scene');
 const camPhone = matchMedia('(max-width: 760px) and (orientation: portrait)');
+// сцена 1440×1086 на весь экран. Компьютер и телефон боком: крупно, насколько позволяет экран, но так,
+// чтобы облачко, зеркало и кнопки (x 340…1170, y 88…1050) поместились; лишнее уходит за край.
+// Телефон вертикально — как в макете 390: сцена в 1,41 ширины экрана, сдвинута влево, под ней сиреневое тело
+function camLayout() {
+  const vw = innerWidth, vh = innerHeight, phone = camPhone.matches;
+  cam.classList.toggle('phone', phone);
+  let s, x, y;
+  if (phone) {
+    s = vw / 1021.2;
+    x = -0.1723 * vw;
+    y = Math.max(8, (vh - 1190 * s) / 2 + 10 * s);
+  } else {
+    s = Math.min(Math.max(vw / 1440, vh / 1086), vw / 830, vh / 962);
+    const sw = 1440 * s, sh = 1086 * s;
+    x = sw >= vw ? clamp(vw / 2 - 755 * s, vw - sw, 0) : (vw - sw) / 2;
+    y = sh >= vh ? clamp(vh / 2 - 569 * s, vh - sh, 0) : (vh - sh) / 2;
+    cam.classList.toggle('fade-x', sw < vw - 1);
+  }
+  camScene.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+}
+addEventListener('resize', () => { if (!cam.hidden) camLayout(); });
 let camStream = null, camFacing = 'user', camDevice = '', camMirror = true, camTimer = 0;
 // картинку с зеркалом подгружаем заранее, когда открылся экран с открыткой
 function camArtLoad() {
-  const src = camPhone.matches ? 'img/mirror-m.webp' : 'img/mirror.webp';
-  if (camArt.getAttribute('src') !== src) camArt.src = src;
+  if (!camArt.getAttribute('src')) camArt.src = 'img/mirror.webp';
 }
-if (camPhone.addEventListener) camPhone.addEventListener('change', () => { if (camArt.getAttribute('src')) camArtLoad(); });
 function camState(st) { // wait — включаем, live — видео идёт, fail — камера не включилась
   cam.classList.toggle('live', st === 'live');
+  cam.classList.toggle('fail', st === 'fail');
   camMsg.textContent = st === 'fail'
     ? (coarse ? 'камера здесь не включилась — сфоткай обычной камерой или выбери готовое фото' : 'камера не включилась — можно выбрать готовое фото')
     : 'включаю камеру…';
-  $('#cam-shoot').hidden = st === 'fail';
   $('#cam-pick').hidden = st !== 'fail';
   $('#cam-native').hidden = !(st === 'fail' && coarse);
-  // на телефоне главная запасная кнопка — системная камера, на компьютере — выбрать файл
-  $('#cam-pick').className = 'btn ' + (coarse ? 'btn-line' : 'btn-pink main');
   if (st !== 'live') $('#cam-flip').hidden = true;
 }
 function camTrackSettings(stream) {
@@ -1436,6 +1444,7 @@ async function openCamera() {
   camArtLoad();
   camStop();
   cam.hidden = false;
+  camLayout();
   document.body.classList.add('cam-open');
   camState('wait');
   // если разрешение или камера долго молчат — показываем запасные кнопки (видео включится, если всё-таки придёт)
@@ -1466,7 +1475,7 @@ camVideo.addEventListener('playing', () => {
 function closeCamera() {
   camStop();
   cam.hidden = true;
-  cam.classList.remove('live', 'flash');
+  cam.classList.remove('live', 'flash', 'fail');
   document.body.classList.remove('cam-open');
 }
 $('#cam-shoot').addEventListener('click', () => {
@@ -1481,6 +1490,7 @@ $('#cam-shoot').addEventListener('click', () => {
 });
 $('#cam-cancel').addEventListener('click', closeCamera);
 $('#cam-pick').addEventListener('click', () => { closeCamera(); fileGal.click(); });
+$('#cam-gal').addEventListener('click', () => { closeCamera(); fileGal.click(); });
 $('#cam-native').addEventListener('click', () => { closeCamera(); fileCam.click(); });
 // другая камера: на телефоне — строго задняя или передняя (иначе iPhone может оставить ту же);
 // на компьютере у камер нет «задней» — переключаем по очереди все подключённые (встроенная, iPhone, внешняя)
