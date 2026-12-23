@@ -349,15 +349,6 @@ function layoutCard(c, ph) {
   }
   y += 40 + bs * 0.72;
   bl.forEach((ln, i) => { if (i) y += bs * 1.263; add(ln, bFont(bs), bs, y, 'center', W / 2, C_BODY); });
-  let letterSig = null;
-  if (c.sig && SIG_POS === 'letter') {   // подпись под текстом справа, как в письме
-    const sg = fitBlock(ctx, c.sig, hand, 61, 42, MAXW * 0.62), first = items.length;
-    let by = y + bs * 0.23 + 14 + sg.size * 0.7;
-    sg.lines.forEach((ln, i) => { if (i) by += sg.size * 0.95; add(ln, hand(sg.size), sg.size, by, 'right', W - PADX, C_HAND, true, 0.1); });
-    items.slice(first).forEach(it => { it.sig = true; });
-    y = by + sg.size * 0.1 - bs * 0.23 + 6;
-    letterSig = true;
-  }
   const crest = Math.round(y + bs * 0.23 + 44);   // верх полукругов фестона
   const base = crest + SC_D;                       // отсюда сиреневое поле сплошное
   let top = crest + 8, bottom = H - 48;            // куда помещается персонаж
@@ -380,7 +371,7 @@ function layoutCard(c, ph) {
   }
   // где может лежать фото: ниже пожелания, над подписью
   const phMin = (c.wish ? wishBottom + 20 : base + 10) + PH_F / 2;
-  const sgAll = c.sig && !letterSig ? fitSig(ctx, c.sig) : null;   // подпись нужна заранее: под фото оставляем ей место
+  const sgAll = c.sig ? fitSig(ctx, c.sig) : null;   // подпись нужна заранее: под фото оставляем ей место
   const phMax = Math.max(phMin, H - PH_F / 2 - (sgAll ? 128 + (sgAll.lines.length - 1) * sgAll.size * 0.95 : 36));
   const phDef = Math.round((phMin + phMax) / 2);
   const phY = ph ? clamp(ph.y, phMin, phMax) : 0;
@@ -388,15 +379,7 @@ function layoutCard(c, ph) {
   if (sgAll) {
     const sg = sgAll, first = items.length;
     const lh = sg.size * 0.95, n = sg.lines.length, f = hand(sg.size), asc = sg.size * 0.7;
-    if (SIG_POS === 'corner') {   // всегда внизу справа
-      const by = H - 46 - (n - 1) * lh;
-      sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, 'right', W - PADX, C_HAND, false, HD));
-      bottom = by - asc - 16;
-    } else if (SIG_POS === 'stack') {   // по центру под пожеланием (или сразу под фестоном)
-      const by = (c.wish ? wishBottom + 26 : crest + 59) + asc;
-      sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, 'center', W / 2, C_HAND, true, HD));
-      top = by + (n - 1) * lh + sg.size * HD + 24;
-    } else if (ph) {
+    if (ph) {
       const edge = photoX(ph) + ph.side * (PH_F / 2 - 24);
       const by = Math.min(phY + PH_F / 2 + 30 + asc, H - 46 - (n - 1) * lh);
       sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, ph.side > 0 ? 'right' : 'left', edge, C_HAND, false, HD));
@@ -407,7 +390,7 @@ function layoutCard(c, ph) {
     } else {
       const by = H - 46 - (n - 1) * lh;
       sg.lines.forEach((ln, i) => add(ln, f, sg.size, by + i * lh, 'center', W / 2, C_HAND, false, HD));
-      bottom = by - asc - 16 - SIG_PAD[SIG_STYLE];
+      bottom = by - asc - 16 - SIG_PAD;
     }
     items.slice(first).forEach(it => { it.sig = true; });
   }
@@ -478,72 +461,35 @@ function paintCard(ctx, L, img, round = true) {
     ctx.textAlign = it.align;
     ctx.fillText(it.text, it.x, it.baseline);
   }
-  paintSig(ctx, L);
+  paintSig(ctx, L.items);
   ctx.restore();
 }
 
 /* ---------- подпись «от кого» ----------
-   Подпись чуть наклонена и украшена: swash — росчерк снизу, pill — на розовой плашке,
-   paper — на бумажке со скотчем, heart — с сердечком, plain — просто текст. */
-let SIG_STYLE = 'pill', SIG_POS = 'now';
-const SIG_PAD = { plain: 0, swash: 18, pill: 14, pillw: 14, paper: 18, heart: 0 };   // сколько места занимает украшение снизу
-function heartPath(ctx, x, y, r) {
-  ctx.beginPath();
-  ctx.moveTo(x, y + r * 0.9);
-  ctx.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.75, y - r * 1.2, x, y - r * 0.45);
-  ctx.bezierCurveTo(x + r * 0.75, y - r * 1.2, x + r * 1.5, y - r * 0.1, x, y + r * 0.9);
-  ctx.closePath();
-}
-function paintSig(ctx, L) {
-  const sig = L.items.filter(it => it.sig);
+   На сиреневом поле подпись лежит на розовой плашке и чуть наклонена, чтобы не терялась на контуре
+   персонажа; на белом (горизонтальная открытка без фото) — просто текст. */
+const SIG_PAD = 14;   // насколько плашка выступает под строкой
+function paintSig(ctx, items, pill = true, tilt = true) {
+  const sig = items.filter(it => it.sig);
   if (!sig.length) return;
-  const size = sig[0].size, st = SIG_STYLE;
+  const size = sig[0].size;
   const x0 = Math.min(...sig.map(i => i.x0)), x1 = Math.max(...sig.map(i => i.x1));
   const top = sig[0].baseline - size * 0.72, bot = sig[sig.length - 1].baseline + size * 0.12;
   const cx = (x0 + x1) / 2, cy = (top + bot) / 2, w = x1 - x0, h = bot - top;
   ctx.save();
   ctx.translate(cx, cy);
-  if (st !== 'plain') ctx.rotate((sig[0].align === 'left' ? 3 : -3) * Math.PI / 180);
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  if (st === 'pill' || st === 'pillw') {
+  if (pill) {
+    if (tilt) ctx.rotate((sig[0].align === 'left' ? 3 : -3) * Math.PI / 180);
     const pw = w + size * 0.9, ph = h + size * 0.42;
-    ctx.save();
-    if (st === 'pillw') { ctx.shadowColor = 'rgba(40, 12, 70, .16)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; }
-    ctx.fillStyle = st === 'pillw' ? '#FFFFFF' : '#F7DEFB';
+    ctx.fillStyle = '#F7DEFB';
     roundRect(ctx, -pw / 2, -ph / 2, pw, ph, Math.min(ph / 2, size * 0.63));   // в две строки — скруглённый прямоугольник, а не пузырь
     ctx.fill();
-    ctx.restore();
-  } else if (st === 'paper') {
-    const pw = w + size * 0.8, ph = h + size * 0.5, rand = rng(Math.round(w * 7));
-    ctx.save();
-    ctx.shadowColor = 'rgba(40, 12, 70, .18)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath(); ctx.rect(-pw / 2, -ph / 2, pw, ph); ctx.fill();
-    ctx.restore();
-    ctx.save();   // полоска скотча на левом краю
-    ctx.translate(-pw / 2 + 4, -ph / 2 + 6); ctx.rotate(-38 * Math.PI / 180);
-    ctx.fillStyle = TAPE; ctx.fillRect(-34, -15, 68, 30);
-    ctx.restore();
-    void rand;
-  } else if (st === 'swash') {   // росчерк: волна под подписью и петелька вверх на конце
-    const y = h / 2 + size * 0.12;
-    ctx.strokeStyle = C_HAND; ctx.lineWidth = size * 0.065;
-    ctx.beginPath();
-    ctx.moveTo(-w / 2 - size * 0.1, y + size * 0.05);
-    ctx.bezierCurveTo(-w / 6, y + size * 0.22, w / 5, y - size * 0.08, w / 2 + size * 0.25, y);
-    ctx.bezierCurveTo(w / 2 + size * 0.55, y + size * 0.05, w / 2 + size * 0.55, y - size * 0.35, w / 2 + size * 0.3, y - size * 0.32);
-    ctx.stroke();
-  } else if (st === 'heart') {
-    const hx = w / 2 + size * 0.22, hy = -size * 0.14, hr = size * 0.3;
-    ctx.fillStyle = '#F25C8E'; heartPath(ctx, hx, hy, hr); ctx.fill();
-    ctx.strokeStyle = C_HAND; ctx.lineWidth = size * 0.055; heartPath(ctx, hx, hy, hr); ctx.stroke();
   }
   ctx.fillStyle = C_HAND; ctx.textBaseline = 'alphabetic';
-  const shift = st === 'heart' ? -size * 0.32 : 0;   // текст чуть влево, чтобы сердечко поместилось
   for (const it of sig) {
     ctx.font = it.font;
     ctx.textAlign = it.align;
-    ctx.fillText(it.text, it.x - cx + shift, it.baseline - cy);
+    ctx.fillText(it.text, it.x - cx, it.baseline - cy);
   }
   ctx.restore();
 }
@@ -603,6 +549,182 @@ function paintPhoto(ctx, L, ph, k) {
   ctx.translate(photoX(ph), L.phY);
   ctx.rotate(ph.rot * Math.PI / 180);
   drawPhotoGroup(ctx, k, ph);
+  ctx.restore();
+}
+
+/* ---------- горизонтальная открытка 1280 × 890 — «формат для Сетки» (макеты Насти от 23.12.2026) ----------
+   Слева белое поле, текст по центру колонки и по центру высоты; справа сиреневое поле, его левый край —
+   полукруги, выступающие в белое. Персонаж наклонён, стоит у правого края и растёт до высоты 768,
+   пока силуэт не подойдёт к строкам текста. Фото на скотче — справа внизу, подпись при фото — под ним
+   (на розовой плашке), без фото — слева под текстом. Без пожелания колонка шире (как в Frame_21). */
+const HW = 1280, HH = 890;
+const HS_P = 75.28, HS_R = 31.5, HS_Y0 = 38.3;   // полукруги края: шаг, радиус, центр первого
+const HZ_POSE = { 2: [true, 6.98] };               // [отразить, наклон в градусах]; Дед Мороз с мешком смотрит на текст
+const HZ_POSE_DEF = [false, -9.56];
+const HZ_PH = 0.8, HZ_PHX = 1053, HZ_PHY = 641;   // фото: 0,8 от вертикальной открытки, центр
+const HZ_RIGHT = 1266, HZ_CHAR_H = 768;            // персонаж: правый край и высота
+const INK = {};
+// точки рисунка (непрозрачные клетки сетки) в долях ширины и высоты — по ним считаем силуэт после наклона
+function inkPts(n, img) {
+  if (INK[n]) return INK[n];
+  if (!img || !img.naturalWidth) return [[0, 0], [1, 0], [0, 1], [1, 1]];
+  const gw = 80, gh = Math.round(gw * img.naturalHeight / img.naturalWidth);
+  const cv = document.createElement('canvas'); cv.width = gw; cv.height = gh;
+  const x = cv.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0, gw, gh);
+  const d = x.getImageData(0, 0, gw, gh).data, pts = [];
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) if (d[(j * gw + i) * 4 + 3] > 40) pts.push([(i + 0.5) / gw, (j + 0.5) / gh]);
+  return (INK[n] = pts.length ? pts : [[0, 0], [1, 0], [0, 1], [1, 1]]);
+}
+function layoutCardH(c, ph, img) {
+  const ctx = measureCtx(), items = [];
+  const add = (text, font, size, baseline, align, x, color, desc) => {
+    ctx.font = font;
+    const w = ctx.measureText(text).width;
+    const x0 = align === 'right' ? x - w : align === 'left' ? x : x - w / 2;
+    items.push({ text, font, size, baseline, align, x, color, x0, x1: x0 + w, bottom: baseline + size * desc, avoid: true });
+  };
+  const hand = s => `400 ${s}px ${F_TITLE}`, bFont = s => `400 ${s}px ${F_BODY}`;
+  const wide = !c.wish;
+  const edge = wide ? 755 : 685, CX = wide ? 340.5 : 317.5, BM = wide ? 595 : 520, WM = wide ? 600 : 560;
+  const sigLeft = c.sig && !(ph && ph.img);
+  // заголовок: не влез в строку — переносим после запятой («С Новым годом, / Лена!»)
+  const titleLines = ts => {
+    ctx.font = hand(ts);
+    if (ctx.measureText(c.title).width <= BM) return [c.title];
+    const k = c.title.indexOf(', ');
+    return k > 0 ? [...wrap(ctx, c.title.slice(0, k + 1), BM), ...wrap(ctx, c.title.slice(k + 2), BM)] : wrap(ctx, c.title, BM);
+  };
+  const paras = c.wish ? c.wish.split('\n') : [];
+  const longest = (txt, font) => { ctx.font = font; return Math.max(...txt.split(/\s+/).map(x => ctx.measureText(x).width)); };
+  let ts = 63, bs = 27.3, ws = 48, ss = 48, T, B, Wl, Sg, hgt;
+  while (ts > 44 && longest(c.title, hand(ts)) > BM) ts -= 1;
+  if (c.wish) for (;;) {
+    ctx.font = hand(ws);
+    Wl = paras.flatMap(p => wrapEven(ctx, p, WM));
+    if ((Wl.length <= 4 && longest(c.wish, hand(ws)) <= WM) || ws <= 36) break;
+    ws -= 1;
+  }
+  if (sigLeft) { Sg = fitBlock(ctx, c.sig, hand, ss, 36, BM); ss = Sg.size; ctx.font = hand(ss); Sg.lines = wrapEven(ctx, c.sig, BM); }
+  // высота всего столбика; не влезает — сначала мельчает основной текст, потом пожелание
+  const measure = () => {
+    T = titleLines(ts); ctx.font = bFont(bs); B = wrap(ctx, c.body, BM);
+    if (c.wish) { ctx.font = hand(ws); Wl = paras.flatMap(p => wrapEven(ctx, p, WM)); }
+    let h = ts * 0.73 + (T.length - 1) * ts * 0.86 + 38 + bs * 0.72 + (B.length - 1) * bs * 1.245 + bs * 0.23;
+    if (c.wish) h += 34 + ws * 0.72 + (Wl.length - 1) * ws * 0.84 + ws * 0.1;
+    if (sigLeft) h += (c.wish ? 38 : 54) + ss * 0.69 + (Sg.lines.length - 1) * ss * 0.95 + ss * 0.1;
+    return h;
+  };
+  for (;;) {
+    hgt = measure();
+    if (hgt <= HH - 72) break;
+    if (bs > 22) bs -= 0.5; else if (c.wish && ws > 36) ws -= 1; else if (ts > 44) ts -= 2; else break;
+  }
+  let y = Math.max(36, (HH - hgt) / 2) + ts * 0.73;
+  T.forEach((ln, i) => { if (i) y += ts * 0.86; add(ln, hand(ts), ts, y, 'center', CX, C_HAND, 0.1); });
+  y += 38 + bs * 0.72;
+  B.forEach((ln, i) => { if (i) y += bs * 1.245; add(ln, bFont(bs), bs, y, 'center', CX, C_BODY, 0.23); });
+  let last = y + bs * 0.23;
+  if (c.wish) {
+    y = last + 34 + ws * 0.72;
+    Wl.forEach((ln, i) => { if (i) y += ws * 0.84; add(ln, hand(ws), ws, y, 'center', CX, C_HAND, 0.1); });
+    last = y + ws * 0.1;
+  }
+  if (sigLeft) {
+    y = last + (c.wish ? 38 : 54) + ss * 0.69;
+    const first = items.length;
+    Sg.lines.forEach((ln, i) => { if (i) y += ss * 0.95; add(ln, hand(ss), ss, y, 'center', CX, C_HAND, 0.1); });
+    items.slice(first).forEach(it => { it.sig = true; });
+  }
+  // фото и подпись под ним — в координатах фото (центр, наклон), подпись слева от его нижнего края
+  let photo = null;
+  if (ph && ph.img) {
+    const half = PH_F * HZ_PH / 2, phSig = [];
+    let n = 0, sz = 48, lines = [];
+    if (c.sig) {
+      const sg = fitBlock(ctx, c.sig, hand, 48, 36, 500); sz = sg.size; ctx.font = hand(sz);
+      lines = wrapEven(ctx, c.sig, 500); n = lines.length;
+    }
+    const py = Math.min(HZ_PHY, HH - 26 - (n ? half + 56 + (n - 1) * sz * 0.95 : half + 20));
+    if (n) {
+      ctx.font = hand(sz);
+      const w = Math.max(...lines.map(l => ctx.measureText(l).width)), cos = Math.cos(ph.rot * Math.PI / 180);
+      let lx = -half;
+      const over = HZ_PHX + (lx + w + sz * 0.45) * cos - (HW - 24);
+      if (over > 0) lx -= over / cos;
+      lines.forEach((ln, i) => {
+        const b = half + 40 + i * sz * 0.95;
+        phSig.push({ text: ln, font: hand(sz), size: sz, baseline: b, align: 'left', x: lx, x0: lx, x1: lx + ctx.measureText(ln).width, sig: true });
+      });
+    }
+    photo = { x: HZ_PHX, y: py, sig: phSig };
+  }
+  // персонаж: наклон и отражение, правый край у HZ_RIGHT, середина по высоте; самый крупный, при котором
+  // силуэт не заходит на строки текста (с запасом 14) и не дальше edge − 125 в белое поле
+  const n = c.card, iw = img && img.naturalWidth || (PIC_SIZE[n] || [900, 960])[0], ih = img && img.naturalHeight || (PIC_SIZE[n] || [900, 960])[1];
+  const [mir, ang] = HZ_POSE[n] || HZ_POSE_DEF, ca = Math.cos(ang * Math.PI / 180), sa = Math.sin(ang * Math.PI / 180);
+  const R = inkPts(n, img).map(([u, v]) => { const qx = (u - 0.5) * iw * (mir ? -1 : 1), qy = (v - 0.5) * ih; return [qx * ca - qy * sa, qx * sa + qy * ca]; });
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  for (const [x, yy] of R) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, yy); maxY = Math.max(maxY, yy); }
+  const place = s => [HZ_RIGHT - maxX * s, HH / 2 - (minY + maxY) / 2 * s];
+  const obst = items.filter(it => it.avoid), leftMin = edge - 125;
+  const fits = s => {
+    const [cx, cy] = place(s);
+    for (const [x, yy] of R) {
+      const px = cx + x * s, py = cy + yy * s;
+      if (px < leftMin) return false;
+      for (const o of obst) if (py > o.baseline - o.size * 0.78 - 10 && py < o.bottom + 10 && px < o.x1 + 14) return false;
+    }
+    return true;
+  };
+  const s0 = Math.min(HZ_CHAR_H / (maxY - minY), (HZ_RIGHT - leftMin) / (maxX - minX));
+  let lo = s0 * 0.45, hi = s0;
+  if (fits(hi)) lo = hi;
+  else for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
+  const [pcx, pcy] = place(lo);
+  const pic = { cx: pcx, cy: pcy, w: iw * lo, h: ih * lo, mir, ang };
+  return { items, edge, pic, photo, W: HW, H: HH };
+}
+function paintCardH(ctx, L, img, ph, k) {
+  ctx.save();
+  ctx.fillStyle = C_TOP;
+  ctx.fillRect(0, 0, HW, HH);
+  ctx.fillStyle = C_LAV;
+  ctx.fillRect(L.edge, 0, HW - L.edge, HH);
+  ctx.beginPath();
+  for (let y = HS_Y0 - Math.ceil(HS_Y0 / HS_P) * HS_P; y < HH + HS_R; y += HS_P) {
+    ctx.moveTo(L.edge + 1, y - HS_R);
+    ctx.arc(L.edge, y, HS_R, -Math.PI / 2, Math.PI / 2, true);
+    ctx.closePath();
+  }
+  ctx.fill();
+  const p = L.pic;
+  if (img && img.complete && img.naturalWidth) {
+    ctx.save();
+    ctx.translate(p.cx, p.cy);
+    ctx.rotate(p.ang * Math.PI / 180);
+    if (p.mir) ctx.scale(-1, 1);
+    ctx.drawImage(img, -p.w / 2, -p.h / 2, p.w, p.h);
+    ctx.restore();
+  }
+  ctx.textBaseline = 'alphabetic';
+  for (const it of L.items) {
+    if (it.sig) continue;
+    ctx.font = it.font; ctx.fillStyle = it.color; ctx.textAlign = it.align;
+    ctx.fillText(it.text, it.x, it.baseline);
+  }
+  paintSig(ctx, L.items, false);
+  if (L.photo && ph && ph.img) {
+    ctx.save();
+    ctx.translate(L.photo.x, L.photo.y);
+    ctx.rotate(ph.rot * Math.PI / 180);
+    ctx.save();
+    ctx.scale(HZ_PH, HZ_PH);
+    drawPhotoGroup(ctx, k * HZ_PH, Object.assign({}, ph, { side: 1 }));
+    ctx.restore();
+    paintSig(ctx, L.photo.sig, true, false);
+    ctx.restore();
+  }
   ctx.restore();
 }
 
@@ -733,7 +855,7 @@ function drawOgScene(x, card, pad, opts) {
   }
 }
 
-window.OTK = { setSig: v => { SIG_STYLE = v; }, setSigPos: v => { SIG_POS = v; }, Q, PICS, composeCard, layoutCard, paintCard, paintPhoto, cardImg, imgReady, fontsReady, encodeState, drawOgScene, renderCard, W, H };
+window.OTK = { layoutCardH, paintCardH, HW, HH, Q, PICS, composeCard, layoutCard, paintCard, paintPhoto, cardImg, imgReady, fontsReady, encodeState, drawOgScene, renderCard, W, H };
 
 /* ================= интерфейс ================= */
 const app = document.getElementById('app');
@@ -1496,30 +1618,16 @@ async function renderPng() {
   const { cv } = await renderCard(1, 0);
   return new Promise(res => cv.toBlob(res, 'image/png'));
 }
-// горизонтальная картинка для поста в Сетке (макет Насти 1280×890): слева заголовок с наклейкой
-// «от своих и Самозванчика» (img/post-title.webp — вырезан из макета, в 2× размере) и общий текст,
-// справа полученная открытка с фото — в рамке 541×736 от точки (669, 77)
-const POST_W = 1280, POST_H = 890;
-const POST_TEXT = ['иногда очень важно', 'услышать, что ты молодец.', 'особенно когда кажется,', 'что ты самозванец'];
-let postTitle = null;
+// «формат для Сетки»: горизонтальная открытка 1280 × 890 (сохраняется в 2×: 2560 × 1780)
 async function renderPost(k = 2) {
-  if (!postTitle) { postTitle = new Image(); postTitle.src = 'img/post-title.webp'; }
   await fontsReady();
-  const title = await imgReady(postTitle);
-  const P = 46;
-  const s = Math.min(541 / W, 736 / H);                    // открытка целиком в рамку макета
-  const { cv: card } = await renderCard(k * s, P, '#2A1C4A');
+  const c = composeCard(S), img = await imgReady(cardImg(c.card));
+  const L = layoutCardH(c, S.photo, img);
   const cv = document.createElement('canvas');
-  cv.width = POST_W * k; cv.height = POST_H * k;
+  cv.width = HW * k; cv.height = HH * k;
   const x = cv.getContext('2d');
   x.scale(k, k);
-  x.fillStyle = '#2A1C4A'; x.fillRect(0, 0, POST_W, POST_H);
-  if (title.naturalWidth) x.drawImage(title, 70, 73.5, title.naturalWidth / 2, title.naturalHeight / 2);
-  x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
-  x.font = `400 40px ${F_BODY}`;
-  POST_TEXT.forEach((line, i) => x.fillText(line, 82, 656 + i * 49));
-  const cw = W * s, ch = H * s;
-  x.drawImage(card, 669 + (541 - cw) / 2 - P * s, 77 + (736 - ch) / 2 - P * s, card.width / k, card.height / k);
+  paintCardH(x, L, img, S.photo, k);
   return cv;
 }
 // картинка для превью ссылки 1200×630: слева заголовок, справа открытка с фото
