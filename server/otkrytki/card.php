@@ -24,18 +24,21 @@ if (!$m) {
 $go = SITE_URL . '?k=' . $m['id'] . ($m['hash'] !== '' ? '#' . $m['hash'] : '');
 $og = $base . 'c/' . $m['id'] . '-og.jpg';
 $url = $base . 'k/' . $m['id'];
-$desc = $m['desc'] !== '' ? $m['desc'] : 'Новогодняя открытка — открой, там пара тёплых слов';
+// текст сниппета одинаковый для всех открыток (Настя, 24.12.2026): заголовок (в превью — жирный)
+// и подпись (тонкая); имя и подпись из открытки в превью больше не идут
+$title = 'Самозванец поздравляет с Новым годом';
+$desc = 'Забери персональную открытку';
 ?><!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title><?= esc($m['title']) ?></title>
+<title><?= esc($title) ?></title>
 <meta name="description" content="<?= esc($desc) ?>">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="bogomolka.art">
-<meta property="og:title" content="<?= esc($m['title']) ?>">
+<meta property="og:title" content="<?= esc($title) ?>">
 <meta property="og:description" content="<?= esc($desc) ?>">
 <meta property="og:image" content="<?= esc($og) ?>">
 <meta property="og:image:width" content="1200">
