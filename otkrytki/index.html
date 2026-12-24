@@ -138,6 +138,20 @@ button:disabled{opacity:.6;cursor:progress}
 
 /* ---------- готовая открытка ---------- */
 #s-result{padding-top:calc(var(--u)*64);display:grid;grid-template-columns:calc(var(--u)*610) calc(var(--u)*576);justify-content:space-between;padding-left:max(calc(var(--u)*100), calc((100vw - var(--u)*1240) / 2));padding-right:max(calc(var(--u)*100), calc((100vw - var(--u)*1240) / 2));grid-template-areas:"head card" "fields card" "photo card" "again card";grid-template-rows:auto auto auto 1fr;align-items:start}
+/* на компьютере всё в один экран, без лишней прокрутки (просьба 24.12.2026): открытка с кнопками уже
+   подогнана под высоту окна с отступом 40 снизу (fitWidth в app.js), стартовый экран — под 930 точек макета */
+@media (min-width:761px){
+  #s-result{padding-bottom:calc(var(--u)*40 - 2px)}
+  /* левая колонка мельчает, если с фото и подсказками не влезает в окно (--lk ставит fitResultLeft в app.js) */
+  #s-result .r-head,#s-result .r-fields,#s-result .r-photo,#s-result .r-again{--u:calc(min(calc(100vw / 1440), calc(100vh / 930)) * var(--lk, 1))}
+  #s-result .field{min-height:max(calc(52px * var(--lk, 1)), calc(var(--u)*84));font-size:max(calc(16px * var(--lk, 1)), calc(var(--u)*24))}
+  #s-result textarea.field{min-height:max(calc(110px * var(--lk, 1)), calc(var(--u)*156))}
+  #s-result .ph-btns .btn{min-height:max(calc(48px * var(--lk, 1)), calc(var(--u)*76));font-size:max(calc(15px * var(--lk, 1)), calc(var(--u)*24))}
+  #s-result .ph-del,#s-result .r-again{font-size:max(calc(15px * var(--lk, 1)), calc(var(--u)*24))}
+  #s-result .ph-hint,#s-result .sg-hint{font-size:max(calc(14px * var(--lk, 1)), calc(var(--u)*22))}
+  #s-intro{padding-bottom:calc(var(--u)*88)}
+  html,body{overscroll-behavior-y:none}
+}
 .r-head{grid-area:head}
 .h2{margin:0;font-family:var(--display);font-weight:700;font-size:calc(var(--u)*54);line-height:1.04;text-transform:lowercase;white-space:nowrap}
 .h2 .t-m{display:none}
@@ -610,6 +624,6 @@ body.cam-open{overflow:hidden}
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js?v=20261224d"></script>
+<script src="app.js?v=20261224e"></script>
 </body>
 </html>
