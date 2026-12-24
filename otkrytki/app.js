@@ -302,25 +302,54 @@ function fitSig(ctx, text, size, maxW) {
   return sg;
 }
 
+// слово шире строки (например, «ывапролдж…» без пробелов) рвём по буквам — с дефисом, если разрыв между
+// буквами, — как overflow-wrap: break-word: оно начинается с новой строки, ни одна строка не шире maxW
+// куски примерно равные — без короткого хвоста вроде «с!» на последней строке
+function breakWord(ctx, w, maxW) {
+  const chars = Array.from(w), L = /\p{L}$/u, L0 = /^\p{L}/u;
+  const cut = lim => {
+    const out = [];
+    let cur = '';
+    for (const ch of chars) {
+      const t = cur + ch;
+      if (cur && ctx.measureText(t + '-').width > lim) { out.push(L.test(cur) && L0.test(ch) ? cur + '-' : cur); cur = ch; }
+      else cur = t;
+    }
+    if (cur) out.push(cur);
+    return out;
+  };
+  const n = cut(maxW).length;
+  if (n < 2) return cut(maxW);
+  let lo = maxW * 0.4, hi = maxW;
+  for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (cut(m).length > n) lo = m; else hi = m; }
+  return cut(hi);
+}
 function wrap(ctx, text, maxW) {
   const words = text.split(' ').filter(Boolean);
   const lines = [];
   let cur = '';
-  for (const w of words) {
-    const test = cur ? cur + ' ' + w : w;
-    if (!cur || ctx.measureText(test).width <= maxW) cur = test;
-    else { lines.push(cur); cur = w; }
+  for (const w0 of words) {
+    const parts = ctx.measureText(w0).width > maxW ? breakWord(ctx, w0, maxW) : [w0];
+    parts.forEach((w, i) => {
+      const test = cur ? cur + ' ' + w : w;
+      if (!i && (!cur || ctx.measureText(test).width <= maxW)) cur = test;
+      else { if (cur) lines.push(cur); cur = w; }
+    });
   }
   if (cur) lines.push(cur);
   return lines;
+}
+// каждое слово влезает в строку — или не влезет даже в самом мелком кегле (k = мелкий / текущий),
+// тогда шрифт ради него не уменьшаем: слово всё равно разорвётся
+function wordsFit(ctx, text, maxW, k) {
+  return text.split(/\s+/).filter(Boolean).every(w => { const x = ctx.measureText(w).width; return x <= maxW || x * k > maxW; });
 }
 function fitBlock(ctx, text, fontFn, size, minSize, maxW) {
   // уменьшает шрифт, пока самое длинное слово не влезет в строку
   let s = size;
   for (;;) {
     ctx.font = fontFn(s);
-    const longest = Math.max(...text.split(' ').map(w => ctx.measureText(w).width));
-    if (longest <= maxW || s <= minSize) break;
+    if (wordsFit(ctx, text, maxW, minSize / s) || s <= minSize) break;
     s -= 2;
   }
   ctx.font = fontFn(s);
@@ -371,8 +400,7 @@ function layoutCard(c, ph, sg) {
     for (;;) {
       ctx.font = hand(ws);
       wl = paras.flatMap(p => wrap(ctx, p, WW));
-      const longest = Math.max(...paras.join(' ').split(' ').map(x => ctx.measureText(x).width));
-      if ((wl.length <= WISH_LINES && longest <= WW) || ws <= 38) break;
+      if ((wl.length <= WISH_LINES && wordsFit(ctx, paras.join(' '), WW, 38 / ws)) || ws <= 38) break;
       ws -= 1;
     }
   }
@@ -629,13 +657,13 @@ function layoutCardH(c, ph, img, sgH) {
     return k > 0 ? [...wrap(ctx, c.title.slice(0, k + 1), BM), ...wrap(ctx, c.title.slice(k + 2), BM)] : wrap(ctx, c.title, BM);
   };
   const paras = c.wish ? c.wish.split('\n') : [];
-  const longest = (txt, font) => { ctx.font = font; return Math.max(...txt.split(/\s+/).map(x => ctx.measureText(x).width)); };
+  const wordsOk = (txt, s, min, maxW) => { ctx.font = hand(s); return wordsFit(ctx, txt, maxW, min / s); };
   let ts = 63.5, bs = 27.76, ws = 43.4, ss = 48.8, T, B, Wl, Sg, hgt;
-  while (ts > 44 && longest(c.title, hand(ts)) > BM) ts -= 1;
+  while (ts > 44 && !wordsOk(c.title, ts, 44, BM)) ts -= 1;
   if (c.wish) for (;;) {
     ctx.font = hand(ws);
     Wl = paras.flatMap(p => wrap(ctx, p, WM));
-    if ((Wl.length <= 4 && longest(c.wish, hand(ws)) <= WM) || ws <= 34) break;
+    if ((Wl.length <= 4 && wordsOk(c.wish, ws, 34, WM)) || ws <= 34) break;
     ws -= 1;
   }
   if (hasSig) { Sg = fitBlock(ctx, c.sig, hand, ss, 36, BM); ss = Sg.size; ctx.font = hand(ss); Sg.lines = wrapEven(ctx, c.sig, BM); }
