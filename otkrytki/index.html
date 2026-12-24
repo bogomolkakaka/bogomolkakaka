@@ -2,7 +2,13 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<script>/* открытки переехали на samozvanec.team: со старого адреса (bogomolka.art/otkrytki/) уводим туда же, вместе с открыткой из ссылки */if(/(^|\.)bogomolka\.art$|\.github\.io$/i.test(location.hostname))location.replace('https://samozvanec.team/'+location.search+location.hash)</script>
+<script>
+// Этот шаблон также собирается для samozvanec.team. Меняем только вход с сайта Богомолки.
+if (/(^|\.)bogomolka\.art$|\.github\.io$/i.test(location.hostname)) {
+  const legacy = /^#v[12]\./.test(location.hash) || new URLSearchParams(location.search).has('k');
+  location.replace((legacy ? 'https://samozvanec.team/' : './gallery.html') + location.search + location.hash);
+}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Новогодние открытки для себя и друллеги</title>
 <meta name="robots" content="noindex, nofollow">
