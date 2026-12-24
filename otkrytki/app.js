@@ -1048,65 +1048,153 @@ function playIntro() {
   };
   // телефон: герой входит крупно — кадр в центре экрана, низом к низу экрана (герой ≈ 60 % высоты экрана),
   // потом кадр уезжает вправо, и герой встаёт в угол; когда появляется текст, он плавно уменьшается вниз,
-  // на своё место под кнопками. Кадр двигаем по кадрам самого видео (requestVideoFrameCallback), а не CSS-переходом:
-  // герой в видео идёт вправо 30 раз в секунду, а кадр едет влево — если двигать кадр 60 раз в секунду,
-  // между кадрами видео герой отъезжает назад и дрожит.
+  // на своё место под кнопками. Кадр и картинку видео рисуем вместе на canvas — одним вызовом на каждый кадр
+  // видео (requestVideoFrameCallback): если двигать сам <video> трансформацией, сдвиг и новый кадр видео
+  // попадают на экран в разные моменты, и герой дрожит. Как только герой в видео встал (VID_STOP),
+  // на том же canvas поверх проявляется чёткая картинка героя, а уменьшение идёт уже 60 раз в секунду.
   const phone = innerWidth <= 760 && innerWidth < innerHeight;
   let phoneP = null;
   const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
-  const P_PAN = 1.75, P_DOWN = 2.85, P_DUR = 1.1;
-  const phoneAt = t => {
+  const P_PAN = 1.75, P_DOWN = 2.85, P_DUR = 1.1, VID_STOP = 2.9, SHARP = 0.35;
+  const heroImg = box.querySelector('.hero');
+  // картинку героя раскодировать заранее, иначе в момент смены браузер на долю секунды показывает пустое место
+  try { if (heroImg.decode) heroImg.decode().catch(() => {}); } catch (e) {}
+  // смена видео на чёткую картинку; встроенный transition у видео (от сдвига кадра) мешал задержке в CSS —
+  // видео пропадало сразу, и герой на миг исчезал
+  const finish = now => {
+    heroVid.style.transition = '';
+    if (now) box.classList.add('done-now');
+    box.classList.add('done');
+  };
+  let cv = null, cx = null, cvK = 1;
+  const cvStart = () => {
+    try {
+      cv = document.createElement('canvas');
+      cv.className = 'hero-cv';
+      cx = cv.getContext('2d');
+      if (!cx) { cv = null; return; }
+      cvK = Math.min(2, devicePixelRatio || 1);
+      cv.width = Math.round(innerWidth * cvK); cv.height = Math.round(innerHeight * cvK);
+      cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+      heroVid.parentElement.appendChild(cv);
+      box.classList.add('cv');
+    } catch (e) { cv = null; }
+  };
+  const cvStop = () => { if (!cv) return; box.classList.remove('cv'); cv.remove(); cv = null; imgClear(); };
+  const phoneGeo = t => {
     const P = phoneP;
-    let tx = P.a, ty = P.ty, k = P.k;
+    let tx = P.a, ty = P.ty, k = P.k, end = false;
     if (t >= P_DOWN) {
       const e = ease((t - P_DOWN) / P_DUR);
-      if (e >= 1) { heroVid.style.transform = 'none'; return true; }
+      if (e >= 1) end = true;
       tx = P.b * (1 - e); ty = P.ty * (1 - e); k = P.k + (1 - P.k) * e;
     } else if (t >= P_PAN) tx = P.a + (P.b - P.a) * ease((t - P_PAN) / P_DUR);
-    heroVid.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`;
+    return { tx, ty, k, end };
+  };
+  const cvDraw = g => {
+    const r = phoneP.r, W = innerWidth, H = innerHeight;
+    const x = r.left + g.tx, y = r.top + g.ty, w = g.k * r.width, h = g.k * r.height;
+    cx.setTransform(cvK, 0, 0, cvK, 0, 0);
+    cx.globalCompositeOperation = 'source-over';
+    cx.clearRect(0, 0, W, H);
+    cx.drawImage(heroVid, x, y, w, h);
+    // левый край кадра растворяется, как маска у видео
+    cx.globalCompositeOperation = 'destination-in';
+    const gr = cx.createLinearGradient(x, 0, x + 0.09 * w, 0);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, '#000');
+    cx.fillStyle = gr; cx.fillRect(0, 0, W, H);
+    cx.globalCompositeOperation = 'source-over';
+  };
+  // чёткая картинка героя едет вместе с кадром (та же трансформация от угла кадра) и проявляется поверх видео
+  const imgAt = (g, sharp) => {
+    if (!sharp) { heroImg.style.opacity = ''; return; }
+    const r = phoneP.r;
+    heroImg.style.transformOrigin = `${-(r.width - heroImg.offsetWidth)}px ${-(r.height - heroImg.offsetHeight)}px`;
+    heroImg.style.transform = `translate(${g.tx.toFixed(2)}px, ${g.ty.toFixed(2)}px) scale(${g.k.toFixed(5)})`;
+    heroImg.style.transition = 'none';
+    heroImg.style.opacity = sharp.toFixed(3);
+  };
+  const imgClear = () => { heroImg.style.transform = heroImg.style.transformOrigin = heroImg.style.opacity = heroImg.style.transition = ''; };
+  const phoneAt = t => {   // true — герой на месте
+    const g = phoneGeo(t);
+    const ready = heroImg.complete && heroImg.naturalWidth;
+    if (g.end) {
+      heroVid.style.transform = 'none';
+      const sharpDone = cv && ready && t >= VID_STOP + SHARP;
+      cvStop(); imgClear();
+      // чёткая картинка уже видна там же, где лежит <img class="hero">, — оставляем её без перехода
+      finish(sharpDone);
+      return true;
+    }
+    if (cv) {
+      cvDraw(g);
+      imgAt(g, ready ? Math.max(0, Math.min(1, (t - VID_STOP) / SHARP)) : 0);
+    } else heroVid.style.transform = `translate(${g.tx.toFixed(1)}px, ${g.ty.toFixed(1)}px) scale(${g.k.toFixed(4)})`;
     return false;
   };
   const phoneZoom = () => {
     const r = heroVid.parentElement.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
     if (!r.height) return;
     const k = Math.max(1.05, Math.min(2.4, 0.6 * vh / (0.893 * r.height)));
-    phoneP = { a: vw / 2 - r.left - k * r.width / 2, b: vw - r.left - k * r.width, ty: vh - r.top - k * r.height, k };
+    phoneP = { a: vw / 2 - r.left - k * r.width / 2, b: vw - r.left - k * r.width, ty: vh - r.top - k * r.height, k, r };
     heroVid.style.transformOrigin = '0 0';
     heroVid.style.transition = 'none';
-    phoneAt(0);
+    cvStart();
+    if (!cv) phoneAt(0);
     zoomed = true;
   };
+  // пока герой идёт — по кадрам видео; когда он встал, картинка не меняется — по кадрам экрана (плавнее)
+  // если кадры видео не приходят (бывает, когда браузер экономит), через 0,3 с переходим на кадры экрана
+  let clock = null, gen = 0, lastDrive = 0, viaRaf = !heroVid.requestVideoFrameCallback;
   const phoneNext = () => {
-    if (heroVid.requestVideoFrameCallback) heroVid.requestVideoFrameCallback((now, meta) => phoneDrive(meta.mediaTime));
-    else requestAnimationFrame(() => phoneDrive(heroVid.currentTime));
+    const my = gen;
+    if (clock) requestAnimationFrame(now => { if (my === gen) phoneDrive(clock.t + (now - clock.now) / 1000); });
+    else if (!viaRaf) heroVid.requestVideoFrameCallback((now, meta) => { if (my === gen) phoneDrive(meta.mediaTime, now); });
+    else requestAnimationFrame(now => { if (my === gen) phoneDrive(Math.floor(heroVid.currentTime * 30) / 30, now); });
   };
-  const phoneDrive = t => {
+  const phoneWatch = () => {
     if (!zoomed) return;
+    if (!viaRaf && !clock && performance.now() - lastDrive > 300) { viaRaf = true; gen++; phoneNext(); }
+    setTimeout(phoneWatch, 150);
+  };
+  const phoneDrive = (t, now) => {
+    if (!zoomed) return;
+    lastDrive = performance.now();
     if (t >= P_DOWN) reveal();
     if (phoneAt(t)) { zoomed = false; return; }
+    if (!clock && t >= VID_STOP + 0.05 && now) clock = { t, now };
     phoneNext();
   };
+  let zoomEnd = 0;
   const zoomOut = instant => {
     if (!zoomed) return;
     zoomed = false;
+    if (phone) clock = null;
+    cvStop();
     heroVid.style.transition = instant ? 'none' : 'transform 1.05s cubic-bezier(.45,0,.2,1)';
     heroVid.style.transform = 'none';
+    if (!instant) zoomEnd = performance.now() + 1080;
   };
   const fallback = () => {
     if (ok) return;
     heroVid.pause();
     zoomOut(true);
+    cvStop();
     box.classList.remove('anim', 'copy-in');
   };
+  // компьютер: кадр сходится к месту из макета (2,0–3,05 с), герой в видео встаёт в 2,9 с —
+  // как только и то и другое закончилось, сразу проявляется чёткая картинка героя
   const tick = () => {
-    if (shown) return;
+    if (box.classList.contains('done')) return;
     const t = heroVid.currentTime;
     if (t >= 2.0) zoomOut(false);
-    if (t >= 2.3) reveal(); else requestAnimationFrame(tick);
+    if (t >= 2.3) reveal();
+    if (t >= VID_STOP && performance.now() >= zoomEnd) { finish(false); return; }
+    requestAnimationFrame(tick);
   };
   if (phone) phoneZoom(); else zoomIn();
-  heroVid.addEventListener('playing', () => { ok = true; if (phone && phoneP) phoneNext(); else requestAnimationFrame(tick); }, { once: true });
-  heroVid.addEventListener('ended', () => { zoomOut(false); reveal(); box.classList.add('done'); }, { once: true });
+  heroVid.addEventListener('playing', () => { ok = true; if (phone && phoneP) { lastDrive = performance.now(); phoneNext(); phoneWatch(); } else requestAnimationFrame(tick); }, { once: true });
+  heroVid.addEventListener('ended', () => { if (box.classList.contains('done')) return; zoomOut(true); reveal(); finish(false); }, { once: true });
   heroVid.addEventListener('error', fallback, { once: true });
   // если видео не стартовало (экономия заряда на iPhone, медленная сеть) — сразу обычный экран
   setTimeout(() => { if (!ok) fallback(); }, 2600);
@@ -1117,7 +1205,7 @@ function playIntro() {
     if (shown) return;
     zoomOut(true);
     reveal();
-    box.classList.add('done');
+    finish(false);
     try { if (heroVid.duration) heroVid.currentTime = heroVid.duration - 0.05; } catch (e) {}
   };
   box.addEventListener('pointerdown', skip, { once: true });
