@@ -269,7 +269,8 @@ function composeCard(st) {
 
 /* ---------- раскладка и рисование ----------
    Открытка 1080 × 1440 по макетам Насти (23.12.2026, вторая редакция — «3.10»): сверху сиреневое поле
-   с персонажем (и фото на скотче), снизу белое поле с фестоном — заголовок, текст и личное пожелание.
+   с персонажем (и фото на скотче), снизу белое поле с фестоном — заголовок, текст, личное пожелание
+   и под ним подпись «от кого» (с 24.12.2026; раньше подпись была в углу или под фото).
    Текст стоит у нижнего края, белое поле начинается над заголовком, а персонаж занимает всё сиреневое
    поле над ним — чем короче текст, тем он крупнее; ноги уходят за фестон. */
 const W = 1080, H = 1440, RADIUS = 53;
@@ -295,11 +296,14 @@ function wrapEven(ctx, text, maxW) {
   for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (wrap(ctx, text, m).length > lines.length) lo = m; else hi = m; }
   return wrap(ctx, text, hi);
 }
-// подпись от руки: кегль, при котором самое длинное слово помещается в maxW; строки — примерно равные
+// сколько строк можно занять (по просьбе Насти от 24.12.2026): поздравление с именем — 2,
+// личное пожелание — 3 (WISH_LINES), подпись «от кого» (имя, фамилия, отчество) — 3
+const TITLE_LINES = 2, SIG_LINES = 3;
+const SG_V = 55.7;   // подпись на вертикальной открытке (на горизонтальной 48,8 при пожелании 43,4)
+// подпись от руки: кегль, при котором самое длинное слово помещается в maxW и всё укладывается
+// в SIG_LINES строк; строки — примерно равные
 function fitSig(ctx, text, size, maxW) {
-  const sg = fitBlock(ctx, text, s => `400 ${s}px ${F_TITLE}`, size, 36, maxW);
-  sg.lines = wrapEven(ctx, text, maxW);
-  return sg;
+  return fitLines(ctx, text, s => `400 ${s}px ${F_TITLE}`, size, 36, 26, maxW, SIG_LINES, wrapEven);
 }
 
 // слово шире строки (например, «ывапролдж…» без пробелов) рвём по буквам — с дефисом, если разрыв между
@@ -342,18 +346,46 @@ function wrap(ctx, text, maxW) {
 // каждое слово влезает в строку — или не влезет даже в самом мелком кегле (k = мелкий / текущий),
 // тогда шрифт ради него не уменьшаем: слово всё равно разорвётся
 function wordsFit(ctx, text, maxW, k) {
-  return text.split(/\s+/).filter(Boolean).every(w => { const x = ctx.measureText(w).width; return x <= maxW || x * k > maxW; });
+  return text.split(/[ \n]+/).filter(Boolean).every(w => { const x = ctx.measureText(w).width; return x <= maxW || x * k > maxW; });
 }
-function fitBlock(ctx, text, fontFn, size, minSize, maxW) {
-  // уменьшает шрифт, пока самое длинное слово не влезет в строку
-  let s = size;
+// уменьшает шрифт (шаг step), пока самое длинное слово не влезет в строку (не мельче minSize) и пока
+// текст не уложится в maxLines строк (тут — до floor); не уложился и в floor — последняя строка с «…»
+function fitLines(ctx, text, fontFn, size, minSize, floor, maxW, maxLines, wrapFn = wrap, step = 2) {
+  let s = size, lines;
   for (;;) {
     ctx.font = fontFn(s);
-    if (wordsFit(ctx, text, maxW, minSize / s) || s <= minSize) break;
-    s -= 2;
+    lines = wrapFn(ctx, text, maxW);
+    const words = s <= minSize || wordsFit(ctx, text, maxW, minSize / s);
+    if ((words && lines.length <= maxLines) || s <= floor) break;
+    s = Math.max(floor, s - step);
   }
   ctx.font = fontFn(s);
-  return { size: s, lines: wrap(ctx, text, maxW) };
+  return { size: s, lines: clipLines(ctx, lines, maxLines, maxW) };
+}
+// личное пожелание — не больше WISH_LINES строк, и крупные буквы важнее переносов строк человека
+// (Настя, 24.12.2026: «слишком мелко»): с его переносами буквы мельчают только до keepMin (≈ 0,9 кегля);
+// так не влезает — переносы убираем, текст идёт одним абзацем с исходного кегля, при нужде мельче —
+// до minSize (как раньше), а бессмыслица без пробелов — до floor
+function fitWish(ctx, wish, fontFn, size, keepMin, minSize, floor, maxW) {
+  const paras = wish.split('\n');
+  if (paras.length > 1) {
+    for (let s = size; ; s -= 1) {
+      ctx.font = fontFn(s);
+      const lines = paras.flatMap(p => wrap(ctx, p, maxW));
+      if (lines.length <= WISH_LINES && wordsFit(ctx, wish, maxW, minSize / s)) return { size: s, lines, joined: false };
+      if (s <= keepMin) break;
+    }
+  }
+  return Object.assign(fitLines(ctx, paras.join(' '), fontFn, size, minSize, floor, maxW, WISH_LINES, wrap, 1), { joined: paras.length > 1 });
+}
+// не больше n строк: лишнее отрезаем, последняя строка кончается на «…» и не шире maxW (шрифт уже в ctx)
+function clipLines(ctx, lines, n, maxW) {
+  if (lines.length <= n) return lines;
+  const out = lines.slice(0, n);
+  let last = Array.from(out[n - 1].replace(/-$/, ''));
+  while (last.length && ctx.measureText(last.join('') + '…').width > maxW) last.pop();
+  out[n - 1] = last.join('').replace(/\s+$/, '') + '…';
+  return out;
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -386,7 +418,7 @@ function layoutCard(c, ph, sg) {
   };
   const hand = s => `400 ${s}px ${F_TITLE}`, bFont = s => `400 ${s}px ${F_BODY}`, HD = 0.1;
   // кегли и межстрочные из макета: заголовок 63, текст 32,26 (до 8 строк, длиннее — мельче), пожелание 49,5
-  const t = fitBlock(ctx, c.title, hand, 63, 44, TX_W), ts = t.size, tp = ts * 0.85;
+  const t = fitLines(ctx, c.title, hand, 63, 44, 30, TX_W, TITLE_LINES), ts = t.size, tp = ts * 0.85;
   let bs = 32.26, bl;
   for (;;) {
     ctx.font = bFont(bs); bl = wrap(ctx, c.body, TX_W);
@@ -395,18 +427,20 @@ function layoutCard(c, ph, sg) {
   }
   const bp = bs * 1.234;
   let ws = 49.5, wl = [];
-  if (c.wish) {
-    const paras = c.wish.split('\n'), WW = TX_W;
-    for (;;) {
-      ctx.font = hand(ws);
-      wl = paras.flatMap(p => wrap(ctx, p, WW));
-      if ((wl.length <= WISH_LINES && wordsFit(ctx, paras.join(' '), WW, 38 / ws)) || ws <= 38) break;
-      ws -= 1;
-    }
-  }
+  if (c.wish) ({ size: ws, lines: wl } = fitWish(ctx, c.wish, hand, 49.5, 45, 38, 28, TX_W));
   const wp = ws * 0.8;
+  // подпись «от кого» — под личным пожеланием, по центру, без наклона (Настя, 24.12.2026; как на
+  // горизонтальной открытке). Кегль и отступы — как там, в масштабе текста вертикальной (×1,14)
+  const sgAll = c.sig ? fitSig(ctx, c.sig, SG_V, TX_W) : null;
+  const sgLh = sgAll ? sgAll.size * 0.95 : 0;
   // снизу вверх: последняя строка — в 66 от нижнего края
   let y = H - 66;
+  if (sgAll) {
+    const first = y - (sgAll.lines.length - 1) * sgLh, f = hand(sgAll.size), k = items.length;
+    sgAll.lines.forEach((ln, i) => add(ln, f, sgAll.size, first + i * sgLh, 'center', W / 2, C_HAND, HD));
+    items.slice(k).forEach(it => { it.sig = true; it.ang = 0; });
+    y = first - sgAll.size * 0.69 - (wl.length ? 29 + ws * 0.1 : 39 + bs * 0.23);
+  }
   if (wl.length) {
     const first = y - (wl.length - 1) * wp;
     wl.forEach((ln, i) => add(ln, hand(ws), ws, first + i * wp, 'center', W / 2, C_HAND, HD));
@@ -419,39 +453,17 @@ function layoutCard(c, ph, sg) {
   // край белого поля: середина полукругов над заголовком; edgeY — высота края в точке x
   const yC = t0 - ts * 0.73 - 61.6;
   const edgeY = x => yC + VS_TAN * (x - W / 2);
-  // подпись: при фото — под ним у внешнего края (48), без фото — в правом верхнем углу (58)
-  const sgAll = c.sig ? fitSig(ctx, c.sig, ph ? 48 : 58, ph ? 520 : 560) : null;
-  const sgLh = sgAll ? sgAll.size * 0.95 : 0, sgH = sgAll ? sgAll.size * 0.69 + (sgAll.lines.length - 1) * sgLh + 30 : 0;
-  // где может лежать фото: на сиреневом поле, подпись под ним тоже не заходит на белое
+  // где может лежать фото: на сиреневом поле
   const phMin = 40 + PH_F / 2;
-  const phMax = Math.max(phMin, Math.min(edgeY(W / 2 + PH_DX), edgeY(W / 2 - PH_DX)) - 24 - PH_F / 2 - sgH);
+  const phMax = Math.max(phMin, Math.min(edgeY(W / 2 + PH_DX), edgeY(W / 2 - PH_DX)) - 24 - PH_F / 2);
   const phDef = clamp(PH_Y, phMin, phMax);
   const phY = ph ? clamp(ph.y, phMin, phMax) : 0;
-  if (sgAll) {
-    const sgs = sgAll, f = hand(sgs.size), first = items.length;
-    if (ph) {
-      const edge = photoX(ph) + ph.side * (PH_F / 2 - 50);
-      const by = phY + PH_F / 2 + 27 + sgs.size * 0.69;
-      sgs.lines.forEach((ln, i) => add(ln, f, sgs.size, by + i * sgLh, ph.side > 0 ? 'right' : 'left', edge, C_HAND, HD));
-    } else {
-      const by = 31 + sgs.size * 0.69;
-      sgs.lines.forEach((ln, i) => add(ln, f, sgs.size, by + i * sgLh, 'right', W - 51, C_HAND, HD));
-    }
-    // наклон: под фото — как у фото, в углу — 3°
-    const ang = ph ? (ph.rot || 0) : 3;
-    items.slice(first).forEach(it => { it.sig = true; it.ang = ang; });
-  }
   // персонаж: занимает сиреневое поле от 57 сверху, ноги — на 40 за краем белого поля; с фото отходит
   // в другую сторону. Если текста так много, что места мало, — не меньше MIN_H и прячется за край глубже
   const [iw, ih] = PIC_SIZE[c.card] || [900, 960];
   const side = ph ? ph.side : 0, maxW = side ? 790 : 960, MIN_H = 560, cx = W / 2 - side * 118;
   const bottom = yC + 40;
-  // длинная подпись в углу (в две строки или шире трети открытки) — персонаж начинается под ней
-  let topMin = 57;
-  if (sgAll && !ph) {
-    const sw = Math.max(...items.filter(it => it.sig).map(it => it.x1 - it.x0));
-    if (sgAll.lines.length > 1 || sw > 330) topMin = Math.max(57, 31 + sgAll.size * 0.69 + (sgAll.lines.length - 1) * sgLh + sgAll.size * 0.25 + 14);
-  }
+  const topMin = 57;
   let s = Math.min((bottom - topMin) / ih, maxW / iw);
   if (ih * s < MIN_H) s = Math.min(maxW / iw, MIN_H / ih);
   const y0 = Math.max(Math.min(30, topMin), bottom - ih * s);
@@ -649,28 +661,35 @@ function layoutCardH(c, ph, img, sgH) {
   };
   const hand = s => `400 ${s}px ${F_TITLE}`, bFont = s => `400 ${s}px ${F_BODY}`;
   const CX = HZ_CX, BM = HZ_BM, WM = HZ_WM, hasSig = !!c.sig;
-  // заголовок: не влез в строку — переносим после запятой («С Новым годом, / Лена!»)
-  const titleLines = ts => {
+  // заголовок: не влез в строку — переносим после запятой («С Новым годом, / Лена!»); так выходит больше
+  // TITLE_LINES строк (длинное имя) — переносим как обычный текст, а если и так не влезает — буквы мельчают
+  const rawTitle = ts => {
     ctx.font = hand(ts);
     if (ctx.measureText(c.title).width <= BM) return [c.title];
     const k = c.title.indexOf(', ');
-    return k > 0 ? [...wrap(ctx, c.title.slice(0, k + 1), BM), ...wrap(ctx, c.title.slice(k + 2), BM)] : wrap(ctx, c.title, BM);
+    if (k > 0) {
+      const L = [...wrap(ctx, c.title.slice(0, k + 1), BM), ...wrap(ctx, c.title.slice(k + 2), BM)];
+      if (L.length <= TITLE_LINES) return L;
+    }
+    return wrap(ctx, c.title, BM);
   };
+  const titleLines = ts => clipLines(ctx, rawTitle(ts), TITLE_LINES, BM);
+  // пожелание — не больше WISH_LINES строк: со строками человека или одним абзацем — как решил fitWish
   const paras = c.wish ? c.wish.split('\n') : [];
+  let wJoin = false;
+  const layWish = s => {
+    ctx.font = hand(s);
+    return clipLines(ctx, wJoin ? wrap(ctx, paras.join(' '), WM) : paras.flatMap(p => wrap(ctx, p, WM)), WISH_LINES, WM);
+  };
   const wordsOk = (txt, s, min, maxW) => { ctx.font = hand(s); return wordsFit(ctx, txt, maxW, min / s); };
   let ts = 63.5, bs = 27.76, ws = 43.4, ss = 48.8, T, B, Wl, Sg, hgt;
-  while (ts > 44 && !wordsOk(c.title, ts, 44, BM)) ts -= 1;
-  if (c.wish) for (;;) {
-    ctx.font = hand(ws);
-    Wl = paras.flatMap(p => wrap(ctx, p, WM));
-    if ((Wl.length <= 4 && wordsOk(c.wish, ws, 34, WM)) || ws <= 34) break;
-    ws -= 1;
-  }
-  if (hasSig) { Sg = fitBlock(ctx, c.sig, hand, ss, 36, BM); ss = Sg.size; ctx.font = hand(ss); Sg.lines = wrapEven(ctx, c.sig, BM); }
+  while (ts > 30 && ((ts > 44 && !wordsOk(c.title, ts, 44, BM)) || rawTitle(ts).length > TITLE_LINES)) ts -= 1;
+  if (c.wish) { const fw = fitWish(ctx, c.wish, hand, ws, 39.5, 34, 24, WM); ws = fw.size; wJoin = fw.joined; Wl = layWish(ws); }
+  if (hasSig) { Sg = fitLines(ctx, c.sig, hand, ss, 36, 26, BM, SIG_LINES, wrapEven); ss = Sg.size; }
   // высота всего столбика; не влезает — сначала мельчает основной текст, потом пожелание
   const measure = () => {
     T = titleLines(ts); ctx.font = bFont(bs); B = wrap(ctx, c.body, BM);
-    if (c.wish) { ctx.font = hand(ws); Wl = paras.flatMap(p => wrap(ctx, p, WM)); }
+    if (c.wish) Wl = layWish(ws);
     let h = ts * 0.73 + (T.length - 1) * ts * 0.85 + 38 + bs * 0.72 + (B.length - 1) * bs * 1.22 + bs * 0.23;
     if (c.wish) h += 50 + ws * 0.72 + (Wl.length - 1) * ws * 0.853 + ws * 0.1;
     if (hasSig) h += (c.wish ? 29 : 53) + ss * 0.69 + (Sg.lines.length - 1) * ss * 0.95 + ss * 0.1;
