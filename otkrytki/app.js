@@ -1413,10 +1413,37 @@ function fitWidth(h, L) {
   const col = h.wrap.parentElement.clientWidth;
   const u = Math.min(innerWidth / 1440, innerHeight / 930);
   const extra = host.id === 's-result' ? u * (64 + 17 + 82 + 20 + 82 + 40) : u * 190;   // над открыткой 64, под ней два ряда кнопок (как в макете)
-  const maxH = innerHeight - extra;
-  const w = Math.round(Math.min(col, Math.max(col * (host.id === 's-result' ? 0.72 : 0.82), maxH * W / L.H)));
-  host.style.setProperty('--cw', w + 'px');
-  host.style.setProperty('--cw-r', (w * RADIUS / W) + 'px');
+  // с фото под кнопками ещё строчка «По ссылке открытка откроется вместе с фото…» — открытка чуть меньше,
+  // чтобы всё было в одном экране (24.12.2026); строчка переносится по ширине открытки, поэтому два прохода
+  const note = host.id === 's-result' ? host.querySelector('.r-actions.desk .r-note') : null;
+  for (let pass = 0; pass < 2; pass++) {
+    const nh = note && !note.hidden ? note.offsetHeight + u * 20 : 0;
+    const maxH = innerHeight - extra - nh;
+    const w = Math.round(Math.min(col, Math.max(col * (host.id === 's-result' ? 0.62 : 0.82), maxH * W / L.H)));
+    host.style.setProperty('--cw', w + 'px');
+    host.style.setProperty('--cw-r', (w * RADIUS / W) + 'px');
+  }
+}
+// на компьютере экран готовой открытки — целиком в окне, без прокрутки (24.12.2026): если левая колонка
+// (заголовок, поля, подсказки, кнопки фото, «собрать другую») выше окна, она вся чуть мельчает (--lk, не меньше 0,65)
+function fitResultLeft() {
+  const sec = scr.result;
+  if (!sec || sec.hidden) return;
+  if (innerWidth <= 760) { sec.style.removeProperty('--lk'); return; }
+  const head = $('.r-head', sec), photo = $('.r-photo', sec), again = $('.r-again', sec);
+  const cs = getComputedStyle(sec);
+  const avail = innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const need = () => photo.getBoundingClientRect().bottom - head.getBoundingClientRect().top + again.offsetHeight + parseFloat(getComputedStyle(again).marginTop);
+  let k = 1;
+  sec.style.setProperty('--lk', 1);
+  for (let i = 0; i < 4; i++) {
+    const h = need();
+    if (h <= avail + 0.5) break;
+    k = Math.max(0.65, k * avail / h - 0.004);
+    sec.style.setProperty('--lk', k.toFixed(4));
+    if (k <= 0.65) break;
+  }
+  if (k === 1) sec.style.removeProperty('--lk');
 }
 function placePhoto(h, L) {
   const el = h.photo;
@@ -1485,6 +1512,7 @@ function redraw() {
     placeSig(h, lastL);
     if (S.sg && lastL.sg) { S.sg.x = Math.round(lastL.sg.cx); S.sg.y = Math.round(lastL.sg.cy); }   // запоминаем место уже внутри открытки
     updateSigUi();
+    fitResultLeft();
     schedulePng();
   });
 }
