@@ -24,17 +24,25 @@ if (!$m) {
 $go = SITE_URL . '?k=' . $m['id'] . ($m['hash'] !== '' ? '#' . $m['hash'] : '');
 $og = $base . 'c/' . $m['id'] . '-og.jpg';
 $url = $base . 'k/' . $m['id'];
-// текст сниппета одинаковый для всех открыток (Настя, 24.12.2026): заголовок (в превью — жирный)
-// и подпись (тонкая); имя и подпись из открытки в превью больше не идут
-$title = 'Самозванец поздравляет с Новым годом';
-$desc = 'Забери персональную открытку';
+// текст сниппета одинаковый для всех открыток (Настя, 24.12.2026): «Самозванец поздравляет с Новым годом»
+// и «Забери персональную открытку»; имя и подпись из открытки в превью больше не идут.
+// Сетка, ВК и iPhone показывают в превью только заголовок, поэтому вторая строчка дописана в него
+// с переносом. Телеграм, WhatsApp, Slack и Discord показывают подпись отдельно (тонким) —
+// им заголовок без второй строчки, иначе она повторится дважды.
+$line1 = 'Самозванец поздравляет с Новым годом';
+$line2 = 'Забери персональную открытку';
+$ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
+$separate = (bool)preg_match('/TelegramBot|WhatsApp|Slackbot|Discordbot/i', $ua);
+$title = $separate ? $line1 : $line1 . ".\n" . $line2;
+$desc = $line2;
+header('Vary: User-Agent');
 ?><!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title><?= esc($title) ?></title>
+<title><?= esc($line1 . '. ' . $line2) ?></title>
 <meta name="description" content="<?= esc($desc) ?>">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="bogomolka.art">
