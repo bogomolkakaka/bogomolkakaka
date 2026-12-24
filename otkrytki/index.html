@@ -263,6 +263,10 @@ body.modal-open{overflow:hidden}
    (не влезает — уменьшается вся, не обрезается). Лёжа и на совсем низких экранах — как было */
 @media (max-width:760px) and (min-height:520px){
   #s-intro,#s-quiz{height:100vh;height:100svh;min-height:0}
+  /* высота над картинкой одна и та же во всех вопросах — картинка не меняет размер: заголовок всегда
+     в две строки, ответы одной высоты (длинные — в две строки) */
+  #s-quiz .q-title{min-height:2.24em}
+  #s-quiz .opt{min-height:60px}
   #s-quiz .q-back{order:8;margin:12px 0 0}
   #s-quiz .q-art{order:9;flex:1 1 0;min-height:0;margin:8px -20px calc(-28px - env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:flex-end;container-type:size}
   #s-quiz .q-art-box{flex:none;width:min(100cqw, 100cqh * 390 / 315)}
@@ -356,7 +360,7 @@ body.cam-open{overflow:hidden}
   .q-head{font-size:15px;line-height:1.2}
   .q-prog{gap:6px;margin-top:9px}
   .q-prog i{height:6px}
-  .q-title{margin:28px 0 27px;font-size:clamp(19px, 5.4vw, 26px);line-height:1.12}
+  .q-title{margin:28px 0 27px;font-size:clamp(16px, 4.7vw, 26px);line-height:1.12}   /* любой вопрос — в две строки (24.12.2026) */
   .q-opts{gap:10px}
   .opt{min-height:56px;padding:10px 20px;font-size:16px;line-height:1.25}
   /* иллюстрация во всю ширину экрана, сразу под ответами (область макета y 425…740); «назад» — под ней */
@@ -633,6 +637,6 @@ body.cam-open{overflow:hidden}
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js?v=20261224f"></script>
+<script src="app.js?v=20261224g"></script>
 </body>
 </html>
