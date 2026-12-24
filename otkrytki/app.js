@@ -1777,6 +1777,7 @@ function camLayout() {
 }
 addEventListener('resize', () => { if (!cam.hidden) camLayout(); });
 let camStream = null, camFacing = 'user', camDevice = '', camMirror = true, camTimer = 0;
+let camCount = 0; // сколько камер нашли: после первого включения или сразу, если доступ к камере уже был выдан
 // картинку с зеркалом подгружаем заранее, когда открылся экран с открыткой
 function camArtLoad() {
   if (!camArt.getAttribute('src')) { camArt.src = 'img/cam-char.webp'; $('#cam-bubble').src = 'img/cam-bubble.webp'; }
@@ -1789,7 +1790,9 @@ function camState(st) { // wait — включаем, live — видео идё
     : 'включаю камеру…');
   $('#cam-pick').hidden = st !== 'fail';
   $('#cam-native').hidden = !(st === 'fail' && coarse);
-  if (st !== 'live') $('#cam-flip').hidden = true;
+  // ↻ видна сразу, если уже знаем, что камер несколько (24.12.2026); пока камера включается — приглушена, как ✓
+  if (st === 'fail') $('#cam-flip').hidden = true;
+  else if (st === 'wait') $('#cam-flip').hidden = camCount < 2;
 }
 function camTrackSettings(stream) {
   const t = stream && stream.getVideoTracks()[0];
@@ -1820,6 +1823,13 @@ async function openCamera() {
   camLayout();
   document.body.classList.add('cam-open');
   camState('wait');
+  // если доступ к камере уже выдан, список камер есть сразу — тогда ↻ показываем, не дожидаясь видео
+  // (до разрешения браузер камеры не называет: deviceId пустой — такие не считаем)
+  navigator.mediaDevices.enumerateDevices().then(devs => {
+    const n = devs.filter(d => d.kind === 'videoinput' && d.deviceId).length;
+    if (n) camCount = n;
+    if (!cam.hidden && !cam.classList.contains('fail')) $('#cam-flip').hidden = camCount < 2;
+  }).catch(() => {});
   // если разрешение или камера долго молчат — показываем запасные кнопки (видео включится, если всё-таки придёт)
   camTimer = setTimeout(() => { if (!cam.hidden && !cam.classList.contains('live')) camState('fail'); }, 10000);
   try {
@@ -1833,8 +1843,8 @@ async function openCamera() {
     camVideo.classList.toggle('mirror', camMirror);
     await camVideo.play().catch(() => {});
     const devs = await navigator.mediaDevices.enumerateDevices().catch(() => []);
-    if (cam.classList.contains('live')) $('#cam-flip').hidden = devs.filter(d => d.kind === 'videoinput').length < 2;
-    else camVideo.dataset.cams = devs.filter(d => d.kind === 'videoinput').length;
+    camCount = devs.filter(d => d.kind === 'videoinput').length;
+    if (!cam.hidden && !cam.classList.contains('fail')) $('#cam-flip').hidden = camCount < 2;
   } catch (e) {
     if (!cam.hidden) { clearTimeout(camTimer); camState('fail'); }
   }
@@ -1843,7 +1853,7 @@ camVideo.addEventListener('playing', () => {
   if (cam.hidden || !camStream) return;
   clearTimeout(camTimer);
   camState('live');
-  if (+camVideo.dataset.cams > 1) $('#cam-flip').hidden = false;
+  if (camCount > 1) $('#cam-flip').hidden = false;
 });
 function closeCamera() {
   camStop();
