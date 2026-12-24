@@ -317,7 +317,7 @@ body.modal-open{overflow:hidden}
 .cam-ic.flip{--x:758px;--y:1009px;--d:106px}
 .cam.phone .cam-ic.shot{--x:587px;--y:1073px;--d:215px}
 .cam.phone .cam-ic.flip{--x:878px;--y:1094px;--d:238px}
-.cam:not(.live) .cam-ic.shot{opacity:.45;pointer-events:none}
+.cam:not(.live) .cam-ic.shot,.cam:not(.live) .cam-ic.flip{opacity:.45;pointer-events:none}
 .cam.fail .cam-ic.shot{display:none}
 /* «из галереи» — ровная плашка (без наклона) рядом с кнопками камеры, в той же сцене; если второй камеры нет — на месте ↻.
    На телефоне вертикально — под кнопками */
@@ -673,6 +673,6 @@ body.cam-open{overflow:hidden}
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js?v=20261224j"></script>
+<script src="app.js?v=20261224k"></script>
 </body>
 </html>
