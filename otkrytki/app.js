@@ -1756,10 +1756,11 @@ function camLayout() {
       camScene.style.setProperty('--gal-y', ((Math.max(y / 2, 44) - y) / s).toFixed(1) + 'px');
     }
   } else {
-    s = Math.min(Math.max(vw / 1440, vh / 1086), vw / 830, vh / 962);
+    // по высоте видно хотя бы 88…1080 сцены: облачко сверху и кнопки ✓ / ↻ снизу с зазором от рамки зеркала (24.12.2026)
+    s = Math.min(Math.max(vw / 1440, vh / 1086), vw / 830, vh / 992);
     const sw = 1440 * s, sh = 1086 * s;
     x = sw >= vw ? clamp(vw / 2 - 755 * s, vw - sw, 0) : (vw - sw) / 2;
-    y = sh >= vh ? clamp(vh / 2 - 569 * s, vh - sh, 0) : (vh - sh) / 2;
+    y = sh >= vh ? clamp(vh / 2 - 584 * s, vh - sh, 0) : (vh - sh) / 2;
     // «из галереи» — в правом нижнем углу экрана (там тёмный фон справа от персонажа), если там хватает места
     // правее зеркала и руки; иначе рядом с кнопками камеры
     const g = $('#cam-gal'), gw = g.offsetWidth * s, gh = g.offsetHeight * s;
