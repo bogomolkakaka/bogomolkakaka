@@ -258,6 +258,15 @@ body.modal-open{overflow:hidden}
   .pv-btns .btn{width:100%;min-width:0;min-height:52px;font-size:17px}
   .pv-btns .btn-line{border:0;min-height:44px;color:rgba(255,255,255,.75);text-decoration:underline;text-underline-offset:.2em}
 }
+/* на телефоне стартовый экран и вопросы — ровно в один экран, без прокрутки (24.12.2026): герой под кнопками
+   уходит за нижний край; в вопросах «← назад» сразу под ответами, а картинка — целиком, до самого низа экрана
+   (не влезает — уменьшается вся, не обрезается). Лёжа и на совсем низких экранах — как было */
+@media (max-width:760px) and (min-height:520px){
+  #s-intro,#s-quiz{height:100vh;height:100svh;min-height:0}
+  #s-quiz .q-back{order:8;margin:12px 0 0}
+  #s-quiz .q-art{order:9;flex:1 1 0;min-height:0;margin:8px -20px calc(-28px - env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:flex-end;container-type:size}
+  #s-quiz .q-art-box{flex:none;width:min(100cqw, 100cqh * 390 / 315)}
+}
 @media (max-height:540px) and (orientation:landscape){
   .pv-box{--pw:min(100%, calc((100svh - 40px) * 1280 / 890), calc(100vw - 32px - 220px));display:grid;grid-template-columns:var(--pw) 200px;grid-template-areas:"card head" "card side";grid-template-rows:auto 1fr;column-gap:20px;width:auto}
   .pv-head{grid-area:head;width:auto;align-items:flex-start;margin:0}
@@ -624,6 +633,6 @@ body.cam-open{overflow:hidden}
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js?v=20261224e"></script>
+<script src="app.js?v=20261224f"></script>
 </body>
 </html>

@@ -482,7 +482,10 @@ function layoutCard(c, ph, sg) {
   const topMin = 57;
   let s = Math.min((bottom - topMin) / ih, maxW / iw);
   if (ih * s < MIN_H) s = Math.min(maxW / iw, MIN_H / ih);
-  const y0 = Math.max(Math.min(30, topMin), bottom - ih * s);
+  let y0 = Math.max(Math.min(30, topMin), bottom - ih * s);
+  // широкий рисунок (упёрся в ширину, ниже сиреневого поля — конфета, салат, телевизор…) не прижимаем к фестону,
+  // а ставим посередине поля до верха полукругов, но не выше обычного верхнего отступа (Настя, 24.12.2026)
+  if (bottom - ih * s > topMin) y0 = Math.max(topMin, (yC - VS_R - ih * s) / 2);
   const pic = { x: cx - iw * s / 2, y: y0, w: iw * s, h: ih * s };
   // подпись перетащили: середина — где оставили, но целиком внутри открытки. Персонаж и фото
   // разложены так, будто подпись на своём месте, поэтому, пока её тянут, больше ничего не двигается
