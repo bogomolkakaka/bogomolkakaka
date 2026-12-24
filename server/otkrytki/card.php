@@ -24,20 +24,55 @@ if (!$m) {
 $go = SITE_URL . '?k=' . $m['id'] . ($m['hash'] !== '' ? '#' . $m['hash'] : '');
 $og = $base . 'c/' . $m['id'] . '-og.jpg';
 $url = $base . 'k/' . $m['id'];
-// текст сниппета одинаковый для всех открыток (Настя, 24.12.2026): заголовок (в превью — жирный)
-// и подпись (тонкая); имя и подпись из открытки в превью больше не идут
-$title = 'Самозванец поздравляет с Новым годом';
-$desc = 'Забери персональную открытку';
+// текст сниппета одинаковый для всех открыток (Настя, 24.12.2026): «Самозванец поздравляет с Новым годом»
+// и «Забери персональную открытку»; имя и подпись из открытки в превью больше не идут.
+// Сетка, ВК и iPhone показывают в превью только заголовок, поэтому вторая строчка дописана в него
+// с переносом. Телеграм, WhatsApp, Slack и Discord показывают подпись отдельно (тонким) —
+// им заголовок без второй строчки, иначе она повторится дважды.
+$line1 = 'Самозванец поздравляет с Новым годом';
+$line2 = 'Забери персональную открытку';
+// Телеграм забирает страницу под видом обычного браузера (Chrome), поэтому узнаём его ещё и по адресу:
+// сети Телеграма — https://core.telegram.org/resources/cidr.txt и 95.161.64.0/20 (видели в журнале 24.12.2026)
+function ip_in(string $ip, string $cidr): bool {
+    [$net, $bits] = explode('/', $cidr);
+    $a = @inet_pton($ip);
+    $b = @inet_pton($net);
+    if ($a === false || $b === false || strlen($a) !== strlen($b)) return false;
+    $bits = (int)$bits;
+    $bytes = intdiv($bits, 8);
+    if (strncmp($a, $b, $bytes) !== 0) return false;
+    $rem = $bits % 8;
+    if ($rem === 0) return true;
+    $mask = chr((0xFF << (8 - $rem)) & 0xFF);
+    return ($a[$bytes] & $mask) === ($b[$bytes] & $mask);
+}
+function from_telegram(): bool {
+    $nets = ['91.108.56.0/22', '91.108.4.0/22', '91.108.8.0/22', '91.108.16.0/22', '91.108.12.0/22',
+        '149.154.160.0/20', '91.105.192.0/23', '91.108.20.0/22', '185.76.151.0/24', '95.161.64.0/20',
+        '2001:b28:f23d::/48', '2001:b28:f23f::/48', '2001:67c:4e8::/48', '2001:b28:f23c::/48', '2a0a:f280::/32'];
+    $ips = [(string)($_SERVER['REMOTE_ADDR'] ?? ''), (string)($_SERVER['HTTP_X_REAL_IP'] ?? ''),
+        trim(explode(',', (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''))[0])];
+    foreach ($ips as $ip) {
+        if ($ip === '') continue;
+        foreach ($nets as $n) if (ip_in($ip, $n)) return true;
+    }
+    return false;
+}
+$ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
+$separate = preg_match('/TelegramBot|WhatsApp|Slackbot|Discordbot/i', $ua) || from_telegram();
+$title = $separate ? $line1 : $line1 . ".\n" . $line2;
+$desc = $line2;
+header('Vary: User-Agent');
 ?><!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title><?= esc($title) ?></title>
+<title><?= esc($line1 . '. ' . $line2) ?></title>
 <meta name="description" content="<?= esc($desc) ?>">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="bogomolka.art">
+<meta property="og:site_name" content="samozvanec.team">
 <meta property="og:title" content="<?= esc($title) ?>">
 <meta property="og:description" content="<?= esc($desc) ?>">
 <meta property="og:image" content="<?= esc($og) ?>">
