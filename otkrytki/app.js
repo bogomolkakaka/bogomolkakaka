@@ -300,6 +300,8 @@ function wrapEven(ctx, text, maxW) {
 // личное пожелание — 3 (WISH_LINES), подпись «от кого» (имя, фамилия, отчество) — 3
 const TITLE_LINES = 2, SIG_LINES = 3;
 const SG_V = 55.7;   // подпись на вертикальной открытке (на горизонтальной 48,8 при пожелании 43,4)
+// высота зоны «пожелание + подпись» на вертикальной: 3 строки пожелания (49,5) и строка подписи
+const ZONE_H = 49.5 * (0.72 + 0.1 + 2 * 0.8) + 29 + SG_V * 0.69;
 // подпись от руки: кегль, при котором самое длинное слово помещается в maxW и всё укладывается
 // в SIG_LINES строк; строки — примерно равные
 function fitSig(ctx, text, size, maxW) {
@@ -426,12 +428,26 @@ function layoutCard(c, ph, sg) {
     bs -= 0.5;
   }
   const bp = bs * 1.234;
-  let ws = 49.5, wl = [];
-  if (c.wish) ({ size: ws, lines: wl } = fitWish(ctx, c.wish, hand, 49.5, 45, 38, 28, TX_W));
-  const wp = ws * 0.8;
+  let ws = 49.5, wl = [], wJoin = false;
+  if (c.wish) ({ size: ws, lines: wl, joined: wJoin } = fitWish(ctx, c.wish, hand, 49.5, 45, 38, 28, TX_W));
   // подпись «от кого» — под личным пожеланием, по центру, без наклона (Настя, 24.12.2026; как на
   // горизонтальной открытке). Кегль и отступы — как там, в масштабе текста вертикальной (×1,14)
-  const sgAll = c.sig ? fitSig(ctx, c.sig, SG_V, TX_W) : null;
+  let sgAll = c.sig ? fitSig(ctx, c.sig, SG_V, TX_W) : null;
+  // пожелание и подпись вместе — не выше ZONE_H (3 строки пожелания и строка подписи обычным кеглем;
+  // Настя, 24.12.2026). Не влезают (длинное имя в две строки) — сначала мельчает подпись (до 38),
+  // потом чуть-чуть пожелание (до 42). Без подписи или без пожелания зона просто ниже — отступ снизу обычный
+  if (wl.length && sgAll) {
+    const paras = c.wish.split('\n');
+    const zoneH = () => ws * (0.72 + 0.1) + (wl.length - 1) * ws * 0.8 + 29 + sgAll.size * 0.69 + (sgAll.lines.length - 1) * sgAll.size * 0.95;
+    while (zoneH() > ZONE_H + 0.5) {
+      if (sgAll.size > 38) sgAll = fitSig(ctx, c.sig, sgAll.size - 1, TX_W);
+      else if (ws > 42) {
+        ws -= 1; ctx.font = hand(ws);
+        wl = clipLines(ctx, wJoin ? wrap(ctx, paras.join(' '), TX_W) : paras.flatMap(p => wrap(ctx, p, TX_W)), WISH_LINES, TX_W);
+      } else break;
+    }
+  }
+  const wp = ws * 0.8;
   const sgLh = sgAll ? sgAll.size * 0.95 : 0;
   // снизу вверх: последняя строка — в 66 от нижнего края
   let y = H - 66;
