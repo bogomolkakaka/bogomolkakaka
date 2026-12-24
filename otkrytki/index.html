@@ -360,7 +360,7 @@ body.cam-open{overflow:hidden}
   .q-head{font-size:15px;line-height:1.2}
   .q-prog{gap:6px;margin-top:9px}
   .q-prog i{height:6px}
-  .q-title{margin:28px 0 27px;font-size:clamp(16px, 4.7vw, 26px);line-height:1.12}   /* любой вопрос — в две строки (24.12.2026) */
+  .q-title{margin:28px 0 27px;font-size:clamp(15px, calc(5.4vw - 2.2px), 26px);line-height:1.12}   /* любой вопрос — в две строки, почти впритык (24.12.2026): предел — 5,5 % ширины строки (100vw − 40px), запас ~2,5 % */
   .q-opts{gap:10px}
   .opt{min-height:56px;padding:10px 20px;font-size:16px;line-height:1.25}
   /* иллюстрация во всю ширину экрана, сразу под ответами (область макета y 425…740); «назад» — под ней */
@@ -637,6 +637,6 @@ body.cam-open{overflow:hidden}
 <input type="file" id="file-camera" accept="image/*" capture="user" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p style="padding:24px">Чтобы собрать открытку, нужен JavaScript.</p></noscript>
-<script src="app.js?v=20261224g"></script>
+<script src="app.js?v=20261224h"></script>
 </body>
 </html>
