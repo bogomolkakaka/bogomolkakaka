@@ -435,6 +435,19 @@ body.cam-open{overflow:hidden}
 
   function goal(code) { w.ym(id, 'reachGoal', code); }
 
+  // s / f — единственные допустимые значения типа. Содержимое открытки не передаём.
+  function cardMode() {
+    const m = w.OTK && w.OTK.S && w.OTK.S.m;
+    return m === 's' || m === 'f' ? m : null;
+  }
+  function modeName(m) { return m === 's' ? 'Себе' : 'Друллеге'; }
+  function typedParams(action, mode) {
+    return {'Действия с открытками': {[action]: {[modeName(mode)]: 1}}};
+  }
+  function typedGoal(action, mode) {
+    if (mode === 's' || mode === 'f') goal('sm_' + action + '_' + mode);
+  }
+
   // Считаем клики и касания по одному событию click, до блокировки кнопок.
   // В параметрах только фиксированная категория, без текста элементов и полей.
   d.addEventListener('click', function (e) {
@@ -442,21 +455,37 @@ body.cam-open{overflow:hidden}
     const b = e.target.closest('button');
     let kind = 'Остальное';
     let code = '';
+    let action = '', actionName = '', mode = null;
     if (b) {
       if (b.disabled) return;
       if (b.matches('[data-mode="s"],[data-mode="f"]')) {
         kind = b.dataset.mode === 's' ? 'Себе' : 'Друллеге';
         code = 'sm_start';
+        action = 'start'; actionName = 'Начали тест'; mode = b.dataset.mode;
       } else if (b.matches('#q-opts .opt')) kind = 'Ответы';
-      else if (b.matches('[data-act="save"],#pv-save')) { kind = 'Сохранить'; code = 'sm_save'; }
-      else if (b.matches('[data-act="share"]')) { kind = 'Поделиться'; code = 'sm_share'; }
-      else if (b.matches('[data-act="post"]')) kind = 'Формат для Сетки';
+      else if (b.id === 'ph-add') {
+        kind = 'Добавить фото'; action = 'photo'; actionName = 'Добавили фото (кнопка)'; mode = cardMode();
+      } else if (b.matches('[data-act="save"],#pv-save')) {
+        kind = 'Сохранить'; code = 'sm_save';
+        action = 'download'; actionName = 'Скачать'; mode = cardMode();
+      } else if (b.matches('[data-act="share"]')) {
+        kind = 'Поделиться'; code = 'sm_share';
+        action = 'share'; actionName = 'Поделиться'; mode = cardMode();
+      } else if (b.matches('[data-act="post"]')) {
+        kind = 'Формат для Сетки'; action = 'post'; actionName = 'Формат для Сетки'; mode = cardMode();
+      }
       else if (b.id === 'r-again') kind = 'Собрать другую';
       else if (b.id === 'q-back') kind = 'Назад';
       else kind = 'Другие кнопки';
     }
-    w.ym(id, 'params', {'Клики': {[kind]: 1}});
+    // Один объект params на физический клик. Отдельно сохраняем старые общие цели.
+    const params = {'Клики': {[kind]: 1}};
+    if (action && (mode === 's' || mode === 'f')) {
+      Object.assign(params, typedParams(actionName, mode));
+    }
+    w.ym(id, 'params', params);
     if (code) goal(code);
+    if (action) typedGoal(action, mode);
   }, true);
 
   // После выбора сайт добавляет класс sel. Цифровые клавиши тоже выбирают ответ.
@@ -476,7 +505,14 @@ body.cam-open{overflow:hidden}
     if (!result) return;
     let shown = false;
     function check() {
-      if (!result.hidden && !shown) goal('sm_ready');
+      if (!result.hidden && !shown) {
+        goal('sm_ready');
+        const mode = cardMode();
+        if (mode) {
+          typedGoal('ready', mode);
+          w.ym(id, 'params', typedParams('Получили открытку', mode));
+        }
+      }
       shown = !result.hidden;
     }
     new MutationObserver(check).observe(result, {attributes: true, attributeFilter: ['hidden']});
