@@ -1088,6 +1088,9 @@ function playIntro() {
   let phoneP = null;
   const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
   const P_PAN = 1.75, P_DOWN = 2.85, P_DUR = 1.1, VID_STOP = 2.9, SHARP = 0.35;
+  // видео заставки — 25 кадров в секунду (25.12.2026): в исходнике 30 к/с каждый 5–6-й кадр был промежуточным,
+  // с половинным шагом героя, и вместе с плавным сдвигом кадра на телефоне герой дёргался взад-вперёд
+  const VID_FPS = 25;
   const heroImg = box.querySelector('.hero');
   // картинку героя раскодировать заранее, иначе в момент смены браузер на долю секунды показывает пустое место
   try { if (heroImg.decode) heroImg.decode().catch(() => {}); } catch (e) {}
@@ -1183,7 +1186,7 @@ function playIntro() {
     const my = gen;
     if (clock) requestAnimationFrame(now => { if (my === gen) phoneDrive(clock.t + (now - clock.now) / 1000); });
     else if (!viaRaf) heroVid.requestVideoFrameCallback((now, meta) => { if (my === gen) phoneDrive(meta.mediaTime, now); });
-    else requestAnimationFrame(now => { if (my === gen) phoneDrive(Math.floor(heroVid.currentTime * 30) / 30, now); });
+    else requestAnimationFrame(now => { if (my === gen) phoneDrive(Math.floor(heroVid.currentTime * VID_FPS) / VID_FPS, now); });
   };
   const phoneWatch = () => {
     if (!zoomed) return;
