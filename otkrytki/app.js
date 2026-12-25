@@ -1044,6 +1044,7 @@ function show(name) {
     if (on && !reduce && k !== 'intro') { scr[k].classList.remove('enter'); void scr[k].offsetWidth; scr[k].classList.add('enter'); }
   }
   window.scrollTo(0, 0);
+  if (name === 'quiz') loadLater();
   if (name === 'intro') playIntro();
   if (name === 'result') camArtLoad();
 }
@@ -1051,9 +1052,13 @@ function show(name) {
 /* ----- заставка: герой входит, потом появляется текст ----- */
 const heroVid = $('.hero-vid');
 let introStarted = false;
+// иллюстрация к вопросам (280 КБ) грузится после заставки, а не вместе с ней: на медленной сети она отнимала скорость
+// у видео (25.12.2026); если до вопросов дошли раньше — грузится сразу
+function loadLater() { const q = document.querySelector('.q-ill[data-src]'); if (q && !q.getAttribute('src')) q.src = q.dataset.src; }
 function playIntro() {
   if (introStarted) return;
   introStarted = true;
+  setTimeout(loadLater, 6000);
   const box = scr.intro;
   if (reduce || !heroVid || !heroVid.canPlayType('video/mp4')) return;
   box.classList.add('anim');
@@ -1089,6 +1094,7 @@ function playIntro() {
   // смена видео на чёткую картинку; встроенный transition у видео (от сдвига кадра) мешал задержке в CSS —
   // видео пропадало сразу, и герой на миг исчезал
   const finish = now => {
+    loadLater();
     heroVid.style.transition = '';
     if (now) box.classList.add('done-now');
     box.classList.add('done');
