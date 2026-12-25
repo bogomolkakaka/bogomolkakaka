@@ -1428,8 +1428,10 @@ function fitWidth(h, L) {
   // с фото под кнопками ещё строчка «По ссылке открытка откроется вместе с фото…» — открытка чуть меньше,
   // чтобы всё было в одном экране (24.12.2026); строчка переносится по ширине открытки, поэтому два прохода
   const note = host.id === 's-result' ? host.querySelector('.r-actions.desk .r-note') : null;
-  for (let pass = 0; pass < 2; pass++) {
-    const nh = note && !note.hidden ? note.offsetHeight + u * 20 : 0;
+  // и строчка-подсказка под самой открыткой «Фото можно подвигать…» (25.12.2026)
+  const tip = host.id === 's-result' ? host.querySelector('.ph-tip') : null;
+  for (let pass = 0; pass < 3; pass++) {   // три прохода: строчки переносятся по ширине открытки
+    const nh = (note && !note.hidden ? note.offsetHeight + u * 20 : 0) + (tip && !tip.hidden ? tip.offsetHeight + u * 12 : 0);
     const maxH = innerHeight - extra - nh;
     const w = Math.round(Math.min(col, Math.max(col * (host.id === 's-result' ? 0.62 : 0.82), maxH * W / L.H)));
     host.style.setProperty('--cw', w + 'px');
@@ -1619,6 +1621,7 @@ function updatePhotoUi() {
   $('#ph-add .t').textContent = has ? 'другое фото' : 'добавить фото';
   $('#ph-del').hidden = !has;
   $('#ph-hint').hidden = !has;
+  $('#ph-tip').hidden = !has;
   $$('.r-note').forEach(n => { n.hidden = !has; });
   if (!has) $$('.ph').forEach(p => { p.hidden = true; });
 }
