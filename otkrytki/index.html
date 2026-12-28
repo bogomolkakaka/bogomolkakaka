@@ -431,8 +431,14 @@ body.cam-open{overflow:hidden}
   if (location.hostname.replace(/\.$/, '') !== 'samozvanec.team' || w.__smYM115393610) return;
   w.__smYM115393610 = true;
 
-  // В ссылке на открытку могут быть ключ, имя и поздравление.
-  // Для всех экранов отправляем один просмотр с адресом главной страницы.
+  // Не передаём путь, ключ, текст открытки и hash. Сохраняем только стандартные UTM-метки для атрибуции.
+  const pageUrl = new URL(home);
+  const incoming = new URLSearchParams(location.search);
+  for (const field of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
+    const value = incoming.get(field);
+    if (value && value.trim()) pageUrl.searchParams.set(field, value);
+  }
+  const hitUrl = pageUrl.href;
   let source = '';
   try { if (d.referrer) source = new URL(d.referrer).origin + '/'; } catch (_) {}
   const ym = w.ym = w.ym || function () { (ym.a = ym.a || []).push(arguments); };
@@ -443,11 +449,11 @@ body.cam-open{overflow:hidden}
   tag.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + id;
   d.head.appendChild(tag);
   ym(id, 'init', {
-    defer: true, url: home, referrer: source, sendTitle: false,
+    defer: true, url: hitUrl, referrer: source, sendTitle: false,
     accurateTrackBounce: true, clickmap: false, trackHash: false,
     trackLinks: false, webvisor: false, disableYtm: true
   });
-  ym(id, 'hit', home, {referer: source, title: 'Новогодние открытки'});
+  ym(id, 'hit', hitUrl, {referer: source, title: 'Новогодние открытки'});
 
   function goal(code) { w.ym(id, 'reachGoal', code); }
 
