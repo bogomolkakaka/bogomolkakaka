@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noimageindex, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Северная почта · Таро для Вероники на 2027 год">
+<meta property="og:description" content="Двенадцать волшебных карт. Выбери месяц и переверни карту, чтобы прочитать своё письмо.">
+<meta property="og:image" content="https://bogomolka.art/tvoyanatalka-veronichka/00.webp">
+<meta property="og:url" content="https://bogomolka.art/tvoyanatalka-veronichka/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1234">
+<title>Северная почта · Вероника · 2027</title>
+<meta name="description" content="Двенадцать писем для Вероники. Переверни карту месяца и прочти свою историю.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffcb63' d='M16 0L19 12 30 5 22 15 32 17 20 20 23 30 16 22 8 31 12 20 0 16 11 13 5 4 14 11Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="magic.min.css">
+<style>
+@font-face{font-family:Lora;src:url('Lora_400Regular.woff') format('woff');font-display:swap}
+@font-face{font-family:Lora;src:url('Lora_400Regular_Italic.woff') format('woff');font-style:italic;font-display:swap}
+@font-face{font-family:Cormorant;src:url('CormorantGaramond_700Bold.woff') format('woff');font-weight:700;font-display:swap}
+:root{color-scheme:dark;--ink:#172044;--cream:#fff5da;--honey:#ffd174;--card:min(85vw,41.8vh,calc(60vh - 106px),540px);--room:100vh}
+@supports(height:100dvh){:root{--room:100dvh;--card:min(85vw,41.8dvh,calc(60dvh - 106px),540px)}}
+*{box-sizing:border-box}
+body{margin:0;background:#0a1031;color:var(--cream);font:1rem/1.5 Lora,Georgia,serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{color:inherit;font:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:2px solid #ffd16f;outline-offset:5px;border-radius:4px}
+button:disabled{cursor:default}
+button:hover{color:var(--honey)}
+img{display:block;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.bg{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,#05092233,transparent 35%,transparent 73%,#05092236 91%,#0509229e),url('sky.webp') center / 100% 100% no-repeat}
+.bg:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 49%,#1d35a087,transparent 62%)}
+#field{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#field i{position:absolute;background:var(--honey);clip-path:polygon(47% 0,58% 40%,100% 49%,59% 57%,48% 100%,41% 58%,0 50%,41% 42%);opacity:.2;animation:gleam 5s infinite ease-in-out}
+@keyframes gleam{0%,100%{opacity:.12;transform:scale(.62) rotate(0)}40%{opacity:.94;transform:scale(1.25) rotate(16deg)}}
+main{width:100%;height:var(--room);position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);isolation:isolate;overflow:hidden}
+header{position:absolute;top:calc(3.2vh + env(safe-area-inset-top));left:3.2vw;right:3.2vw;display:flex;justify-content:space-between;z-index:5;pointer-events:none}
+header button{display:inline-flex;align-items:center;gap:11px;min-height:44px;min-width:44px;justify-content:center;font-size:1rem;text-shadow:0 2px 6px #050920;pointer-events:auto}
+header button{position:relative;isolation:isolate}header button:before{content:'';position:absolute;inset:-85% -38%;background:radial-gradient(ellipse at center,#070b25cd 8%,#090f2d85 39%,transparent 70%);z-index:-1;pointer-events:none}
+header svg{width:28px;height:28px;stroke:var(--honey);stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.heading{display:flex;align-items:center;flex-direction:column;text-align:center;position:relative;z-index:2;margin-bottom:clamp(8px,2.1vh,28px);text-shadow:0 2px 7px #040524}
+.kicker,.subheading{text-transform:uppercase;letter-spacing:.18em;font:400 clamp(.8125rem,1.65vh,1.125rem)/1.5 Lora,Georgia,serif;color:#ffdd93}
+h1,h2,h3,p{margin:0}
+h1,h2{font:700 clamp(2.7rem,6.6vh,5.4rem)/1.04 Cormorant,Georgia,serif}
+h1{display:flex;align-items:center;gap:.45em;margin-top:3px}
+h1:before,h1:after{content:"";width:.29em;height:.44em;background:var(--honey);clip-path:polygon(50% 0,61% 40%,100% 52%,61% 59%,49% 100%,38% 60%,0 50%,38% 41%)}
+.stage{position:relative;width:var(--card);aspect-ratio:3/5;perspective:1500px;touch-action:pan-y;flex:none}
+.side{position:absolute;inset:0;transform-origin:50% 80%;transform:translateX(calc(var(--d) * 86%)) scale(.76) rotate(calc(var(--d) * 11deg));filter:brightness(.63) saturate(.87) drop-shadow(0 18px 17px #03031c77);transition:transform .5s ease,filter .5s ease}
+.side:hover,.side:focus-visible{transform:translateX(calc(var(--d) * 92%)) translateY(-2.2%) scale(.78) rotate(calc(var(--d) * 8deg));filter:brightness(.87) drop-shadow(0 18px 17px #03031c77)}
+.side img{border-radius:2.5% / 1.5%}
+#before{--d:-1}#after{--d:1}
+#hero{display:block;position:absolute;inset:0;width:100%;height:100%;perspective:1500px;touch-action:pan-y;transform-style:preserve-3d;will-change:transform;transition:transform .45s cubic-bezier(.27,.75,.22,1)}
+.flip{position:absolute;inset:0;display:block;transform-style:preserve-3d;transform:rotateY(0deg);transition:transform 1.02s cubic-bezier(.55,.02,.22,.99)}
+.face{display:block;position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(1px);border-radius:2.5%/1.5%;box-shadow:0 1px 0 #e1bb88,0 3px 1px #b19d84,0 25px 48px -10px #020415c2,0 1px 24px #12113340;overflow:hidden}
+#hero.open .flip{transform:rotateY(180deg)}
+.front{transform:rotateY(180deg) translateZ(1px);background:#fff5db}
+.back:after{content:'';position:absolute;top:43.1%;left:84.35%;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#fff5c3a8,transparent 65%);animation:pulse 3.8s infinite ease-in-out}
+@keyframes pulse{0%,88%,100%{opacity:.05}55%{opacity:.95}}
+.noflip .flip{transition:none!important}
+.theatre{position:absolute;display:block;top:2.867%;left:4.778%;width:90.444%;height:52.533%;overflow:hidden;perspective:700px}
+.prop{position:absolute;display:block;width:107%;height:22%;bottom:0;left:-3.5%;transform-origin:50% bottom;transform:rotateX(-91deg);transition:transform .34s;will-change:transform;pointer-events:none}
+.prop img{transition:transform .55s ease-out}
+.open .prop{transform:rotateX(0deg);transition:.92s .73s transform cubic-bezier(.17,.95,.32,1.25)}
+.open .near{transition-delay:.86s}
+.open .far img{transform:translateX(calc(var(--drift,0px) * -.5))}
+.open .near img{transform:translateX(var(--drift,0px))}
+#glints{position:absolute;inset:0;pointer-events:none;z-index:2}
+#glints b{position:absolute;left:50%;top:50%;width:4%;aspect-ratio:1;background:#ffe69a;clip-path:polygon(51% 0,59% 42%,100% 49%,59% 57%,50% 100%,41% 59%,0 50%,41% 40%);opacity:0}
+footer{position:relative;margin-top:clamp(13px,3.2vh,40px);width:min(94vw,max(465px,calc(var(--card) * 1.7)));z-index:3;display:grid;grid-template-columns:1fr auto 1fr;gap:2%;align-items:center}
+footer:before{content:'';position:absolute;inset:-30% -22%;z-index:-1;background:radial-gradient(ellipse at center,#040a28f2,#05092199 45%,transparent 70%);pointer-events:none}
+.spell{font-size:clamp(1rem,2.1vh,1.375rem);background:var(--cream);color:#152151;min-width:10.4em;padding:.6em 1em;border-radius:70px;box-shadow:0 5px 18px #05042445,inset 0 0 0 4px var(--cream),inset 0 0 0 5px #b79661;transition:background .3s ease,transform .28s}
+.spell:hover,.spell:focus-visible{background:#ffdf91;color:#152151;transform:translateY(-2px);box-shadow:0 5px 18px #05042445,inset 0 0 0 4px #ffdf91,inset 0 0 0 5px #a68348}
+.adjacent{font-size:clamp(1rem,2.25vh,1.375rem);font-style:italic;min-height:45px;text-shadow:0 1px 5px #020518,0 1px 11px #020518}
+dialog{background:#fff5dc;color:var(--ink);border:0;width:min(91vw,548px);max-width:100%;max-height:88dvh;overflow:auto;overscroll-behavior:contain;border-radius:13px;box-shadow:0 18px 60px #01041688,inset 0 0 0 8px #fff5dc,inset 0 0 0 9px #957346;padding:42px clamp(24px,5vw,47px) 36px}
+dialog::backdrop{background:#040620bf;backdrop-filter:blur(8px)}
+dialog[open]{animation:arrive .36s ease-out}
+@keyframes arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.close{position:absolute;right:12px;top:12px;height:44px;width:44px;display:grid;place-items:center}
+.close svg{stroke:currentColor;width:23px}
+dialog button:hover{color:#ac3927}
+dialog button:focus-visible{outline-color:#a5351e}
+h2{font-size:clamp(2rem,4.7vh,3rem);text-align:center;text-wrap:balance;margin:8px 0 18px}
+.subheading{color:#9e3b29;font-size:.81rem;line-height:1.4;text-align:center}
+#body{font-size:1.02rem;line-height:1.54}
+#body p+p{margin-top:14px}
+#body h3{font:700 1.6rem/1 Cormorant,serif;margin:20px 0 6px;color:#8f3324}
+#body .note{font-size:.89rem;line-height:1.5;margin:18px 0 0;padding-top:16px;border-top:1px solid #c3ad8b}
+#body .quote{text-align:center;font-style:italic;line-height:1.45;font-size:1.09rem;margin:10px 0 21px}
+#body.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px 10px}
+.grid button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.875rem;line-height:1.3}
+.grid button img{width:clamp(42px,8.5vh,72px);height:auto;aspect-ratio:3/5;border-radius:4px;box-shadow:0 2px 7px #422e1540}
+.grid button[aria-current="true"] img{outline:2px solid #b23d25;outline-offset:2px}
+.grid button[aria-current="true"]{color:#a73521}
+.grid button:hover img{transform:translateY(-3px)}
+@media(max-aspect-ratio:108/100){.side{display:none}.bg{background-size:100% 100%,100% 100%}}
+@media(max-width:780px),(max-height:620px){
+ header span{display:none}header{top:calc(2.5vh + env(safe-area-inset-top));right:2vw;left:2vw}
+ .kicker{font-size:.77rem;letter-spacing:.14em}.heading{margin-bottom:clamp(12px,2.4vh,24px)}
+ main{--card:min(85vw,41.5dvh,calc((var(--room) - 168px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .6))}
+ .adjacent{font-size:1rem}
+ footer{margin-top:clamp(16px,3vh,32px)}
+}
+@media(max-width:480px){
+ header{top:calc(2vh + env(safe-area-inset-top))}
+ .spell{min-width:0;padding:.74em .85em;font-size:1rem}
+ footer{gap:2px;width:98vw}
+ .adjacent{font-size:.96rem}
+ #body.grid{grid-template-columns:repeat(3,1fr);gap:13px 6px}
+ .grid button img{width:clamp(42px,6.4vh,66px)}
+}
+@media(max-width:360px){.kicker{font-size:.75rem;letter-spacing:.09em}.adjacent{font-size:.87rem}.spell{font-size:.93rem}.heading{margin-bottom:10px}header{left:0;right:0}header svg{width:24px}}
+@media(max-height:560px) and (orientation:landscape){
+ main{--card:min(37vw,49dvh);padding-right:44vw}
+ header{top:1.5vh}.side{display:none}
+ .heading,footer{position:absolute;left:54%;width:42%;margin:0}
+ .heading{bottom:53%}footer{top:53%;grid-template-columns:1fr 1fr;gap:8px}
+ .spell{grid-column:1/3;grid-row:1;justify-self:center}
+ h1{font-size:2.5rem}.kicker{font-size:.75rem}
+ #body.grid{grid-template-columns:repeat(6,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+/* The date is part of the typography of the card. The seal is a tactile control. */
+#hero{user-select:none;-webkit-user-select:none}
+#hero .back{height:100%;width:100%;text-align:left}
+#hero .back:focus-visible,#hero .turn-back:focus-visible{outline:2px solid #efb647;outline-offset:-6px}
+.front .turn-back{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y}
+.back,.turn-back{touch-action:pan-y}
+.front{pointer-events:none}
+#hero.open .back{pointer-events:none}
+#hero.open .front{pointer-events:auto}
+.front .printed-date,.front #more{position:absolute;top:92.1%;transform:translateY(-50%);white-space:nowrap;display:flex;align-items:center;justify-content:center}
+.front .printed-date{width:44%;left:4.7%;pointer-events:none;gap:.45em;font:400 clamp(.875rem,calc(var(--card) * .046),1.43rem)/1.1 Lora,serif;color:#942d25;letter-spacing:.015em}
+.printed-date:before,.printed-date:after{content:'';display:block;width:.46em;height:.75em;background-color:#bb7137;clip-path:polygon(47% 0,62% 35%,100% 47%,62% 61%,49% 100%,34% 62%,0 50%,35% 36%)}
+.front #more{right:6.25%;width:44.75%;height:8.1%;border-radius:100px;background:#192556;color:#fff4d5;font:400 clamp(.875rem,calc(var(--card) * .0475),1.45rem)/1 Lora,Georgia,serif;gap:.47em;box-shadow:0 2px 3px #44201833,inset 0 0 0 3px #192556,inset 0 0 0 4px #dca955;transition:background .22s}
+#more svg{width:1.04em;height:1.04em;fill:none;stroke:#ffce71;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#more:after{content:'';position:absolute;min-height:44px;inset:50% 0 auto;transform:translateY(-50%);height:105%}
+.front #more:hover,.front #more:active{background:#2d4180}
+#more:focus-visible{outline:2px solid #983820;outline-offset:3px}
+#more:disabled{visibility:hidden}
+#more:enabled{animation:appear .24s ease-out}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+#letter{width:min(94vw,666px);height:min(90vh,1050px);height:min(91dvh,1050px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px);padding:10px;background-color:#fff7e6;overflow:hidden;--papertext:#1b2449;--clay:#8b3524;--gold:#ab7227}
+#letter[open]{display:flex;flex-direction:column}
+.mast{position:relative;display:flex;align-items:center;justify-content:center;color:#742e22;letter-spacing:.145em;text-transform:uppercase;font-size:.86rem;text-align:center;min-height:52px;flex-shrink:0;gap:14px;border-bottom:1px solid #d5bd90;background:#fff7e6}
+.mast:before,.mast:after{content:'';width:7px;height:12px;clip-path:polygon(50% 0,64% 38%,100% 53%,65% 62%,46% 100%,35% 63%,0 53%,34% 38%);background:var(--gold)}
+.mast .close{top:50%;right:2px;transform:translateY(-50%);color:var(--ink)}
+.mast .close:hover{color:var(--clay)}
+#track{height:2px;background:#ae662f;position:absolute;bottom:-1px;left:2px;right:2px;transform-origin:left center;transform:scaleX(0)}
+.sheet{overflow:auto;overscroll-behavior:contain;scroll-behavior:auto;scrollbar-color:#b69d71 transparent;scrollbar-width:thin;padding:clamp(22px,3.8vw,40px) clamp(18px,4vw,47px) 25px;color:var(--papertext);font-size:clamp(1rem,1.8vw,1.085rem);line-height:1.62;font-variant-numeric:lining-nums;overflow-wrap:break-word}
+.sheet:focus-visible{outline:2px solid #b78a4888;outline-offset:-3px}
+.letter-title{display:flex;align-items:center;gap:clamp(14px,2.4vw,24px);margin-bottom:20px}
+.portrait{position:relative;flex:0 0 clamp(68px,16vw,105px);aspect-ratio:1/1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #fff3da,0 0 0 4px #b99356}
+.portrait img{position:absolute;left:-5.28%;top:-5.44%;width:110.56%;height:190.35%}
+.letter-title .arc{font-family:Lora,serif;font-style:italic;line-height:1.3;font-size:1.04rem;color:var(--clay)}
+.letter-title h2{overflow-wrap:anywhere;hyphens:auto;text-wrap:balance;margin:5px 0 0;text-align:left;font:700 clamp(1.95rem,4.5vw,2.48rem)/.99 Cormorant,Georgia,serif;letter-spacing:-.02em}
+.sheet p+p{margin-top:.76em}
+.sheet h3{font:700 clamp(1.65rem,3.5vw,2.03rem)/1.1 Cormorant,Georgia,serif;letter-spacing:-.01em;color:var(--clay);margin:1.06em 0 .4em;text-wrap:pretty}
+.sheet .letter-lead{font:italic 1.075em/1.53 Lora,Georgia,serif}
+.sheet .period{color:#7b3623;font-style:italic;margin-top:-3px}
+.sheet .period+p{margin-top:.48em}
+.days{list-style:none;padding:0;margin:0 0 .7em;border-bottom:1px solid #d5be95}
+.days li{display:grid;grid-template-columns:7.7em 1fr;border-top:1px solid #d5be95;column-gap:12px;align-items:baseline;padding:14px 0;line-height:1.48}
+.days time{font-size:.96em;color:var(--clay);white-space:nowrap}
+.days .major time{font-weight:bold}
+.days .major time::after{content:'✦';font-size:.9em;color:#a06720;padding-left:.3em}
+.days .detail{display:block;color:#43435a;font-size:.95em;margin-top:3px}
+.days .event{font-weight:600;line-height:1.28}
+.sheet .timing{font:italic .92rem/1.5 Lora,serif;color:#604939;margin-top:12px}
+.sheet .practice{margin:1.5em 0 1.2em;padding:1px 0 5px 18px;border-left:3px solid #ce9c50}
+.sheet .practice h3{margin:0 0 6px}
+#to-card{color:var(--cream);background:var(--ink);box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 4px #c79046;font:400 1rem/1.25 Lora,serif;padding:14px 30px;border-radius:60px;margin:26px auto 6px;display:block}
+#to-card:hover{background:#2d4180}
+@media(max-width:540px){
+ #letter{height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);width:96vw;padding:9px}
+ .mast{min-height:47px;font-size:.81rem;gap:9px}
+ .sheet{padding:24px clamp(14px,4.4vw,23px)}
+ .letter-title .arc{font-size:.95rem}
+ .letter-title h2{font-size:clamp(1.55rem,7.5vw,2.17rem)}
+ .sheet .letter-lead{font-size:1.035em}
+ .days li{display:block}
+ .days time{display:block;margin-bottom:4px}
+ .days .detail{font-size:1rem}
+ .sheet h3{font-size:1.76rem}
+ .sheet .practice{padding-left:12px}
+}
+@media(max-height:570px),(max-width:350px){
+ #more svg,.printed-date:before,.printed-date:after{display:none}
+ .front #more{font-size:clamp(.76rem,calc(var(--card) * .057),1rem)}
+ .front .printed-date{font-size:clamp(.72rem,calc(var(--card) * .05),.94rem)}
+ .portrait{flex-basis:54px}@media(max-width:350px){.letter-title h2{font-size:1.55rem}.letter-title{gap:12px}}
+}
+
+</style>
+</head>
+<body>
+<div class="bg"></div><div id="field" aria-hidden="true"></div>
+<main>
+<header>
+<button id="months" aria-label="Все месяцы" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="10" y="5" width="13" height="21" rx="1.7"/><path d="M7 9 2 11l5 16 4-1M26 9l4 2-4 16-4-1M16.5 10.5l1 3.6 3.1 1.4-3.1 1.4-1 3.7-1-3.7-3-1.4 3-1.4z"/></svg><span>Все месяцы</span></button>
+<button id="book" aria-label="О колоде" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6Q10 4 16 9Q22 4 29 6V25Q22 23 16 27Q10 23 3 25ZM16 9V27M7 11Q10 11 12 12M7 15Q10 15 12 16M20 12Q23 11 25 11M20 16Q23 15 25 15"/></svg><span>О колоде</span></button>
+</header>
+<div class="heading"><div class="kicker">Таро для Вероники · 2027</div><h1><span id="month" aria-live="polite">Январь</span></h1></div>
+<div class="stage" id="stage">
+<button class="side" id="before" tabindex="-1" aria-label="Предыдущий месяц"><img src="00.webp" alt=""></button>
+<button class="side" id="after" tabindex="-1" aria-label="Следующий месяц"><img src="00.webp" alt=""></button>
+<div id="hero">
+<span class="flip">
+<button class="face back" id="back" aria-label="Перевернуть карту"><img src="00.webp" alt="Белый песец в красном шарфе несёт письмо под северным сиянием"></button>
+<span class="face front" id="front" inert><img id="image" alt=""><span aria-hidden="true" class="theatre"><span class="prop far"><img src="far.webp" alt=""></span><span class="prop near"><img src="near.webp" alt=""></span></span>
+<button id="turn-back" class="turn-back" aria-label="Закрыть карту"></button>
+<span class="printed-date" id="printed-date" aria-hidden="true"></span>
+<button id="more" type="button" aria-haspopup="dialog" aria-controls="letter" disabled>
+<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 5Q8 3 13 7Q18 3 24 5V21Q18 19 13 22Q8 19 2 21ZM13 7V22M5 10Q7 9 10 11M5 14Q8 13 10 15M16 11Q18 9 21 10M16 15Q19 13 21 14"/></svg>Подробно</button></span>
+</span></div>
+<div id="glints" aria-hidden="true"></div>
+</div>
+<footer>
+<button id="prev" class="adjacent">Декабрь</button>
+<button id="action" class="spell">Перевернуть</button>
+<button id="next" class="adjacent">Февраль</button>
+</footer>
+</main>
+<dialog id="dialog" aria-labelledby="modalHeading"><button class="close" id="close" aria-label="Закрыть" autofocus><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l14 14m0-14L5 19"/></svg></button><div class="subheading" id="overline"></div><h2 id="modalHeading"></h2><section id="body"></section></dialog>
+<dialog id="letter" aria-labelledby="letter-heading" aria-describedby="letter-month">
+<div class="mast"><span id="letter-month"></span>
+<button class="close" id="close-letter" aria-label="Закрыть разбор" autofocus><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l14 14m0-14L5 19"/></svg></button><span id="track" aria-hidden="true"></span>
+</div>
+<article id="sheet" class="sheet" tabindex="0" aria-label="Персональный разбор">
+<div class="letter-title">
+<div class="portrait" aria-hidden="true"><img id="portrait" alt=""></div>
+<div><div class="arc" id="arc"></div><h2 id="letter-heading"></h2></div>
+</div>
+<p class="letter-lead" id="intro"></p>
+<h3>Западная астрология</h3>
+<p id="transit"></p><p id="interpretation"></p>
+<h3>Джйотиш</h3>
+<p class="period" id="period"></p><p id="vedic"></p>
+<h3>Три даты месяца</h3>
+<ul class="days" id="days"></ul>
+<p class="timing">Звёздочкой отмечена дата с карты. Все даты указаны для часового пояса UTC+3. История может отозваться в любой день месяца.</p>
+<div class="practice"><h3>Попробуй в этом месяце</h3><p id="suggestion"></p></div>
+<button id="to-card">Вернуться к карте</button>
+</article>
+</dialog>
+<script>
+const deck=[{"m":"Январь","n":"XVII","classic":"Звезда","a":"Клубок желаний","date":"26 января","t":"Ты отправишь фото маяка с подписью «Когда-нибудь». А в ответ получишь «Как насчёт августа?»","slug":"Jan","lead":"Вероника, у Полярной звезды в январе есть земной помощник. Это человек, который в ответ на твоё «когда-нибудь» первым откроет календарь. Покажи ему то, что давно лежит у тебя в сохранённых.","west":["26 января Юпитер во Льве образует секстиль к твоему Солнцу в 24°04′ Весов. В тот же день Сатурн в Овне делает тригон к твоей Венере в 9°48′ Стрельца. Два аспекта складываются в редкую по настроению пару. Пока Юпитер предлагает мечтать шире, Сатурн уже присматривает для мечты свободные выходные.","Твоя Венера в Стрельце любит предвкушение дороги. Солнце в восьмом доме обращает внимание на то, чем ты готова делиться. Если поездка или общее дело давно откладывались, выясни, какую часть планирования с удовольствием возьмёт на себя другой человек. В июне Юпитер ещё раз коснётся этой же точки."],"period":"Юпитер · Юпитер · Венера","jy":"Весь 2027 год у тебя идёт большой период Юпитера и его же подпериод. В январе особенно слышна Венера. От твоей Луны в Тельце она занимает седьмой знак, связанный с партнёрством. А сам Юпитер при рождении оказался во втором, в Близнецах. Для начала общей истории иногда достаточно обронить за чаем одну фразу о том, чего хочется.","days":[[16,"Венера возвращается к твоей Венере","Заметь, какую картинку хочется рассматривать дольше остальных."],[26,"Юпитер в секстиле к Солнцу, Сатурн в тригоне к Венере","Назови конкретный месяц и посмотри, кто подхватит идею."],[29,"Венера на асценденте и в секстиле к Солнцу","Если хочется самой отправить первое приглашение, день хорошо подходит для этого."]],"practice":"Выбери один снимок, на котором тебе захотелось бы оказаться. Сохрани рядом со снимком ответ на своё приглашение. В декабре мы вернёмся к этой переписке."},{"m":"Февраль","n":"VI","classic":"Шестёрка Кубков","a":"Омут памяти","date":"12 февраля","t":"С первой ложкой ты окажешься на кухне своего детства. Попросишь рецепт, а получишь целую семейную историю.","slug":"Feb","lead":"В февральском Омуте памяти всплывает маленькое окно с тёплым светом. У Шестёрки Кубков есть такой фокус. Пока ты пытаешься вспомнить вкус пирога, в памяти уже звучит голос того, кто его пёк.","west":["12 февраля Венера проходит по твоему Нептуну в 9°48′ Козерога, а к вечеру оказывается напротив натального Юпитера в Раке. У Нептуна тонкая память на запахи, мелодии и освещение. Рак связывает Юпитер с тем, как в семье было принято встречать гостей и заботиться друг о друге.","Эти две планеты уже стоят почти друг напротив друга в твоей карте рождения. Поэтому знакомая деталь может запустить целую цепочку воспоминаний. У близкого человека, возможно, сохранилась своя версия той же сцены. Особенно интересно будет услышать, что происходило на кухне до того, как тебя позвали к столу."],"period":"Юпитер · Юпитер · Венера","jy":"Твоя Луна в Тельце находится в четвёртой четверти накшатры Криттика. Её традиционный образ — огонь. В этом письме он горит в печи. Юпитер во втором знаке от Луны связывают с семейной речью и едой, а в малый период Венеры на первый план выходит то, что радует чувства. У этой истории может оказаться очень знакомый вкус.","days":[[5,"Сатурн в квадрате к Юпитеру","Если семейных планов слишком много, оставь время на одну спокойную встречу."],[12,"Венера на Нептуне и напротив Юпитера","Приготовь что-нибудь знакомое по памяти. Посмотри, какая подробность вспомнится первой."],[17,"Меркурий в квадрате к Луне","В рассказах об одном дне могут разойтись детали. Спроси, кто ещё там был."]],"practice":"Запиши один рецепт слово в слово, со всеми «муки сколько возьмёт» и «смотри по цвету». Через несколько лет именно эти слова могут оказаться самой дорогой частью записи."},{"m":"Март","n":"I","classic":"Маг","a":"Перо-самописец","date":"8 марта","t":"Ты в шутку придумаешь название для общего дела. Через пару дней тебе покажут его на обложке.","slug":"Mar","lead":"У мартовского Мага из-под пера вылетают бумажные птицы. Самая быстрая из них — фраза, которую ты произнесёшь между делом. Кто-то подхватит её, и у вашей затеи вдруг появится имя.","west":["8 марта Венера в Водолее образует тригон к твоему Меркурию в 8°22′ Весов. Обе планеты в воздушных знаках. Венера помогает услышать ритм фразы, Меркурий подбирает слова, которые одинаково понятны людям с разными взглядами.","В карте рождения твой Меркурий почти точно в квадрате с Сатурном. Отсюда знакомая многим авторам пауза между «мне нравится» и «это уже можно показать». В марте попробуй дать первому варианту пожить хотя бы до вечера. Если к концу дня кто-то сам повторит твою фразу, у тебя появится хороший повод её оставить."],"period":"Юпитер · Юпитер · Венера","jy":"В джйотиш твой Меркурий стоит в Деве, в пятом знаке от Луны. Эту область связывают с игрой ума и умением изобретать. Сейчас Юпитер идёт по Раку, третьему знаку от Луны, связанному с письмом и короткими сообщениями. Венера добавляет к ним чувство формы. Живой обмен репликами может оказаться плодотворнее целого вечера наедине с блокнотом.","days":[[8,"Венера в тригоне к Меркурию","Скажи вслух самый смелый вариант названия, пока его не успели отредактировать."],[16,"Юпитер в секстиле к Марсу","Договорись о первом маленьком результате, который можно показать друг другу."],[21,"Венера в тригоне к Солнцу и в секстиле к асценденту","Покажи идею тому, чья реакция тебе особенно интересна."]],"practice":"Поиграйте в заголовки. Пусть каждый придумает по три названия для одного дела. Наутро посмотрите, какое из них вы оба помните без подсказки."},{"m":"Апрель","n":"XI","classic":"Справедливость","a":"Алохомора","date":"20 апреля","t":"Ты назовёшь свои условия и замрёшь в ожидании спора. А в ответ услышишь короткое «Договорились».","slug":"Apr","lead":"На апрельском ключе выгравировано «Алохомора». В этом месяце заклинание может прозвучать совсем буднично. Например, «Я могу взять эту часть, а кто возьмёт вторую?» Так Справедливость открывает дверь к честной договорённости.","west":["12 апреля Сатурн в Овне встаёт напротив твоего Марса в 18°12′ Весов. Сатурн проходит по второму дому личных ресурсов, а Марс у тебя в восьмом доме общих обязательств. Когда дело движется медленно, стоит проверить, не пытаешься ли ты одна успеть за двоих.","20 апреля Венера образует тригон к Середине Неба, верхней точке твоей карты, связанной с профессиональной ролью. Это повод вернуться к разговору уже с конкретным предложением. Если тебя зовут в новый проект, назови, за какую часть хочешь отвечать и к какому сроку готова её сделать."],"period":"Юпитер · Юпитер · от Венеры к Солнцу","jy":"Около 15 апреля внутри периода Юпитера Венеру сменяет Солнце. В твоей карте оно в Весах, в шестом знаке от Луны. Это область повседневных обязанностей. В первой половине месяца легче почувствовать, какая договорённость удобна всем. Во второй стоит ясно обозначить собственную роль, особенно если последнее слово обычно оставалось за кем-то ещё.","days":[[12,"Сатурн в оппозиции к Марсу","Заметь, где один и тот же вопрос уже несколько раз затормозил работу."],[14,"Меркурий в тригоне к Венере","Попробуй новую формулировку просьбы в разговоре с человеком, которому доверяешь."],[20,"Венера в тригоне к Середине Неба","Обсуди, как будет называться твоя роль и что в неё войдёт."]],"practice":"Перед важным разговором допиши два предложения. «Мне подходит…» и «Мне понадобится помощь с…». Возьми их с собой, даже если на встрече обойдёшься без подсказки."},{"m":"Май","n":"III","classic":"Императрица","a":"Поющая мандрагора","date":"23 мая","t":"Тебе подарят крошечный росток и строго велят его не залюбить. К осени он займёт пол-окна.","slug":"May","lead":"Про майскую мандрагору говорят, что она поёт, когда у неё появляется новый лист. Услышать её можно, только если перестать каждые пять минут проверять, как она там. У Императрицы в этом месяце чудесный урок терпения.","west":["23 мая Венера в Тельце сначала образует тригон к твоему Нептуну, а вечером — секстиль к Юпитеру. В феврале она прошла по одному концу этой пары планет. Теперь ей легко связать их между собой. Февральская история о чём-то дорогом из прошлого может получить вполне осязаемое продолжение.","Венера находится в своём знаке и идёт по твоему второму дому. Здесь важны вещи, которыми ты пользуешься каждый день. Вспомни, что в чужом доме тебе всегда хотелось завести у себя. Возможно, знакомые как раз делят разросшийся куст или готовы научить тебя тому, что давно умеют сами."],"period":"Юпитер · Юпитер · от Солнца к Луне","jy":"В начале месяца продолжается малый период Солнца, а около 24 мая на его место приходит Луна. При рождении она была в Тельце, знаке своего возвышения. В традиции джйотиш здесь ценят способность создавать уют через простые привычки. В конце мая полезно заметить, за чем тебе самой хочется ухаживать изо дня в день.","days":[[9,"Меркурий соединяется с Луной","Расспроси близкого человека, откуда у него взялась любимая домашняя вещь."],[23,"Венера в тригоне к Нептуну и в секстиле к Юпитеру","Прими подарок или предложение научить тебя чему-то приятному."],[27,"Сатурн в тригоне к асценденту","Дай новому увлечению постоянное место дома и немного времени в расписании."]],"practice":"Освободи полку или часть подоконника для того, что будет расти у тебя на глазах. В конце лета сфотографируй это место с того же ракурса."},{"m":"Июнь","n":"XVIII","classic":"Луна","a":"Северный Патронус","date":"9 июня","t":"На ночной прогулке у воды ты вдруг произнесёшь вслух, где тебе хочется жить. Ответ удивит даже тебя.","slug":"Jun","lead":"На июньской карте Луна освещает оба берега сразу. Белый песец бежит к тому, на котором горит твоё окно. Если бы ты могла выбрать любой вид из него, что бы ты увидела утром?","west":["9 июня Венера проходит по твоей Луне в 1°18′ Близнецов. Луна стоит в четвёртом доме, совсем рядом с его началом. Это одна из самых личных точек карты. Она связана с местом, где можно снять с себя все дневные роли и наконец выдохнуть.","Для Луны в Близнецах дом может начинаться за дверью квартиры. По дороге к воде, в знакомом голосе из соседнего окна, в возможности за пять минут дойти до подруги. А 25 июня Юпитер повторяет январский секстиль к Солнцу. Теперь у тебя больше сведений о том, с кем и куда стоит отправиться, хотя бы на выходные."],"period":"Юпитер · Юпитер · Луна","jy":"Идёт малый период твоей Луны в Тельце. До последних дней июня Юпитер движется по Раку, третьему знаку от Луны. С ним связывают ближние дороги и разговоры на ходу. Около 26 июня Юпитер переходит во Льва, четвёртый знак от Луны. На прогулке можно уловить, что хотелось бы перенести в свой дом, и к концу месяца попробовать это устроить.","days":[[1,"Сатурн в оппозиции к Солнцу","Проверь, сколько свободных вечеров у тебя осталось после всех обещаний."],[9,"Венера соединяется с Луной","Пройди любимой дорогой с тем, кому хочется рассказать о доме."],[25,"Юпитер в секстиле к Солнцу","Открой январскую переписку и уточни, какие из ваших планов всё ещё радуют обоих."]],"practice":"Закончи фразу «Я понимаю, что я дома, когда…» тремя разными способами. Одну из этих маленьких радостей можно устроить уже на этой неделе."},{"m":"Июль","n":"II","classic":"Двойка Кубков","a":"Амортенция","date":"11 июля","t":"У этого лета будет свой запах. Мокрое дерево, смородина и свитер, который тебе накинут на плечи.","slug":"Jul","lead":"В июле у Амортенции запах тёплого свитера и чая из двух золотых кружек. Присмотрись к Двойке Кубков. У каждого есть своя чашка, и обоим хочется остаться в лодке ещё немного.","west":["11 июля Венера проходит по твоему седьмому дому партнёрства. Утром она оказывается напротив Нептуна, а вечером соединяется с Юпитером в 10°39′ Рака. Это та самая пара из февральского письма. Тогда Венера шла со стороны твоих впечатлений. Теперь она встречает Юпитер на стороне другого человека.","Здесь много места для нежности и для красивых догадок о чужих чувствах. Самая интересная часть вечера может начаться с простого вопроса о том, как хочется провести следующий день. В близких отношениях это повод придумать свидание заново. При знакомстве заметь, кто ещё, кроме тебя, делает шаг навстречу."],"period":"Юпитер · Юпитер · от Луны к Марсу","jy":"Почти весь июль продолжается малый период Луны. В твоей карте Венера стоит в Скорпионе, ровно напротив лунного знака Тельца. Эта ось связывает личное чувство безопасности и готовность делиться сокровенным. Около 28 июля начинается малый период Марса. Если встречу хочется повторить, в конце месяца может стать легче самой предложить место и время.","days":[[11,"Венера напротив Нептуна и рядом с Юпитером","Насладись встречей. За приятными подробностями постарайся услышать, чего хочется вам обоим."],[14,"Уран в тригоне к Меркурию","Спроси о чём-то, о чём вы раньше никогда не говорили. Ответ может приятно удивить."],[22,"Меркурий соединяется с Юпитером","Предложи маленький общий план и послушай, чем его дополнит другой человек."]],"practice":"Вспомни момент, когда рядом с кем-то тебе стало хорошо. Скажи об этом как можно точнее, вплоть до того, что этот человек тогда сделал."},{"m":"Август","n":"VII","classic":"Колесница","a":"Нимбус-2027","date":"14 августа","t":"Всю дорогу к маяку ты будешь придумывать красивый кадр. А на берегу забудешь достать телефон.","slug":"Aug","lead":"Помнишь январское «Как насчёт августа?» На новой метле есть ровно одно свободное место. В этот раз ты сама правишь Колесницей. Выбирай высоту полёта, дорогу и ту самую остановку у моря.","west":["14 августа Марс возвращается в 18°12′ Весов, в точку, где находился при твоём рождении. Такой цикл длится около двух лет. А 24 августа Марс проходит по твоему Солнцу. Сначала появляется желание взяться за дело самой, следом — отличный повод показать, как именно ты хочешь всё устроить.","Оба соединения приходятся на восьмой дом твоей карты. Здесь бывает трудно отделить собственный порыв от договорённостей с другими людьми. В поездке это может быть совсем простой выбор. Например, на пару часов отделиться от компании и заглянуть туда, куда звало именно тебя, а потом встретиться за ужином."],"period":"Юпитер · Юпитер · Марс","jy":"Весь август идёт малый период Марса. В джйотиш твой Марс расположен в Деве, пятом знаке от Луны, и большую часть августа проходит по этому же знаку. Здесь инициативе особенно нужен элемент игры. Вспомни занятие, которым ты готова увлечься так, что даже телефон останется в сумке. Оставь ему один целый день.","days":[[4,"Юпитер в тригоне к Урану, Венера в тригоне к Венере","Приглядись к предложению, которое меняет привычный маршрут и кажется тебе ужасно заманчивым."],[14,"Возвращение Марса","Выбери одно дело, в котором хочется самой держать руль. Сделай первый шаг."],[24,"Марс соединяется с Солнцем","Отведи время своему главному замыслу. На всё остальное оставь запас сил."]],"practice":"Запланируй хотя бы час без съёмки. На обратном пути запиши три вещи, которые в любом случае не видны на фотографии."},{"m":"Сентябрь","n":"III","classic":"Тройка Пентаклей","a":"Выручай-комната","date":"14 сентября","t":"Ты заглянешь в мастерскую на полчаса. Когда соберёшься уходить, тебе покажут свободный стол у окна.","slug":"Sep","lead":"Выручай-комната открывается, когда ты уже знаешь, что хочешь сделать, и пока не знаешь где. У Тройки Пентаклей в сентябре для тебя приготовлен стол у окна. Обрати внимание, с кем тебе захочется сидеть за соседними столами.","west":["14 сентября Юпитер в Деве составляет секстиль к твоему Юпитеру в 10°39′ Рака. Почти одновременно Венера образует секстиль к Середине Неба. У тебя Юпитер стоит в седьмом доме, и сейчас он же проходит по этому дому. Поэтому многое в сентябре может начаться с предложения одного конкретного человека.","Тригон Юпитера к Сатурну в начале месяца помогает договориться о том, как работать вместе. К 20 сентября Венера соединится с твоим Меркурием в Весах. Тогда стоит обсудить мелочи, которые делают общее дело приятным. Кто будет собирать людей, кто знает своё ремесло, а кто сумеет показать результат остальным?"],"period":"Юпитер · Юпитер · от Марса к Раху","jy":"В первые дни сентября ещё действует Марс в Деве в твоей карте рождения. Ему нравится разбираться, как сделаны вещи. Около 11 сентября начинается малый период Раху. Он расположен в Козероге, девятом знаке от Луны, связанном с наставниками и обучением. Присмотрись к мастерской, студии или группе, в которую ты раньше постеснялась бы заглянуть.","days":[[3,"Юпитер в тригоне к Сатурну","Уточни, сколько времени вы действительно можете выделять общему делу каждую неделю."],[14,"Юпитер в секстиле к Юпитеру, Венера в секстиле к Середине Неба","Прими приглашение посмотреть, как работают люди, у которых тебе хочется учиться."],[20,"Венера соединяется с Меркурием","Назови свою сильную сторону и спроси, какой части работы сейчас не хватает рук."]],"practice":"Попроси разрешения побыть на одной рабочей встрече или открытом занятии. Уходя, отметь, захотелось ли тебе уже завтра принести туда собственные материалы."},{"m":"Октябрь","n":"XIX","classic":"Солнце","a":"Люмос Максима","date":"17 октября","t":"На день рождения попросишь торт на завтрак. Утром тебя разбудит шёпот за дверью «А спички-то где?»","slug":"Oct","lead":"Вероника, 17 октября — твой день рождения. Утром для «Люмос Максима» хватит одной спички. Твоё Солнце в этом году особенно ярко светит там, где ты разрешаешь себе попросить о чём-то маленьком, смешном и очень желанном.","west":["17 октября около 19:19 (UTC+3) Солнце возвращается в 24°04′ Весов, где оно находилось при твоём рождении. Это начало нового личного солнечного цикла. Утром Солнце образует секстиль к твоему асценденту в Стрельце. Хороший повод самой задать настроение дня, пока все остальные ещё только собираются тебя поздравить.","Ближе к ночи Марс в десятом доме оказывается напротив Луны в четвёртом. После шумной встречи может захотеться тишины, домашних тапочек и последнего куска торта. А 22 октября Сатурн повторяет оппозицию к Солнцу, знакомую по началу июня. Вспомни, какое обещание тогда оказалось тяжелее, чем ты думала. Сейчас можно пересмотреть его условия."],"period":"Юпитер · Юпитер · Раху","jy":"В малый период Раху интерес часто уходит в сторону непривычных впечатлений. В октябре Юпитер идёт по Льву, четвёртому знаку от твоей Луны в Тельце. С ним связывают чувство дома и близкий круг. Попробуй придумать свой способ отметить день рождения. Пусть в нём будет и знакомое с детства удовольствие, и что-нибудь, чего ты ещё ни разу себе не устраивала.","days":[[3,"Венера соединяется с Солнцем","Расскажи тем, кто будет рядом в твой день рождения, что тебя порадует."],[17,"Возвращение Солнца","Утром выбери, с чего начать праздник. Вечером оставь за собой право изменить планы."],[22,"Сатурн в оппозиции к Солнцу","Проверь, какое из давних обязательств пора обсудить заново."]],"practice":"Пусть близкий человек запишет для тебя минутное голосовое сообщение о том дне, когда ему с тобой было особенно весело. Прибереги его для первого снежного утра."},{"m":"Ноябрь","n":"VI","classic":"Шестёрка Жезлов","a":"Мантия видимости","date":"9 ноября","t":"Тебя представят по имени. В ответ ты услышишь «Та самая Вероника?» Ты кивнёшь без тени смущения.","slug":"Nov","lead":"Мантия видимости начинает работать, когда тебя благодарят при всех. Хочется привычно ответить «Ой, да там дел на пять минут», а с плеч вдруг расправляется целая вереница звёзд. Шестёрка Жезлов предлагает на секунду задержаться в этом свете.","west":["1 ноября Венера пересекает Середину Неба, а 9 ноября возвращается в свою натальную точку в 9°48′ Стрельца. Это уже второе её возвращение за год. Первое случилось 16 января. В твоей карте Венера стоит в десятом доме, где личный вкус становится частью профессиональной репутации.","Интересно сравнить две ситуации. В январе тебе самой что-то так понравилось, что захотелось этим поделиться. В ноябре кто-то другой может с такой же теплотой рассказать о твоей работе. А 19 ноября Уран повторит июльский тригон к Меркурию. Возможно, тебя удивит, какая именно деталь запомнилась людям."],"period":"Юпитер · Юпитер · Раху","jy":"В твоей карте Раху занимает девятый знак от Луны, а его управитель Сатурн находится в Стрельце. Девятый знак связывают с теми, кто учит нас видеть привычное по-новому. В ноябре таким человеком можешь оказаться и ты. Около 26 ноября Юпитер переходит в Деву, пятый знак от Луны. То, что тебе самой когда-то показали, теперь может захотеться передать ученику или коллеге.","days":[[1,"Венера на Середине Неба","Проверь, легко ли найти твоё имя рядом с делом, которым ты гордишься."],[9,"Венера возвращается к твоей Венере","Если услышишь похвалу, попроси рассказать, какая деталь особенно понравилась."],[19,"Уран в тригоне к Меркурию","Вернись к июльскому разговору, если у тебя появился неожиданный ответ на старый вопрос."]],"practice":"Сохрани одну фразу, которой тебя представили другим людям. Если она попала в точку, попробуй в следующий раз начать знакомство с этих слов."},{"m":"Декабрь","n":"XXI","classic":"Мир","a":"Маховик времени","date":"20 декабря","t":"Тебе пришлют снимок, о котором ты не знала. На нём ты стоишь спиной к маяку и смеёшься.","slug":"Dec","lead":"В январе ты смотрела на чужую фотографию маяка. В декабре на снимке уже ты сама. Маховик времени делает один оборот, и золотая нить из первого письма замыкается вокруг вас с белым песцом. Так аркан «Мир» соединяет начало и конец твоей истории.","west":["20 декабря Венера в Водолее образует тригон к твоей Луне в 1°18′ Близнецов. В июне Венера была рядом с этой же Луной. Тогда речь шла о месте, где хотелось бы оказаться. Теперь к этому чувству может вернуть что-то совсем лёгкое и неожиданное, например сообщение от попутчика.","26 декабря Венера делает ещё один тригон, к твоему Меркурию в Весах. Точно такой аспект был 8 марта, в письме с волшебным пером. В карте рождения Луна хранит домашние истории, а Меркурий помогает подобрать слова для того, чем хочется поделиться с одним близким человеком. У декабрьского снимка наконец может появиться подпись."],"period":"Юпитер · Юпитер · Раху","jy":"В декабре Юпитер идёт по Деве, где в твоей карте рождения стоят Меркурий и Марс. Это пятый знак от Луны, связанный с творчеством и удовольствием от собственных затей. А Раху в девятом знаке от Луны напоминает о дальних дорогах. Из впечатлений года можно собрать маленькую вещь на память, например открытку, на обороте которой есть место для вашей шутки.","days":[[6,"Марс соединяется с Сатурном","Выдели один вечер на завершение затянувшегося дела. Обозначь, где ты поставишь точку."],[20,"Венера в тригоне к Луне","Спроси у того, с кем ты провела памятный день, какой момент ему запомнился."],[26,"Венера в тригоне к Меркурию","Подпиши любимую фотографию года так, чтобы её понял только один человек."]],"practice":"Найди январский снимок и положи рядом свой любимый кадр этого года. Что бы ты сейчас ответила той Веронике, которая написала «Когда-нибудь»?"}], art=["01.webp","02.webp","03.webp","04.webp","05.webp","06.webp","07.webp","08.webp","09.webp","10.webp","11.webp","12.webp"];
+const $=id=>document.getElementById(id);
+const hero=$('hero'),stage=$('stage'),modal=$('dialog'),info=$('body'), action=$('action');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let pos=0,opened=false,seen=new Set(),motion=null,ignoreUntil=0,swipe=null,turnTimer=0;
+function saved(){
+ try {
+  const values=JSON.parse(localStorage.getItem('vk-northmail27-oct17-read')||'[]');
+  if(Array.isArray(values))seen=new Set(values)
+ }catch{}
+}
+function choose(n,animate=true){
+ clearTimeout(turnTimer);
+ pos=(n+12)%12;
+ const d=deck[pos],prev=deck[(pos+11)%12].m,next=deck[(pos+1)%12].m;
+ hero.classList.add('noflip');hero.classList.remove('open');
+ opened=false;$('back').inert=false;$('front').inert=true;more.disabled=true;$('printed-date').textContent=d.date;
+ $('back').setAttribute('aria-label',d.m+'. Перевернуть карту');
+ $('month').textContent=d.m;
+ $('prev').textContent=prev;$('next').textContent=next;action.textContent='Перевернуть';
+ $('image').src=art[pos];$('image').alt='';
+ stage.style.setProperty('--drift','0px');
+ hero.style.transform='';$('glints').replaceChildren();void hero.offsetWidth;
+ hero.classList.remove('noflip');
+ if(animate && !reduce.matches){
+  let dir=n<0?-1:1;
+  if(motion)motion.cancel();
+  motion=hero.animate([{transform:'translateX('+dir*12+'%) rotate('+dir*6+'deg) scale(.93)',opacity:.32},{transform:'translateX(0) rotate(0) scale(1)',opacity:1}],{duration:480,easing:'cubic-bezier(.15,.83,.25,1)'});
+  $('month').animate([{opacity:0},{opacity:1}],{duration:380});
+ }
+ const ahead=new Image();ahead.src=art[(pos+1)%12];
+}
+function sparks(){
+ if(reduce.matches)return;
+ $('glints').replaceChildren();
+ for(let i=0;i<32;i++){
+  const p=document.createElement('b'),a=i*Math.PI/16+.1, r=.37+.23*Math.random(), x=r*stage.clientWidth*Math.cos(a)*1.6,y=r*stage.clientHeight*Math.sin(a)*1.3,sz=.25+Math.random();
+  $('glints').append(p);
+  const an=p.animate([{opacity:0,transform:'scale(0)'},{opacity:.9,offset:.46,transform:'translate('+x*.85+'px,'+y*.85+'px) rotate(53deg) scale('+sz+')'},{opacity:0,transform:'translate('+x+'px,'+(y-18)+'px) rotate(75deg) scale(0)'}],{duration:940+Math.random()*240,delay:135+Math.random()*210,easing:'ease-out'});
+  an.onfinish=()=>p.remove()
+ }
+}
+function flip(){
+ const d=deck[pos];
+ clearTimeout(turnTimer);
+ opened=!opened;hero.classList.toggle('open',opened);
+ const wasInside=hero.contains(document.activeElement);
+ $('back').inert=opened;$('front').inert=true;more.disabled=true;
+ if(opened){
+  seen.add(pos);try{localStorage.setItem('vk-northmail27-oct17-read',JSON.stringify([...seen]))}catch{}
+  const reading=d.m+'. '+d.a+'. '+d.t+' '+d.date+'.';
+  $('turn-back').setAttribute('aria-label',reading+' Закрыть карту');
+  action.textContent='Закрыть карту';sparks();
+  const reveal=()=>{
+   if(!opened||deck[pos]!==d)return;
+   $('front').inert=false;more.disabled=false;
+   if(wasInside&&!modal.open&&(document.activeElement===document.body||hero.contains(document.activeElement)))more.focus({preventScroll:true})
+  };
+  if(reduce.matches)reveal();else turnTimer=setTimeout(reveal,1040)
+ }else{
+  $('image').alt='';$('back').setAttribute('aria-label',d.m+'. Перевернуть карту');action.textContent='Перевернуть';$('glints').replaceChildren();if(wasInside)$('back').focus({preventScroll:true})
+ }
+}
+function dialog(title,kicker,html,grid=false){
+ $('modalHeading').textContent=title;
+ $('overline').textContent=kicker;info.className=grid?'grid':'';
+ info.innerHTML=html;modal.showModal();modal.scrollTop=0;
+ if(!reduce.matches){
+  $('overline').classList.remove('magictime','puffIn');void $('overline').offsetWidth;
+  $('overline').style.animationDuration='550ms';$('overline').classList.add('magictime','puffIn')
+ }
+}
+const sheet=$('sheet'),letter=$('letter'),more=$('more');
+function progress(){
+ const full=sheet.scrollHeight-sheet.clientHeight;
+ const pos=full>0?Math.max(0,Math.min(sheet.scrollTop/full,1)):1;
+ $('track').style.transform='scaleX('+pos+')'
+}
+function read(){
+ if(!opened||letter.open)return;
+ const d=deck[pos];
+ $('letter-month').textContent=d.m+' · 2027';
+ $('portrait').src=art[pos];
+ $('arc').textContent=d.classic;
+ $('letter-heading').textContent=d.a;
+ $('intro').textContent=d.lead;
+ $('transit').textContent=d.west[0];$('interpretation').textContent=d.west[1];
+ $('period').textContent=d.period;$('vedic').textContent=d.jy;
+ $('suggestion').textContent=d.practice;
+
+ $('days').replaceChildren();
+ for(const [day,event,hint] of d.days){
+  const li=document.createElement('li'),date=document.createElement('time'),content=document.createElement('div'),label=document.createElement('span'),txt=document.createElement('span');
+  date.textContent=day+' '+d.date.split(' ')[1];date.dateTime='2027-'+String(pos+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+  if(day===parseInt(d.date)){li.className='major';date.setAttribute('aria-label',date.textContent+', дата карты')}
+  label.className='event';label.textContent=event;
+  txt.className='detail';txt.textContent=hint;
+  content.append(label,txt);li.append(date,content);$('days').append(li)
+ }
+ reset();letter.showModal();sheet.scrollTop=0;progress();
+}
+sheet.addEventListener('scroll',progress,{passive:true});
+
+addEventListener('resize',()=>{if(letter.open)progress()},{passive:true});
+$('close-letter').onclick=$('to-card').onclick=()=>letter.close();
+letter.addEventListener('close',()=>{if(opened)more.focus({preventScroll:true})});
+letter.addEventListener('click',e=>{
+ const r=letter.getBoundingClientRect();
+ if(e.target===letter&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))letter.close()
+});
+more.onclick=e=>{e.stopPropagation();read()};
+$('book').onclick=()=>dialog('Северная почта','Веронике · 2027','<p>Вероника, у Северной почты один почтальон. В январе он находит золотой клубок, а в декабре приносит тебе последнее письмо. Узнаешь его по пушистому белому хвосту и красному вязаному шарфу.</p><p>Коснись карты, чтобы открыть письмо. Листай в сторону или выбирай месяц в меню. Кнопка «Подробно» откроет историю аркана, астрологический разбор, три даты и маленькое задание.</p><h3>Твоё звёздное небо</h3><p>В западной карте твоё Солнце в Весах, Луна в Близнецах, а асцендент в Стрельце. На рубашке карты под заснеженной деревней спрятаны твои Весы.</p><p>В джйотиш твоя Луна в Тельце, в накшатре Криттика. Весь 2027 год у тебя идёт период Юпитера и его же подпериод. В письмах третье имя показывает, какая планета задаёт настроение более короткому отрезку года.</p><p class="note">Карты подобраны по темам твоего года. Даты отмечают положения планет, а истории — сказочные толкования. Как прожить каждую из них, решаешь ты.</p>');
+$('months').onclick=()=>{
+ dialog('Все месяцы','Веронике · 2027','',true);
+ for(let i=0;i<12;i++){
+  const b=document.createElement('button'),im=new Image();
+  im.src=seen.has(i)?art[i]:document.querySelector('.back img').src;im.alt='';
+  b.append(im,document.createTextNode(deck[i].m));b.setAttribute('aria-current',String(i===pos));
+  b.onclick=()=>{modal.close();if(i!==pos)choose(i);(opened?more:$('back')).focus({preventScroll:true})};
+  info.append(b)
+ }
+};
+$('close').onclick=()=>modal.close();
+modal.addEventListener('click',e=>{
+ const r=modal.getBoundingClientRect();
+ if(e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))modal.close()
+});
+hero.onclick=e=>{
+ if(e.detail&&performance.now()<=ignoreUntil)return;
+ if(e.target.closest(opened?'#turn-back':'#back'))flip()
+};
+action.onclick=flip;
+$('prev').onclick=$('before').onclick=()=>choose(pos-1);
+$('next').onclick=$('after').onclick=()=>choose(pos+1);
+document.addEventListener('keydown',e=>{
+ if(modal.open||letter.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft')choose(pos-1);
+ if(e.key==='ArrowRight')choose(pos+1);
+ if(e.key==='Escape'&&opened)flip();
+ if((e.key===' '||e.key==='Enter')&&e.target===document.body){e.preventDefault();flip()}
+});
+hero.addEventListener('pointerdown',e=>{
+ const faceControl=e.target.closest('#turn-back,#back');
+ if(!e.isPrimary||e.button!==0||!faceControl)return;
+ swipe={x:e.clientX,y:e.clientY,id:e.pointerId};
+ faceControl.setPointerCapture(e.pointerId)
+});
+hero.addEventListener('pointermove',e=>{
+ if(!e.isPrimary||reduce.matches||letter.open||e.target.closest('#more'))return;
+ const r=stage.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width-.5,ny=(e.clientY-r.top)/r.height-.5;
+ if(swipe){
+  const shift=Math.max(-48,Math.min(48,(e.clientX-swipe.x)*.34));
+  hero.style.transform='translateX('+shift+'px) rotateZ('+shift*.13+'deg)';
+ }else if(e.pointerType==='mouse')hero.style.transform='rotateY('+nx*8+'deg) rotateX('+(-ny*7)+'deg)';
+ stage.style.setProperty('--drift',nx*14+'px')
+});
+function reset(){swipe=null;hero.style.transform='';stage.style.setProperty('--drift','0px')}
+hero.addEventListener('pointerup',e=>{
+ if(!swipe||swipe.id!==e.pointerId)return;
+ const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+ reset();
+ if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.15){ignoreUntil=performance.now()+360;choose(pos+(dx>0?-1:1))}
+});
+hero.addEventListener('pointercancel',reset);
+hero.addEventListener('pointerleave',()=>{if(!swipe)reset()});
+if(!reduce.matches){
+ let n=7281;const rnd=()=>{n=(n*16807)%2147483647;return n/2147483647};
+ for(let i=0;i<55;i++){
+  const el=document.createElement('i'),x=rnd()*100,y=rnd()*91,s=3+Math.pow(rnd(),2)*12;
+  if(x>28&&x<72&&y<14)continue;
+  el.style.cssText='left:'+x+'%; top:'+y+'%; width:'+s+'px; height:'+s*1.22+'px; animation-delay:-'+rnd()*7+'s; animation-duration:'+(3+rnd()*5)+'s';
+  $('field').append(el)
+ }
+}
+saved();choose(0,false);
+</script>
+</body>
+</html>
